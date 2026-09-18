@@ -1,0 +1,462 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Calendar, Clock, Search, Download } from 'lucide-react';
+import { Header } from './components/Header';
+import { TodayView } from './components/TodayView';
+import { WeeklyView } from './components/WeeklyView';
+import { SubjectModal } from './components/SubjectModal';
+import { SearchModal } from './components/SearchModal';
+import { InstallAppModal } from './components/InstallAppModal';
+import { InstallBanner } from './components/InstallBanner';
+import { 
+  TIMETABLE_DATA, 
+  DAYS, 
+  getCurrentTimeInMinutes, 
+  timeToMinutes 
+} from './data/timetable';
+import { TimetableItem, BatchPreference } from './types';
+
+type ActiveTab = 'today' | 'weekly';
+
+export default function App() {
+  // Theme state persisted in localStorage
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-timetable-theme');
+      if (saved !== null) {
+        return saved === 'dark';
+      }
+    }
+    return false; // Default to clean, modern light theme
+  });
+
+  // Batch preference persisted in localStorage
+  const [userBatch, setUserBatch] = useState<BatchPreference>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-timetable-batch');
+      if (saved === 'QC 1.1' || saved === 'QC 1.2' || saved === 'ALL') {
+        return saved;
+      }
+    }
+    return 'ALL';
+  });
+
+  // Active view tab: 'today' or 'weekly'
+  const [activeTab, setActiveTab] = useState<ActiveTab>('today');
+
+  // Selected day for the weekly timetable view (0 = Sun, 1 = Mon ... 6 = Sat)
+  const [weeklySelectedDayIdx, setWeeklySelectedDayIdx] = useState<number>(() => {
+    const today = new Date().getDay();
+    // Default to today, or Monday if Sunday
+    return today === 0 ? 1 : today;
+  });
+
+  // Accurate device clock state (updated every second)
+  const [now, setNow] = useState<Date>(new Date());
+  const [currentTimeMinutes, setCurrentTimeMinutes] = useState<number>(getCurrentTimeInMinutes());
+
+  // Modal states
+  const [selectedSubject, setSelectedSubject] = useState<TimetableItem | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+
+  // PWA Install states
+  interface BeforeInstallPromptEvent extends Event {
+    readonly platforms: string[];
+    readonly userChoice: Promise<{
+      outcome: 'accepted' | 'dismissed';
+      platform: string;
+    }>;
+    prompt(): Promise<void>;
+  }
+
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const [isBannerVisible, setIsBannerVisible] = useState<boolean>(false);
+  const [isStandalone, setIsStandalone] = useState<boolean>(false);
+  const [isIOS, setIsIOS] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const standalone = 
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(standalone);
+
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    const iOS = /iphone|ipad|ipod/.test(userAgent) || 
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    setIsIOS(iOS);
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const dismissedAt = localStorage.getItem('pu-install-dismissed-at');
+      const nowTime = Date.now();
+      if (!dismissedAt || nowTime - Number(dismissedAt) > 24 * 60 * 60 * 1000) {
+        setIsBannerVisible(true);
+      }
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    // If on mobile or iOS and not standalone, show install prompt banner after a short delay
+    if (!standalone) {
+      const timer = setTimeout(() => {
+        const dismissedAt = localStorage.getItem('pu-install-dismissed-at');
+        const nowTime = Date.now();
+        if (!dismissedAt || nowTime - Number(dismissedAt) > 24 * 60 * 60 * 1000) {
+          setIsBannerVisible(true);
+        }
+      }, 2000);
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      };
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleDismissBanner = () => {
+    setIsBannerVisible(false);
+    localStorage.setItem('pu-install-dismissed-at', Date.now().toString());
+  };
+
+
+  // Sync theme to root class and localStorage
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+      document.body.classList.add('dark');
+      localStorage.setItem('pu-timetable-theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      document.body.classList.remove('dark');
+      localStorage.setItem('pu-timetable-theme', 'light');
+    }
+  }, [darkMode]);
+
+  // Persist batch preference
+  const handleBatchChange = (batch: BatchPreference) => {
+    setUserBatch(batch);
+    localStorage.setItem('pu-timetable-batch', batch);
+  };
+
+  // Keep clock ticking every second for live countdown and class status
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const current = new Date();
+      setNow(current);
+      setCurrentTimeMinutes(getCurrentTimeInMinutes());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Realtime Simulation State (allows testing live lab class happening at any time of day)
+  interface SimulationSlot {
+    dayIdx: number;
+    timeMinutes: number;
+    label: string;
+  }
+  const [simulatedSlot, setSimulatedSlot] = useState<SimulationSlot | null>(null);
+  const [showSimulator, setShowSimulator] = useState<boolean>(false);
+
+  const effectiveDayIdx = simulatedSlot ? simulatedSlot.dayIdx : now.getDay();
+  const effectiveTimeMinutes = simulatedSlot ? simulatedSlot.timeMinutes : currentTimeMinutes;
+  const effectiveNow = useMemo(() => {
+    if (!simulatedSlot) return now;
+    const d = new Date(now);
+    d.setDate(d.getDate() + (simulatedSlot.dayIdx - d.getDay()));
+    const hrs = Math.floor(simulatedSlot.timeMinutes / 60);
+    const mins = simulatedSlot.timeMinutes % 60;
+    d.setHours(hrs, mins, 0, 0);
+    return d;
+  }, [now, simulatedSlot]);
+
+  const todayDayIdx = effectiveDayIdx;
+  const todayKey = DAYS[todayDayIdx];
+  const todaySchedule = TIMETABLE_DATA[todayKey] || [];
+
+  // Determine current class happening right now using device clock or active simulation
+  const currentClass = useMemo(() => {
+    return todaySchedule.find(item => {
+      const start = timeToMinutes(item.start);
+      const end = timeToMinutes(item.end);
+      return effectiveTimeMinutes >= start && effectiveTimeMinutes < end;
+    }) || null;
+  }, [effectiveTimeMinutes, todaySchedule]);
+
+  // Determine next upcoming class today
+  const nextClass = useMemo(() => {
+    return todaySchedule.find(item => 
+      timeToMinutes(item.start) > effectiveTimeMinutes && 
+      item.type !== 'Break' &&
+      item.type !== 'Holiday'
+    ) || null;
+  }, [effectiveTimeMinutes, todaySchedule]);
+
+  // Handle selecting result from global search
+  const handleSelectSearchResult = (dayIdx: number, item: TimetableItem) => {
+    setWeeklySelectedDayIdx(dayIdx);
+    setActiveTab('weekly');
+    setSelectedSubject(item);
+  };
+
+  // Keyboard shortcut (Ctrl + K / Cmd + K) for desktop search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return (
+    <div id="timetable-app-root" className={darkMode ? "dark" : ""}>
+      <div
+        id="app-content"
+        className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 transition-colors pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-12"
+      >
+            {/* Top Header with Desktop Navigation & Search */}
+            <Header 
+              darkMode={darkMode} 
+              setDarkMode={setDarkMode}
+              activeTab={activeTab}
+              onSelectTab={setActiveTab}
+              onOpenSearch={() => setIsSearchOpen(true)}
+              onOpenInstall={() => setIsInstallModalOpen(true)}
+              isStandalone={isStandalone}
+            />
+
+            {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
+            <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 md:pt-6">
+              {/* Collapsible Realtime Clock & Lab Simulation Bar */}
+              <div className="mb-4 p-2.5 sm:p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <span className="font-extrabold text-slate-700 dark:text-slate-200 truncate">
+                      {simulatedSlot ? `Simulating: ${simulatedSlot.label}` : 'Live Realtime Clock Sync'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {simulatedSlot && (
+                      <button
+                        type="button"
+                        onClick={() => setSimulatedSlot(null)}
+                        className="px-2.5 py-1 rounded-xl text-[11px] font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition-colors cursor-pointer"
+                      >
+                        Reset ↺
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowSimulator(prev => !prev)}
+                      className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-900/50 hover:bg-indigo-100 transition-all cursor-pointer"
+                    >
+                      {showSimulator ? 'Close ▲' : '🧪 Test Labs ▼'}
+                    </button>
+                  </div>
+                </div>
+
+                {showSimulator && (
+                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 flex-wrap animate-in fade-in duration-150">
+                    <span className="text-[11px] font-bold text-slate-400">Test Realtime Lab:</span>
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedSlot({ dayIdx: 2, timeMinutes: 12 * 60 + 35, label: 'Tuesday 12:35 PM (WD / EEE Lab)' })}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 2
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      }`}
+                    >
+                      Tue (WD/EEE Lab)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedSlot({ dayIdx: 5, timeMinutes: 12 * 60 + 35, label: 'Friday 12:35 PM (PPS / WD Lab)' })}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 5
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      }`}
+                    >
+                      Fri (PPS/WD Lab)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedSlot({ dayIdx: 6, timeMinutes: 10 * 60, label: 'Saturday 10:00 AM (EEE / PPS Lab)' })}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 6
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      }`}
+                    >
+                      Sat (EEE/PPS Lab)
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Mobile-only Segmented View Switcher */}
+              <div className="md:hidden flex bg-slate-200/80 dark:bg-slate-900 p-1.5 rounded-2xl mb-5 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
+                <button
+                  id="view-tab-today-btn"
+                  type="button"
+                  onClick={() => setActiveTab('today')}
+                  className={`flex-1 py-2.5 rounded-xl font-black text-xs tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                    activeTab === 'today'
+                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  <Clock size={15} />
+                  <span>Today's Schedule</span>
+                </button>
+
+                <button
+                  id="view-tab-weekly-btn"
+                  type="button"
+                  onClick={() => setActiveTab('weekly')}
+                  className={`flex-1 py-2.5 rounded-xl font-black text-xs tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                    activeTab === 'weekly'
+                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  <Calendar size={15} />
+                  <span>Weekly Timetable</span>
+                </button>
+              </div>
+
+              {/* Conditional View Rendering */}
+              {activeTab === 'today' ? (
+                <TodayView
+                  schedule={todaySchedule}
+                  currentClass={currentClass}
+                  nextClass={nextClass}
+                  currentTimeInMinutes={effectiveTimeMinutes}
+                  now={effectiveNow}
+                  userBatch={userBatch}
+                  onChangeUserBatch={handleBatchChange}
+                  onOpenDetails={(item) => setSelectedSubject(item)}
+                />
+              ) : (
+                <WeeklyView
+                  selectedDayIdx={weeklySelectedDayIdx}
+                  onSelectDayIdx={(idx) => setWeeklySelectedDayIdx(idx)}
+                  userBatch={userBatch}
+                  onChangeUserBatch={handleBatchChange}
+                  onOpenDetails={(item) => setSelectedSubject(item)}
+                  todayIdx={todayDayIdx}
+                />
+              )}
+
+              {/* Creator Attribution */}
+              <footer id="app-footer-credit" className="mt-12 mb-6 text-center">
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                  Created by <span className="font-bold text-slate-700 dark:text-slate-300">P8</span> · Parul University
+                </p>
+              </footer>
+            </main>
+
+            {/* Thumb-Friendly Mobile Floating Bottom Navigation Bar (Hidden on PC/Tablet) */}
+            <nav 
+              id="floating-bottom-nav" 
+              className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-slate-200/90 dark:border-slate-800 shadow-2xl rounded-[2rem] p-1.5 flex justify-between items-center z-40"
+            >
+              <button 
+                id="nav-today-btn"
+                type="button"
+                onClick={() => setActiveTab('today')} 
+                className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
+                  activeTab === 'today'
+                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/80 dark:bg-indigo-950/60 shadow-xs" 
+                    : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                }`}
+              >
+                <Clock size={20} />
+                <span className="text-[10px] font-black tracking-wider">TODAY</span>
+              </button>
+
+              <button 
+                id="nav-weekly-btn"
+                type="button"
+                onClick={() => setActiveTab('weekly')} 
+                className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
+                  activeTab === 'weekly'
+                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/80 dark:bg-indigo-950/60 shadow-xs" 
+                    : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                }`}
+              >
+                <Calendar size={20} />
+                <span className="text-[10px] font-black tracking-wider">WEEKLY</span>
+              </button>
+
+              <button 
+                id="nav-search-btn"
+                type="button"
+                onClick={() => setIsSearchOpen(true)} 
+                className="flex-1 py-2.5 flex flex-col items-center gap-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-2xl transition-all cursor-pointer"
+              >
+                <Search size={20} />
+                <span className="text-[10px] font-black tracking-wider">SEARCH</span>
+              </button>
+
+              {!isStandalone && (
+                <button 
+                  id="nav-install-btn"
+                  type="button"
+                  onClick={() => setIsInstallModalOpen(true)} 
+                  className="flex-1 py-2.5 flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 rounded-2xl transition-all cursor-pointer"
+                  title="Install as mobile app"
+                >
+                  <Download size={20} />
+                  <span className="text-[10px] font-black tracking-wider">APP</span>
+                </button>
+              )}
+            </nav>
+
+            {/* Non-intrusive Floating Install Banner for Mobile */}
+            <InstallBanner 
+              isVisible={isBannerVisible && !isInstallModalOpen && !isStandalone}
+              onOpenModal={() => setIsInstallModalOpen(true)}
+              onDismiss={handleDismissBanner}
+              isIOS={isIOS}
+            />
+
+            {/* Install PWA Guide & 1-Click Popup Modal */}
+            <InstallAppModal 
+              isOpen={isInstallModalOpen} 
+              onClose={() => setIsInstallModalOpen(false)} 
+              deferredPrompt={deferredPrompt}
+              onInstalled={() => {
+                setIsBannerVisible(false);
+                setIsInstallModalOpen(false);
+              }}
+            />
+
+            {/* Subject Details Modal */}
+            <SubjectModal 
+              subject={selectedSubject} 
+              userBatch={userBatch}
+              onClose={() => setSelectedSubject(null)} 
+            />
+
+            {/* Global Timetable Search Modal */}
+            <SearchModal 
+              isOpen={isSearchOpen} 
+              onClose={() => setIsSearchOpen(false)} 
+              onSelectResult={handleSelectSearchResult} 
+            />
+      </div>
+    </div>
+  );
+}
