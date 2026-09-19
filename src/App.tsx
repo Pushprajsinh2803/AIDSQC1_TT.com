@@ -425,22 +425,27 @@ export default function App() {
   };
 
   // Handlers for the First-Time Download Gate and Old User Opening Prompt
-  const handleAllowNotificationsFromGate = async () => {
-    try {
-      unlockAudio();
-      const result = await requestPhoneNotificationPermission();
-      if (result === 'granted') {
-        playNotificationChime('standard');
-        setNotificationsEnabled(true);
-        localStorage.setItem('pu-timetable-notifications', 'true');
-        syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow);
-      }
-    } catch (err) {
-      console.error('Permission request error:', err);
-    } finally {
-      localStorage.setItem('pu_app_entered', 'true');
-      setIsPermissionGateOpen(false);
-    }
+  const handleAllowNotificationsFromGate = () => {
+    // 1. Mark as entered and close the gate immediately so the user is never blocked or stuck
+    localStorage.setItem('pu_app_entered', 'true');
+    setIsPermissionGateOpen(false);
+
+    // 2. Pre-unlock audio for iOS and desktop
+    unlockAudio();
+
+    // 3. Request native browser notification permission
+    requestPhoneNotificationPermission()
+      .then((result) => {
+        if (result === 'granted') {
+          playNotificationChime('standard');
+          setNotificationsEnabled(true);
+          localStorage.setItem('pu-timetable-notifications', 'true');
+          syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow).catch(() => {});
+        }
+      })
+      .catch((err) => {
+        console.warn('Permission request error:', err);
+      });
   };
 
   const handleDismissPermissionGate = () => {

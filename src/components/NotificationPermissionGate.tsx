@@ -31,7 +31,6 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
 }) => {
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [permissionStatus, setPermissionStatus] = useState<string>('default');
 
   useEffect(() => {
@@ -52,13 +51,8 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
 
   if (!isOpen) return null;
 
-  const handleAllowClick = async () => {
-    setIsSubmitting(true);
-    try {
-      await onAllow();
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleAllowClick = () => {
+    onAllow();
   };
 
   // Check if iOS browser (not yet added to home screen where notifications work)
@@ -199,16 +193,13 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
             type="button"
             id="allow-notifications-gate-btn"
             onClick={handleAllowClick}
-            disabled={isSubmitting}
-            className="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer disabled:opacity-60"
+            className="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
           >
             <Sparkles size={17} />
             <span>
-              {isSubmitting 
-                ? 'Requesting Permission...' 
-                : isFirstTime 
-                  ? 'Allow Notifications & Enter' 
-                  : 'Allow Notifications'}
+              {isFirstTime 
+                ? 'Allow Notifications & Enter' 
+                : 'Allow Notifications'}
             </span>
             <ArrowRight size={16} />
           </button>

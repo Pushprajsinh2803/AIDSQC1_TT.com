@@ -63,8 +63,12 @@ export async function getServiceWorkerRegistration(): Promise<ServiceWorkerRegis
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null;
 
   try {
-    const reg = await navigator.serviceWorker.ready;
-    swRegistration = reg;
+    const readyPromise = navigator.serviceWorker.ready;
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000));
+    const reg = await Promise.race([readyPromise, timeoutPromise]);
+    if (reg) {
+      swRegistration = reg;
+    }
     return reg;
   } catch {
     return null;
@@ -90,9 +94,24 @@ export async function requestPhoneNotificationPermission(): Promise<Notification
   }
 
   try {
-    const perm = await Notification.requestPermission();
+    let perm: NotificationPermission;
+    try {
+      const p = Notification.requestPermission();
+      if (p && typeof p.then === 'function') {
+        perm = await p;
+      } else {
+        perm = await new Promise<NotificationPermission>((resolve) => {
+          Notification.requestPermission((result) => resolve(result));
+        });
+      }
+    } catch {
+      perm = await new Promise<NotificationPermission>((resolve) => {
+        Notification.requestPermission((result) => resolve(result));
+      });
+    }
+
     if (perm === 'granted') {
-      await registerServiceWorker();
+      registerServiceWorker().catch(() => {});
     }
     return perm;
   } catch (err) {
