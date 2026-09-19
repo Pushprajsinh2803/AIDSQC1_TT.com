@@ -30,16 +30,16 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
     <AnimatePresence>
       <div 
         id="subject-modal-backdrop"
-        className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+        className="fixed inset-0 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
         onClick={onClose}
       >
         <motion.div 
           id="subject-modal-content"
-          initial={{ opacity: 0, y: 40, scale: 0.98 }}
+          initial={{ opacity: 0, y: 25, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 40, scale: 0.98 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] p-6 sm:p-7 shadow-2xl border-t sm:border border-slate-200/80 dark:border-slate-800 overflow-hidden max-h-[88vh] overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+          exit={{ opacity: 0, y: 25, scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+          className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl w-full max-w-md rounded-t-[2.5rem] sm:rounded-[2.5rem] p-6 sm:p-7 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.2)] border-t sm:border border-slate-200/60 dark:border-slate-800/70 overflow-hidden max-h-[88vh] overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
           onClick={e => e.stopPropagation()}
         >
           {/* Mobile Drag Indicator */}

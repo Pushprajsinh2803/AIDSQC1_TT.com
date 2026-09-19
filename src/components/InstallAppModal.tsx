@@ -75,12 +75,12 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   return (
     <div 
       id="install-modal-backdrop" 
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div 
         id="install-modal-card"
-        className="w-full sm:max-w-md bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-[2rem] sm:rounded-[2rem] p-6 shadow-2xl transition-all relative overflow-hidden max-h-[90vh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t sm:border border-slate-200/60 dark:border-slate-800/70 rounded-t-[2.5rem] sm:rounded-[2.25rem] p-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.2)] transition-all relative overflow-hidden max-h-[90vh] overflow-y-auto pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Decorative Top Accent Bar */}

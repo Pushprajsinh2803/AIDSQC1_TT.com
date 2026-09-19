@@ -7,7 +7,6 @@ import { SubjectModal } from './components/SubjectModal';
 import { SearchModal } from './components/SearchModal';
 import { InstallAppModal } from './components/InstallAppModal';
 import { InstallBanner } from './components/InstallBanner';
-import { ClassNotificationToast } from './components/ClassNotificationToast';
 import { NotificationSettingsModal } from './components/NotificationSettingsModal';
 import { 
   TIMETABLE_DATA, 
@@ -16,7 +15,7 @@ import {
   timeToMinutes,
   resolveItemForBatch
 } from './data/timetable';
-import { TimetableItem, BatchPreference, ClassNotificationData } from './types';
+import { TimetableItem, BatchPreference } from './types';
 import { playNotificationChime, unlockAudio } from './utils/sound';
 import { 
   registerServiceWorker, 
@@ -85,7 +84,6 @@ export default function App() {
   });
 
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState<boolean>(false);
-  const [activePopupNotification, setActivePopupNotification] = useState<ClassNotificationData | null>(null);
   const notifiedKeysRef = React.useRef<Set<string>>(new Set());
 
   // PWA Install states
@@ -318,19 +316,6 @@ export default function App() {
       notifiedKeysRef.current.add(alertKey);
 
       const resolved = resolveItemForBatch(item, userBatch);
-      const notificationData: ClassNotificationData = {
-        id: alertKey,
-        item,
-        thresholdMinutes: threshold,
-        subjectName: resolved.subject,
-        room: resolved.room,
-        teacher: resolved.teacher,
-        startTime: item.start,
-        minutesRemaining: Math.ceil(totalSecs / 60),
-        secondsRemaining: totalSecs,
-      };
-
-      setActivePopupNotification(notificationData);
 
       if (notificationSoundEnabled) {
         playNotificationChime(threshold === 5 ? 'urgent' : 'standard');
@@ -357,14 +342,7 @@ export default function App() {
   const handleToggleNotifications = (enabled: boolean) => {
     setNotificationsEnabled(enabled);
     localStorage.setItem('pu-timetable-notifications', String(enabled));
-    if (!enabled) {
-      setActivePopupNotification(null);
-    }
   };
-
-  const handleCloseNotification = React.useCallback(() => {
-    setActivePopupNotification(null);
-  }, []);
 
   const handleToggleSound = (enabled: boolean) => {
     setNotificationSoundEnabled(enabled);
@@ -382,19 +360,6 @@ export default function App() {
     };
 
     const resolved = resolveItemForBatch(sampleClass as TimetableItem, userBatch);
-    const testData: ClassNotificationData = {
-      id: `test-${threshold}m-${Date.now()}`,
-      item: sampleClass as TimetableItem,
-      thresholdMinutes: threshold,
-      subjectName: resolved.subject,
-      room: resolved.room,
-      teacher: resolved.teacher,
-      startTime: sampleClass.start,
-      minutesRemaining: threshold,
-      secondsRemaining: threshold * 60,
-    };
-
-    setActivePopupNotification(testData);
 
     if (notificationSoundEnabled) {
       playNotificationChime(threshold === 5 ? 'urgent' : 'standard');
@@ -408,7 +373,7 @@ export default function App() {
     showPhoneSystemNotification(
       threshold === 5 ? `⚡ Test 5-Min Alert: ${resolved.subject}` : `🔔 Test 10-Min Alert: ${resolved.subject}`,
       `Starts at ${sampleClass.start} · Room: ${resolved.room || 'N-207'}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`,
-      testData.id,
+      `test-${threshold}m-${Date.now()}`,
       threshold === 5
     );
   };
@@ -677,14 +642,6 @@ export default function App() {
               isOpen={isSearchOpen} 
               onClose={() => setIsSearchOpen(false)} 
               onSelectResult={handleSelectSearchResult} 
-            />
-
-            {/* Pop-up Pre-Class Notification Toast (Optimized for Mobile, iPhone/iOS, and PC) */}
-            <ClassNotificationToast 
-              notification={activePopupNotification}
-              onClose={handleCloseNotification}
-              onOpenDetails={(item) => setSelectedSubject(item)}
-              now={effectiveNow}
             />
 
             {/* Class Reminders & Notification Settings Modal */}

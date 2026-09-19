@@ -1,7 +1,7 @@
 /**
- * Audio chime synthesizer using Web Audio API.
- * Synthesizes crisp, gentle notification tones with zero external asset dependencies.
- * Fully compatible with PC, Android, Mac, and iOS/iPhone.
+ * Calm & Soothing Audio Chime Synthesizer using Web Audio API.
+ * Synthesizes peaceful, harmonic ambient bell tones designed to be calm, relaxing, and gentle.
+ * Zero external asset dependencies. Offline-ready and cross-device compatible.
  */
 
 let audioCtx: AudioContext | null = null;
@@ -26,7 +26,7 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Pre-unlocks audio context on initial user click/tap (required by iOS Safari).
+ * Pre-unlocks AudioContext on initial user touch/click for iOS/iPhone Safari audio policies.
  */
 export function unlockAudio() {
   const ctx = getAudioContext();
@@ -36,9 +36,10 @@ export function unlockAudio() {
 }
 
 /**
- * Plays a notification chime.
- * - 'standard': Gentle dual-tone (for 10-minute warning)
- * - 'urgent': Upbeat triple-tone (for 5-minute warning)
+ * Plays a fine, peaceful, and soothing ambient tone.
+ * Uses soft sine harmonics with a gentle warm attack and a long resonant acoustic decay.
+ * - 'standard': Soothing 528 Hz calm chime (relaxation & focus)
+ * - 'urgent': Dual harmonic warm bell chime (528 Hz + 660 Hz)
  */
 export function playNotificationChime(type: 'standard' | 'urgent' = 'standard') {
   try {
@@ -47,46 +48,39 @@ export function playNotificationChime(type: 'standard' | 'urgent' = 'standard') 
 
     const now = ctx.currentTime;
 
-    if (type === 'urgent') {
-      // 5-minute urgent chime: E5 -> G5 -> C6
-      const frequencies = [659.25, 783.99, 1046.5];
-      frequencies.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+    // Harmonic frequencies for a gentle, warm Tibetan singing bowl / ambient bell sound
+    // 528 Hz (calm fundamental) with gentle octaves and soft overtones
+    const tones = type === 'urgent'
+      ? [
+          { freq: 528, gain: 0.12, decay: 1.4 },
+          { freq: 660, gain: 0.08, decay: 1.2 },
+          { freq: 1056, gain: 0.03, decay: 0.9 },
+        ]
+      : [
+          { freq: 528, gain: 0.10, decay: 1.5 },
+          { freq: 792, gain: 0.05, decay: 1.1 },
+        ];
 
-        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
-        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.11 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.32);
+    tones.forEach(({ freq, gain: maxGain, decay }) => {
+      const osc = ctx.createOscillator();
+      const gainNode = ctx.createGain();
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
 
-        osc.start(now + idx * 0.11);
-        osc.stop(now + idx * 0.11 + 0.35);
-      });
-    } else {
-      // 10-minute gentle chime: D5 -> A5
-      const frequencies = [587.33, 880.0];
-      frequencies.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      // Very soft, gentle attack (no sharp clicks)
+      gainNode.gain.setValueAtTime(0.0001, now);
+      gainNode.gain.exponentialRampToValueAtTime(maxGain, now + 0.04);
+      // Long, peaceful, soothing acoustic fade-out
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + decay);
 
-        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.42);
+      osc.connect(gainNode);
+      gainNode.connect(ctx.destination);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now + idx * 0.14);
-        osc.stop(now + idx * 0.14 + 0.45);
-      });
-    }
+      osc.start(now);
+      osc.stop(now + decay + 0.05);
+    });
   } catch (err) {
-    console.warn('Audio chime playback failed:', err);
+    console.warn('Soothing audio chime could not play:', err);
   }
 }

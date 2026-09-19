@@ -63,16 +63,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     <AnimatePresence>
       <div 
         id="search-modal-backdrop"
-        className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-start sm:items-center justify-center p-3 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pt-4"
+        className="fixed inset-0 bg-slate-950/45 dark:bg-black/65 backdrop-blur-md z-50 flex items-start sm:items-center justify-center p-3 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pt-4 animate-in fade-in duration-200"
         onClick={onClose}
       >
         <motion.div 
           id="search-modal-content"
-          initial={{ opacity: 0, y: -20, scale: 0.98 }}
+          initial={{ opacity: 0, y: -15, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -20, scale: 0.98 }}
-          transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-slate-900 w-full max-w-lg rounded-[2rem] p-5 sm:p-6 shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col max-h-[85vh]"
+          exit={{ opacity: 0, y: -15, scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+          className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl w-full max-w-lg rounded-[2.25rem] p-5 sm:p-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.2)] border border-slate-200/60 dark:border-slate-800/70 overflow-hidden flex flex-col max-h-[85vh]"
           onClick={e => e.stopPropagation()}
         >
           {/* Search Header */}
