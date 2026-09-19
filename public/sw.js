@@ -1,5 +1,5 @@
 // Service Worker for PU Timetable Background & Lock Screen Notifications
-const SW_VERSION = 'v1.0.0';
+const SW_VERSION = 'v1.1.0';
 const activeTimers = new Map();
 
 self.addEventListener('install', () => {
@@ -10,15 +10,19 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Show a notification using the service worker registration (displays on phone lock screen & status bar)
+// Show a professional notification with timer on phone lock screen & status bar
 function displayNotification(title, options = {}) {
   const defaultOptions = {
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    vibrate: [250, 100, 250, 100, 250],
+    vibrate: [150, 75, 150],
     renotify: true,
     requireInteraction: false,
     silent: false,
+    actions: [
+      { action: 'open', title: '📍 View Class Details' },
+      { action: 'dismiss', title: 'Dismiss' }
+    ],
     data: {
       url: '/',
       timestamp: Date.now()
@@ -39,7 +43,7 @@ function clearAllTimers() {
   activeTimers.clear();
 }
 
-// Schedule background alerts inside the service worker
+// Schedule professional background alerts inside the service worker
 function scheduleAlerts(alerts = []) {
   clearAllTimers();
   const now = Date.now();
@@ -52,7 +56,8 @@ function scheduleAlerts(alerts = []) {
         displayNotification(alert.title, {
           body: alert.body,
           tag: alert.tag || `class-alert-${alert.timestamp}`,
-          vibrate: alert.urgent ? [300, 150, 300, 150, 300] : [200, 100, 200],
+          timestamp: alert.classStartMs || alert.timestamp,
+          vibrate: alert.urgent ? [200, 100, 200, 100, 200] : [150, 75, 150],
           data: { url: alert.url || '/' }
         });
         activeTimers.delete(alert.id);
@@ -86,10 +91,10 @@ self.addEventListener('message', (event) => {
 self.addEventListener('push', (event) => {
   let title = 'PU Timetable Alert';
   let options = {
-    body: 'A class is starting soon!',
+    body: 'Upcoming lecture starting soon.',
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    vibrate: [200, 100, 200, 100, 200],
+    vibrate: [150, 75, 150],
     data: { url: '/' }
   };
 
@@ -109,6 +114,10 @@ self.addEventListener('push', (event) => {
 // Open and focus app when user taps the notification
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+
+  if (event.action === 'dismiss') {
+    return;
+  }
 
   const targetUrl = event.notification.data?.url || '/';
 

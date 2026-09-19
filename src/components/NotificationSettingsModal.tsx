@@ -9,7 +9,8 @@ import {
   Sparkles, 
   Share,
   Timer,
-  Music2
+  Music2,
+  Clock
 } from 'lucide-react';
 import { playNotificationChime } from '../utils/sound';
 import { 
@@ -65,8 +66,8 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
     if (res === 'granted') {
       playNotificationChime('standard');
       await showPhoneSystemNotification(
-        '🔔 Phone Notifications Active',
-        'You will receive alerts 10 mins & 5 mins before every lecture and lab.',
+        'PU Timetable • Alerts Active',
+        '📍 Section QC 1\n⏳ You will receive professional timer alerts 10m & 5m before classes.',
         'perm-active',
         false
       );
@@ -83,8 +84,8 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
         clearInterval(timer);
         setCountdown(null);
         showPhoneSystemNotification(
-          '⚡ 5m Alert: Web Designing (WD)',
-          'Starts in 5 minutes · Room N-208 · Banoth Ravindar',
+          'WD • Starts in 5 mins (2:30 PM)',
+          '📍 Room N-208  •  👤 Banoth Ravindar\n⏱️ Class begins at 2:30 PM',
           'test-delayed-bg',
           true
         );
@@ -120,7 +121,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                 Class Reminders
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Calm & soothing phone alerts
+                Professional alerts with timer
               </p>
             </div>
           </div>
@@ -145,14 +146,57 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   Lock your phone screen NOW! ({countdown}s)
                 </p>
                 <p className="opacity-90 mt-0.5">
-                  The test alert will arrive on your lock screen when countdown reaches 0.
+                  The professional timer alert will arrive on your lock screen when countdown reaches 0.
                 </p>
               </div>
             </div>
           )}
 
+          {/* Professional Lock Screen Preview Card */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Clock size={12} />
+              <span>Lock-Screen Notification Preview</span>
+            </span>
+
+            <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 rounded-md bg-indigo-600 text-white flex items-center justify-center font-mono font-black text-[9px]">
+                    TT
+                  </div>
+                  <span className="text-xs font-black text-slate-800 dark:text-slate-200">
+                    PU Timetable
+                  </span>
+                </div>
+                <span className="text-[10px] text-slate-400 font-bold">9:20 AM</span>
+              </div>
+
+              <div>
+                <h5 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                  MIS 1 • Starts in 10 mins (9:30 AM)
+                </h5>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 font-medium">
+                  📍 Room N-207  •  👤 Rajesh Narendra Salvi
+                </p>
+                <p className="text-[11px] text-indigo-600 dark:text-indigo-400 font-bold mt-0.5">
+                  ⏳ Class begins at 9:30 AM
+                </p>
+              </div>
+
+              <div className="pt-1 flex items-center gap-2 border-t border-slate-100 dark:border-slate-700/50">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                  📍 View Class Details
+                </span>
+                <span className="text-[10px] text-slate-400">
+                  Dismiss
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Phone Lock Screen & Background Alerts (Hero Card) */}
-          <div className="p-4.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800/70 space-y-3">
+          <div className="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-800/70 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -163,7 +207,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                     Phone Lock-Screen Alerts
                   </h4>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    Arrives like WhatsApp & YouTube messages
+                    Delivered with live countdown & room details
                   </span>
                 </div>
               </div>
@@ -180,7 +224,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Receive gentle alerts in your phone's notification bar & lock screen at <strong>10 mins</strong> and <strong>5 mins</strong> before each class starts.
+              Receive structured alerts on your phone lock screen at <strong>10 mins</strong> and <strong>5 mins</strong> before each class.
             </p>
 
             {permission !== 'granted' && permission !== 'unsupported' ? (

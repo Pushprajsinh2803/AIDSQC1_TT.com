@@ -1,23 +1,41 @@
 /**
  * Background & Lock-Screen Notification Manager for Mobile & PC.
- * Communicates with the Service Worker to display native notifications on the phone's
- * lock screen and status bar (like WhatsApp and YouTube), even when the app is in the background.
+ * Formats professional academic alerts with live timers, clean room and faculty
+ * metadata, and native system action triggers.
  */
 
 import { TimetableItem, BatchPreference, DayKey } from '../types';
-import { TIMETABLE_DATA, DAYS, resolveItemForBatch } from '../data/timetable';
+import { TIMETABLE_DATA, resolveItemForBatch } from '../data/timetable';
 
 export interface ScheduledAlert {
   id: string;
   title: string;
   body: string;
-  timestamp: number; // Unix timestamp in ms
+  timestamp: number; // Trigger time (Unix ms)
+  classStartMs: number; // Actual class start time for OS timer display
   tag: string;
   urgent: boolean;
   url?: string;
 }
 
+interface ExtendedNotificationOptions extends NotificationOptions {
+  renotify?: boolean;
+  vibrate?: number | number[];
+  actions?: Array<{ action: string; title: string; icon?: string }>;
+  timestamp?: number;
+}
+
 let swRegistration: ServiceWorkerRegistration | null = null;
+
+/**
+ * Converts 24-hour time "09:30" or "14:30" to professional 12-hour string "9:30 AM" or "2:30 PM"
+ */
+export function format12Hour(timeStr: string): string {
+  const [h, m] = timeStr.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const displayH = h % 12 || 12;
+  return `${displayH}:${m < 10 ? `0${m}` : m} ${ampm}`;
+}
 
 /**
  * Registers the Service Worker (/sw.js)
@@ -84,31 +102,32 @@ export async function requestPhoneNotificationPermission(): Promise<Notification
 }
 
 /**
- * Shows an immediate native system notification on phone lock screen / status bar / desktop
+ * Shows a professional native system notification with countdown timer and room info
  */
 export async function showPhoneSystemNotification(
   title: string,
   body: string,
   tag: string,
-  urgent: boolean = false
+  urgent: boolean = false,
+  classStartMs?: number
 ): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
-
-interface ExtendedNotificationOptions extends NotificationOptions {
-  renotify?: boolean;
-  vibrate?: number | number[];
-}
 
   const options: ExtendedNotificationOptions = {
     body,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag,
+    timestamp: classStartMs || Date.now(),
     renotify: true,
     requireInteraction: false,
-    vibrate: urgent ? [300, 150, 300, 150, 300] : [200, 100, 200],
-    data: { url: '/' }
+    vibrate: urgent ? [200, 100, 200, 100, 200] : [150, 75, 150],
+    data: { url: '/' },
+    actions: [
+      { action: 'open', title: '📍 View Class Details' },
+      { action: 'dismiss', title: 'Dismiss' }
+    ]
   };
 
   try {
@@ -118,7 +137,7 @@ interface ExtendedNotificationOptions extends NotificationOptions {
       return true;
     }
 
-    // Fallback for PC browser if SW not ready
+    // Fallback for PC desktop if SW not ready
     new Notification(title, options);
     return true;
   } catch (err) {
@@ -128,7 +147,7 @@ interface ExtendedNotificationOptions extends NotificationOptions {
 }
 
 /**
- * Builds the list of scheduled alerts for upcoming classes today (10m and 5m before start).
+ * Builds the list of professional scheduled alerts for upcoming classes today (10m and 5m before start).
  * Recess breaks and holidays are completely excluded.
  */
 export function buildTodayClassAlerts(
@@ -156,17 +175,19 @@ export function buildTodayClassAlerts(
     const classStartMs = classStartTime.getTime();
 
     const resolved = resolveItemForBatch(item, userBatch);
-    const locationInfo = resolved.room ? ` · Room ${resolved.room}` : '';
-    const teacherInfo = resolved.teacher ? ` · ${resolved.teacher}` : '';
+    const formattedTime = format12Hour(item.start);
+    const locationInfo = resolved.room ? `📍 Room ${resolved.room}` : '📍 Campus';
+    const teacherInfo = resolved.teacher ? `  •  👤 ${resolved.teacher}` : '';
 
     // 1. 10-Minute Alert
     const time10m = classStartMs - 10 * 60 * 1000;
     if (time10m > nowMs) {
       alerts.push({
         id: `${dayKey}-${item.start}-10m`,
-        title: `🔔 Class in 10 Minutes: ${resolved.subject}`,
-        body: `Starts at ${item.start}${locationInfo}${teacherInfo}`,
+        title: `${resolved.subject} • Starts in 10 mins (${formattedTime})`,
+        body: `${locationInfo}${teacherInfo}\n⏳ Class begins at ${formattedTime}`,
         timestamp: time10m,
+        classStartMs,
         tag: `class-${item.start}-10m`,
         urgent: false,
         url: '/'
@@ -178,9 +199,10 @@ export function buildTodayClassAlerts(
     if (time5m > nowMs) {
       alerts.push({
         id: `${dayKey}-${item.start}-5m`,
-        title: `⚡ Hurry! Class in 5 Mins: ${resolved.subject}`,
-        body: `Starts at ${item.start}${locationInfo}${teacherInfo}`,
+        title: `${resolved.subject} • Starts in 5 mins (${formattedTime})`,
+        body: `${locationInfo}${teacherInfo}\n⏱️ Class begins at ${formattedTime}`,
         timestamp: time5m,
+        classStartMs,
         tag: `class-${item.start}-5m`,
         urgent: true,
         url: '/'
@@ -193,7 +215,7 @@ export function buildTodayClassAlerts(
 
 /**
  * Sends scheduled alerts to the Service Worker so the phone's background worker
- * will trigger the lock-screen notifications at the exact scheduled seconds.
+ * triggers the lock-screen notifications at the exact scheduled seconds.
  */
 export async function syncAlertsWithServiceWorker(
   dayKey: DayKey,

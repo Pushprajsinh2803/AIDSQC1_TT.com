@@ -8,6 +8,7 @@ import { SearchModal } from './components/SearchModal';
 import { InstallAppModal } from './components/InstallAppModal';
 import { InstallBanner } from './components/InstallBanner';
 import { NotificationSettingsModal } from './components/NotificationSettingsModal';
+import { LiveTimerBanner } from './components/LiveTimerBanner';
 import { 
   TIMETABLE_DATA, 
   DAYS, 
@@ -491,6 +492,14 @@ export default function App() {
                   </div>
                 )}
               </div>
+
+              {/* Live Activity Countdown Banner (Non-intrusive) */}
+              <LiveTimerBanner
+                schedule={todaySchedule}
+                effectiveNow={effectiveNow}
+                userBatch={userBatch}
+                onOpenDetails={(item) => setSelectedSubject(item)}
+              />
 
               {/* Mobile-only Segmented View Switcher */}
               <div className="md:hidden flex bg-slate-200/80 dark:bg-slate-900 p-1.5 rounded-2xl mb-5 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
