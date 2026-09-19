@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Timer, MapPin, User, ChevronRight } from 'lucide-react';
-import { TimetableItem, BatchPreference } from '../types';
+import { TimetableItem, BatchPreference, GenderMode } from '../types';
 import { resolveItemForBatch } from '../data/timetable';
 import { format12Hour } from '../utils/notifications';
 
@@ -10,6 +10,7 @@ interface LiveTimerBannerProps {
   effectiveNow: Date;
   userBatch: BatchPreference;
   onOpenDetails: (item: TimetableItem) => void;
+  genderMode?: GenderMode;
 }
 
 export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
@@ -17,7 +18,9 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
   effectiveNow,
   userBatch,
   onOpenDetails,
+  genderMode = 'male',
 }) => {
+  const isFemale = genderMode === 'female';
   const nowMs = effectiveNow.getTime();
 
   // Find if there is an upcoming class starting within 10 minutes (600 seconds)
@@ -63,7 +66,9 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
       onClick={() => onOpenDetails(item)}
       className={`mb-4 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border shadow-sm transition-all cursor-pointer select-none active:scale-[0.99] overflow-hidden relative backdrop-blur-md ${
         isUrgent
-          ? 'bg-linear-to-r from-rose-50/90 via-amber-50/50 to-white/90 dark:bg-none dark:bg-rose-950/30 border-rose-300/80 dark:border-rose-900/60 shadow-rose-500/5'
+          ? (isFemale
+              ? 'bg-linear-to-r from-pink-50/95 via-rose-50/60 to-white/95 dark:bg-none dark:bg-pink-950/30 border-pink-300/80 dark:border-pink-900/60 shadow-pink-500/10'
+              : 'bg-linear-to-r from-rose-50/90 via-amber-50/50 to-white/90 dark:bg-none dark:bg-rose-950/30 border-rose-300/80 dark:border-rose-900/60 shadow-rose-500/5')
           : 'bg-linear-to-r from-indigo-50/90 via-sky-50/50 to-white/90 dark:bg-none dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-900/60 shadow-indigo-500/5'
       }`}
     >
@@ -72,7 +77,7 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-white shadow-sm ${
-              isUrgent ? 'bg-rose-600 animate-pulse' : 'bg-indigo-600'
+              isUrgent ? (isFemale ? 'bg-linear-to-tr from-rose-500 to-pink-500 animate-pulse' : 'bg-rose-600 animate-pulse') : 'bg-indigo-600'
             }`}
           >
             <Timer size={19} />
@@ -83,11 +88,11 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
               <span
                 className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
                   isUrgent
-                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+                    ? (isFemale ? 'bg-pink-100 text-rose-700 dark:bg-pink-950/70 dark:text-pink-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300')
                     : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
                 }`}
               >
-                {isUrgent ? '⚡ Starts in 5m' : '⏳ Starts in 10m'}
+                {isUrgent ? (isFemale ? '🌸 Starts in 5m' : '⚡ Starts in 5m') : '⏳ Starts in 10m'}
               </span>
 
               <span className="font-mono text-xs font-black text-slate-900 dark:text-white">
@@ -131,7 +136,7 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
       <div className="absolute bottom-0 left-0 right-0 h-0.8 bg-slate-200/50 dark:bg-slate-800">
         <div
           className={`h-full transition-all duration-1000 ease-linear ${
-            isUrgent ? 'bg-rose-500' : 'bg-indigo-600'
+            isUrgent ? (isFemale ? 'bg-pink-500' : 'bg-rose-500') : 'bg-indigo-600'
           }`}
           style={{ width: `${progressPercent}%` }}
         />

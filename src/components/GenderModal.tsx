@@ -91,18 +91,18 @@ export const GenderModal: React.FC<GenderModalProps> = ({
 
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 flex items-center justify-center text-2xl mb-3 shadow-2xs">
-                  👦
+                  ⚡
                 </div>
                 <div className="flex items-center gap-1.5 mb-1">
                   <h3 className="text-base font-black text-slate-900 dark:text-white">
                     Male Mode
                   </h3>
-                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-                    Boy Mode
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center gap-0.5">
+                    ⚡ Thunder
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                  Original clean look with signature tech indigo, cyan accents, and cool slate tones.
+                  Signature high-energy look with electric indigo, cyan accents, and cool slate tones.
                 </p>
               </div>
 
@@ -111,7 +111,7 @@ export const GenderModal: React.FC<GenderModalProps> = ({
                 <span className="w-3 h-3 rounded-full bg-[#4f46e5] ring-1 ring-white dark:ring-slate-900" title="Indigo" />
                 <span className="w-3 h-3 rounded-full bg-[#38bdf8] ring-1 ring-white dark:ring-slate-900" title="Cyan" />
                 <span className="w-3 h-3 rounded-full bg-[#334155] ring-1 ring-white dark:ring-slate-900" title="Slate" />
-                <span className="text-[10px] font-bold text-slate-400 ml-1">Classic</span>
+                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 ml-1">Electric Tech</span>
               </div>
             </button>
 
@@ -139,8 +139,8 @@ export const GenderModal: React.FC<GenderModalProps> = ({
                   <h3 className="text-base font-black text-slate-900 dark:text-white">
                     Female Mode
                   </h3>
-                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">
-                    Girl Mode
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center gap-0.5">
+                    🌸 Sakura
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">

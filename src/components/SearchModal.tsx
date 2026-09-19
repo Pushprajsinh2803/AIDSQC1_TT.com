@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, X, MapPin, User, ArrowRight, Phone, ShieldCheck } from 'lucide-react';
 import { TIMETABLE_DATA, DAYS, DAY_NAMES } from '../data/timetable';
-import { TimetableItem, DayKey } from '../types';
+import { TimetableItem, DayKey, GenderMode } from '../types';
 
 interface SearchResultItem {
   dayKey: DayKey;
@@ -14,6 +14,7 @@ interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectResult: (dayIdx: number, item: TimetableItem) => void;
+  genderMode?: GenderMode;
 }
 
 const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-3.5 h-3.5" }) => (
@@ -22,64 +23,88 @@ const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-3.5 h-3
   </svg>
 );
 
-const CRContactCard: React.FC = () => (
-  <div 
-    id="cr-contact-card"
-    className="p-3.5 sm:p-4 rounded-2xl bg-linear-to-r from-emerald-50/90 via-teal-50/50 to-white/90 dark:from-emerald-950/40 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs"
-  >
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      {/* Left: Avatar & Details */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-11 h-11 rounded-2xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
-          R
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50">
-              Class CR
-            </span>
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-              Section QC 1 (CSE-AIDS)
-            </span>
+const CRContactCard: React.FC<{ genderMode?: GenderMode }> = ({ genderMode = 'male' }) => {
+  const isFemale = genderMode === 'female';
+  return (
+    <div 
+      id="cr-contact-card"
+      className={`p-3.5 sm:p-4 rounded-2xl border shadow-xs transition-all ${
+        isFemale
+          ? 'bg-linear-to-r from-pink-50/95 via-rose-50/60 to-white/95 dark:from-pink-950/40 dark:via-slate-800/80 dark:to-slate-900 border-pink-200/80 dark:border-pink-800/60'
+          : 'bg-linear-to-r from-emerald-50/90 via-teal-50/50 to-white/90 dark:from-emerald-950/40 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60'
+      }`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Left: Avatar & Details */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className={`w-11 h-11 rounded-2xl text-white flex items-center justify-center font-black text-base shadow-sm shrink-0 ${
+            isFemale
+              ? 'bg-linear-to-tr from-rose-500 to-pink-500 shadow-rose-400/30'
+              : 'bg-linear-to-tr from-emerald-600 to-teal-500 shadow-emerald-500/20'
+          }`}>
+            {isFemale ? '🌸' : 'R'}
           </div>
-          <h4 className="text-base font-black text-slate-900 dark:text-white leading-tight">
-            Robin
-          </h4>
-          <p className="text-xs text-slate-600 dark:text-slate-300 font-bold mt-0.5">
-            📞 +91 89853 14115
-          </p>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                isFemale
+                  ? 'bg-pink-100 dark:bg-pink-950/80 text-rose-800 dark:text-pink-300 border-pink-300/60 dark:border-pink-700/60'
+                  : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50'
+              }`}>
+                {isFemale ? '🌸 Class CR' : 'Class CR'}
+              </span>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                Section QC 1 (CSE-AIDS)
+              </span>
+            </div>
+            <h4 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+              Robin
+            </h4>
+            <p className={`text-xs font-bold mt-0.5 ${isFemale ? 'text-rose-600 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'}`}>
+              📞 +91 89853 14115
+            </p>
+          </div>
         </div>
-      </div>
 
-      {/* Right: Direct Call & WhatsApp Action Buttons */}
-      <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
-        <a
-          id="cr-call-btn"
-          href="tel:8985314115"
-          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer"
-          title="Direct Call to Robin (Class CR)"
-        >
-          <Phone size={13} />
-          <span>Call</span>
-        </a>
-        <a
-          id="cr-whatsapp-btn"
-          href="https://wa.me/918985314115"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer"
-          title="Direct WhatsApp chat with Robin (Class CR)"
-        >
-          <WhatsAppIcon className="w-3.5 h-3.5" />
-          <span>WhatsApp</span>
-        </a>
+        {/* Right: Direct Call & WhatsApp Action Buttons */}
+        <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+          <a
+            id="cr-call-btn"
+            href="tel:8985314115"
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
+              isFemale
+                ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20'
+                : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
+            }`}
+            title="Direct Call to Robin (Class CR)"
+          >
+            <Phone size={13} />
+            <span>Call</span>
+          </a>
+          <a
+            id="cr-whatsapp-btn"
+            href="https://wa.me/918985314115"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
+              isFemale
+                ? 'bg-linear-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-pink-500/20'
+                : 'bg-[#25D366] hover:bg-[#20bd5a]'
+            }`}
+            title="Direct WhatsApp chat with Robin (Class CR)"
+          >
+            <WhatsAppIcon className="w-3.5 h-3.5" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
-export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectResult }) => {
+export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectResult, genderMode = 'male' }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const isFemale = genderMode === 'female';
 
   const allScheduleItems: SearchResultItem[] = useMemo(() => {
     const list: SearchResultItem[] = [];
@@ -162,7 +187,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search subject, faculty, CR Robin, room..."
-                className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
+                className={`w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base focus:outline-hidden font-medium ${
+                  isFemale ? 'focus:ring-2 focus:ring-rose-400' : 'focus:ring-2 focus:ring-indigo-500'
+                }`}
               />
               {searchQuery && (
                 <button
@@ -193,10 +220,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               {/* Featured Class CR Card */}
               <div>
                 <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <ShieldCheck size={13} className="text-emerald-500" />
+                  <ShieldCheck size={13} className={isFemale ? "text-rose-500" : "text-emerald-500"} />
                   <span>Class Representative (CR)</span>
                 </p>
-                <CRContactCard />
+                <CRContactCard genderMode={genderMode} />
               </div>
 
               {/* Quick Search Chips */}
@@ -213,8 +240,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                       onClick={() => setSearchQuery(tag === 'Robin (CR)' ? 'Robin' : tag)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
                         tag.includes('CR')
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs'
-                          : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400'
+                          ? (isFemale
+                              ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/80 dark:border-pink-800/60 shadow-2xs'
+                              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs')
+                          : (isFemale
+                              ? 'bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300'
+                              : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400')
                       }`}
                     >
                       {tag}
@@ -231,7 +262,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               {/* Show CR Card at top if query matches Robin or CR */}
               {isCrMatch && (
                 <div className="pb-2">
-                  <CRContactCard />
+                  <CRContactCard genderMode={genderMode} />
                 </div>
               )}
 
@@ -251,20 +282,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                     >
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+                          <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                            isFemale
+                              ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
+                              : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+                          }`}>
                             {dayName}
                           </span>
                           <span className="text-xs text-slate-400 font-medium">
                             {item.start} - {item.end}
                           </span>
                         </div>
-                        <p className="font-bold text-slate-900 dark:text-white text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                        <p className={`font-bold text-slate-900 dark:text-white text-sm transition-colors truncate ${
+                          isFemale ? 'group-hover:text-rose-600 dark:group-hover:text-rose-400' : 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
+                        }`}>
                           {item.subject}
                         </p>
                         <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 truncate">
                           {item.room && (
                             <span className="flex items-center gap-1">
-                              <MapPin size={12} className="text-indigo-400 shrink-0" /> {item.room}
+                              <MapPin size={12} className={isFemale ? "text-rose-400 shrink-0" : "text-indigo-400 shrink-0"} /> {item.room}
                             </span>
                           )}
                           {item.teacher && (
@@ -274,7 +311,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                           )}
                         </div>
                       </div>
-                      <ArrowRight size={16} className="text-slate-300 group-hover:text-indigo-500 transition-colors shrink-0 ml-2" />
+                      <ArrowRight size={16} className={`transition-colors shrink-0 ml-2 ${
+                        isFemale ? 'text-slate-300 group-hover:text-rose-500' : 'text-slate-300 group-hover:text-indigo-500'
+                      }`} />
                     </button>
                   );
                 })

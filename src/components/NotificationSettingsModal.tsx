@@ -16,6 +16,7 @@ import {
   getNotificationPermissionStatus,
   showPhoneSystemNotification 
 } from '../utils/notifications';
+import { GenderMode } from '../types';
 
 interface NotificationSettingsModalProps {
   isOpen: boolean;
@@ -28,6 +29,7 @@ interface NotificationSettingsModalProps {
   simulatedSlot?: { dayIdx: number; timeMinutes: number; label: string } | null;
   onSelectSimulatedSlot?: (slot: { dayIdx: number; timeMinutes: number; label: string }) => void;
   onResetSimulatedSlot?: () => void;
+  genderMode?: GenderMode;
 }
 
 export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
@@ -41,7 +43,9 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   simulatedSlot,
   onSelectSimulatedSlot,
   onResetSimulatedSlot,
+  genderMode = 'male',
 }) => {
+  const isFemale = genderMode === 'female';
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isStandalone, setIsStandalone] = useState<boolean>(false);
@@ -136,12 +140,12 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
               <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
                 permission === 'granted'
-                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                  ? (isFemale ? 'bg-pink-100 text-rose-700 dark:bg-pink-950/70 dark:text-pink-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300')
                   : permission === 'denied'
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
-                  : 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
+                  ? (isFemale ? 'bg-pink-50 text-rose-600 dark:bg-pink-950/60 dark:text-pink-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300')
+                  : (isFemale ? 'bg-pink-50 text-pink-700 dark:bg-pink-950/60 dark:text-pink-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300')
               }`}>
-                {permission === 'granted' ? 'Active' : permission === 'denied' ? 'Blocked' : 'Enable'}
+                {permission === 'granted' ? (isFemale ? '🌸 Active' : 'Active') : permission === 'denied' ? (isFemale ? 'Disabled' : 'Blocked') : 'Enable'}
               </span>
             </div>
 
@@ -338,11 +342,13 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       onClick={() => onSelectSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: '5m before upcoming lecture' })}
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                         simulatedSlot?.label?.includes('5m before')
-                          ? 'bg-rose-600 text-white shadow-xs'
-                          : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                          ? (isFemale ? 'bg-pink-600 text-white shadow-xs' : 'bg-rose-600 text-white shadow-xs')
+                          : (isFemale 
+                              ? 'bg-pink-50 dark:bg-pink-950/50 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/60 dark:border-pink-900/40' 
+                              : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40')
                       }`}
                     >
-                      ⚡ 5m Urgent Alert
+                      {isFemale ? '🌸 5m Class Alert' : '⚡ 5m Urgent Alert'}
                     </button>
                   </div>
                 </div>
@@ -362,9 +368,13 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                     <button
                       type="button"
                       onClick={() => onTestNotification(5)}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40"
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        isFemale
+                          ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/60 dark:border-pink-900/40'
+                          : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                      }`}
                     >
-                      ⚡ Send 5m Urgent Alert
+                      {isFemale ? '🌸 Send 5m Alert' : '⚡ Send 5m Urgent Alert'}
                     </button>
                   </div>
                 </div>
@@ -386,7 +396,11 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition-all cursor-pointer active:scale-98 shadow-sm"
+            className={`w-full py-2.5 px-4 rounded-2xl text-white text-xs font-black transition-all cursor-pointer active:scale-98 shadow-sm ${
+              isFemale 
+                ? 'bg-linear-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 shadow-pink-500/20' 
+                : 'bg-indigo-600 hover:bg-indigo-700'
+            }`}
           >
             Done
           </button>

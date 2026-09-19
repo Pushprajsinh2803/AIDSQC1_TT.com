@@ -63,7 +63,9 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('today')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
               activeTab === 'today'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60'
+                ? (genderMode === 'female'
+                    ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs border border-rose-200/60 dark:border-slate-700/60'
+                    : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60')
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -75,7 +77,9 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('weekly')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
               activeTab === 'weekly'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60'
+                ? (genderMode === 'female'
+                    ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs border border-rose-200/60 dark:border-slate-700/60'
+                    : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60')
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -92,10 +96,14 @@ export const Header: React.FC<HeaderProps> = ({
               id="header-install-btn"
               type="button"
               onClick={onOpenInstall}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-indigo-200/80 dark:border-indigo-800/80 text-xs font-black shadow-xs"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer text-xs font-black shadow-xs ${
+                genderMode === 'female'
+                  ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/70 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80'
+                  : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80'
+              }`}
               title="Add PU Timetable to mobile home screen"
             >
-              <Download size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <Download size={14} className={genderMode === 'female' ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400"} />
               <span>Install<span className="hidden sm:inline"> App</span></span>
             </button>
           )}
@@ -128,9 +136,9 @@ export const Header: React.FC<HeaderProps> = ({
             title="Class reminders (10m & 5m alerts)"
             aria-label="Class reminders"
           >
-            <Bell size={15} className={notificationsEnabled ? "text-indigo-600 dark:text-indigo-400" : "text-slate-400"} />
+            <Bell size={15} className={notificationsEnabled ? (genderMode === 'female' ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400") : "text-slate-400"} />
             {notificationsEnabled && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-slate-900"></span>
+              <span className={`w-2 h-2 rounded-full ${genderMode === 'female' ? 'bg-pink-500 shadow-xs shadow-pink-400' : 'bg-emerald-500'} absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-slate-900`}></span>
             )}
             <span className="hidden sm:inline">Alerts</span>
           </button>
@@ -141,14 +149,14 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => onChangeGenderMode(genderMode === 'male' ? 'female' : 'male')}
             aria-label={genderMode === 'female' ? "Switch to Male Mode" : "Switch to Female Mode"}
-            title={genderMode === 'female' ? "Female Mode (Sakura Rose) · Tap to switch to Male Mode" : "Male Mode (Classic Indigo) · Tap to switch to Female Mode"}
+            title={genderMode === 'female' ? "Female Mode (🌸 Sakura) · Tap to switch to Male Mode (⚡ Thunder)" : "Male Mode (⚡ Thunder) · Tap to switch to Female Mode (🌸 Sakura)"}
             className={`flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer border text-xs font-black shadow-2xs ${
               genderMode === 'female'
                 ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/70 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-900/60 ring-1 ring-rose-400/20'
                 : 'bg-indigo-50/80 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-900/60'
             }`}
           >
-            <span className="text-sm">{genderMode === 'female' ? '🌸' : '👦'}</span>
+            <span className="text-sm">{genderMode === 'female' ? '🌸' : '⚡'}</span>
             <span className="hidden sm:inline">{genderMode === 'female' ? 'Female' : 'Male'}</span>
           </button>
 

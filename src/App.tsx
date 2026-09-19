@@ -57,6 +57,8 @@ export default function App() {
     return 'male'; // Default to Male Mode
   });
 
+  const isFemale = genderMode === 'female';
+
   // Modal to select Male or Female mode (shown at start if not yet chosen)
   const [isGenderModalOpen, setIsGenderModalOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -585,7 +587,11 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSimulatedSlot(null)}
-                    className="px-2.5 py-1 rounded-xl text-[11px] font-black text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer border border-rose-200/60 dark:border-rose-900/40 shrink-0"
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-black transition-colors cursor-pointer shrink-0 ${
+                      genderMode === 'female'
+                        ? 'text-pink-600 dark:text-pink-400 bg-white dark:bg-slate-900 hover:bg-pink-50 dark:hover:bg-pink-950/60 border border-pink-200/60 dark:border-pink-900/40'
+                        : 'text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-rose-200/60 dark:border-rose-900/40'
+                    }`}
                   >
                     Reset to Real Time ↺
                   </button>
@@ -598,6 +604,7 @@ export default function App() {
                 effectiveNow={effectiveNow}
                 userBatch={userBatch}
                 onOpenDetails={(item) => setSelectedSubject(item)}
+                genderMode={genderMode}
               />
 
               {/* Mobile-only Segmented View Switcher */}
@@ -767,11 +774,13 @@ export default function App() {
                             })}
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                               simulatedSlot?.label?.includes('5m before')
-                                ? 'bg-rose-600 text-white shadow-xs'
-                                : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                                ? (isFemale ? 'bg-pink-600 text-white shadow-xs' : 'bg-rose-600 text-white shadow-xs')
+                                : (isFemale 
+                                    ? 'bg-pink-50 dark:bg-pink-950/50 text-rose-700 dark:text-rose-300 hover:bg-pink-100 border border-pink-200/60 dark:border-pink-900/40'
+                                    : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40')
                             }`}
                           >
-                            ⚡ 5m Urgent Alert
+                            {isFemale ? '🌸 5m Pre-Class Alert' : '⚡ 5m Urgent Alert'}
                           </button>
                         </div>
                       </div>
@@ -784,16 +793,24 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => handleTestNotification(10)}
-                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/60 dark:border-indigo-900/40"
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              isFemale 
+                                ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                                : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/60 dark:border-indigo-900/40'
+                            }`}
                           >
                             🔔 Send 10m Test Alert
                           </button>
                           <button
                             type="button"
                             onClick={() => handleTestNotification(5)}
-                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40"
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              isFemale 
+                                ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-rose-300 hover:bg-pink-100 border border-pink-200/60 dark:border-pink-900/40'
+                                : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                            }`}
                           >
-                            ⚡ Send 5m Urgent Alert
+                            {isFemale ? '🌸 Send 5m Alert' : '⚡ Send 5m Urgent Alert'}
                           </button>
                         </div>
                       </div>
@@ -813,7 +830,11 @@ export default function App() {
             {/* Thumb-Friendly Mobile Floating Bottom Navigation Bar (Hidden on PC/Tablet) */}
             <nav 
               id="floating-bottom-nav" 
-              className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-white/80 dark:border-slate-800 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.12)] rounded-[2rem] p-1.5 flex justify-between items-center z-40"
+              className={`md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[92%] max-w-sm backdrop-blur-xl border shadow-[0_12px_36px_-6px_rgba(15,23,42,0.12)] rounded-[2rem] p-1.5 flex justify-between items-center z-40 ${
+                isFemale
+                  ? 'bg-white/90 dark:bg-slate-900/90 border-pink-200/60 dark:border-rose-950/60 shadow-pink-500/5'
+                  : 'bg-white/85 dark:bg-slate-900/90 border-white/80 dark:border-slate-800'
+              }`}
             >
               <button 
                 id="nav-today-btn"
@@ -821,8 +842,12 @@ export default function App() {
                 onClick={() => setActiveTab('today')} 
                 className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
                   activeTab === 'today'
-                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent" 
-                    : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    ? (isFemale
+                        ? "text-rose-600 dark:text-rose-400 font-extrabold bg-rose-50/90 dark:bg-rose-950/60 shadow-xs border border-rose-200/60 dark:border-rose-900/40" 
+                        : "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent")
+                    : (isFemale 
+                        ? "text-rose-300 dark:text-rose-400/50 hover:text-rose-600 dark:hover:text-rose-200" 
+                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200")
                 }`}
               >
                 <Clock size={20} />
@@ -835,8 +860,12 @@ export default function App() {
                 onClick={() => setActiveTab('weekly')} 
                 className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
                   activeTab === 'weekly'
-                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent" 
-                    : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    ? (isFemale
+                        ? "text-rose-600 dark:text-rose-400 font-extrabold bg-rose-50/90 dark:bg-rose-950/60 shadow-xs border border-rose-200/60 dark:border-rose-900/40" 
+                        : "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent")
+                    : (isFemale 
+                        ? "text-rose-300 dark:text-rose-400/50 hover:text-rose-600 dark:hover:text-rose-200" 
+                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200")
                 }`}
               >
                 <Calendar size={20} />
@@ -847,7 +876,11 @@ export default function App() {
                 id="nav-search-btn"
                 type="button"
                 onClick={() => setIsSearchOpen(true)} 
-                className="flex-1 py-2.5 flex flex-col items-center gap-1 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-2xl transition-all cursor-pointer"
+                className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
+                  isFemale
+                    ? 'text-rose-400 hover:text-rose-600 dark:text-rose-400/60 dark:hover:text-rose-300'
+                    : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400'
+                }`}
               >
                 <Search size={20} />
                 <span className="text-[10px] font-black tracking-wider">SEARCH</span>
@@ -858,7 +891,11 @@ export default function App() {
                   id="nav-install-btn"
                   type="button"
                   onClick={() => setIsInstallModalOpen(true)} 
-                  className="flex-1 py-2.5 flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 rounded-2xl transition-all cursor-pointer"
+                  className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
+                    isFemale
+                      ? 'text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300'
+                      : 'text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300'
+                  }`}
                   title="Install as mobile app"
                 >
                   <Download size={20} />
@@ -898,6 +935,7 @@ export default function App() {
               isOpen={isSearchOpen} 
               onClose={() => setIsSearchOpen(false)} 
               onSelectResult={handleSelectSearchResult} 
+              genderMode={genderMode}
             />
 
             {/* Class Reminders & Notification Settings Modal */}
@@ -912,6 +950,7 @@ export default function App() {
               simulatedSlot={simulatedSlot}
               onSelectSimulatedSlot={(slot) => setSimulatedSlot(slot)}
               onResetSimulatedSlot={() => setSimulatedSlot(null)}
+              genderMode={genderMode}
             />
 
             {/* First-Time Download Setup Gate & Old User Reopen Notification Modal */}
