@@ -32,23 +32,30 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeGenderMode,
   onOpenGenderModal,
 }) => {
+  const isFemale = genderMode === 'female';
+
   return (
-    <header id="app-header" className="bg-white/80 dark:bg-slate-900/90 backdrop-blur-xl sticky top-0 z-40 transition-colors border-b border-slate-200/60 dark:border-slate-800/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] pt-[env(safe-area-inset-top,0px)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+    <header 
+      id="app-header" 
+      className="bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl sticky top-0 z-40 transition-colors border-b border-slate-200/60 dark:border-slate-800/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] pt-[env(safe-area-inset-top,0px)]"
+    >
+      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex justify-between items-center gap-2">
         {/* Left: Branding */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
           <div 
             id="header-app-logo"
             className="shrink-0 drop-shadow-sm hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer"
+            onClick={onOpenGenderModal}
+            title="PU Timetable · Tap to customize theme"
           >
-            <AppLogo size={42} genderMode={genderMode} darkMode={darkMode} />
+            <AppLogo size={38} genderMode={genderMode} darkMode={darkMode} />
           </div>
-          <div>
-            <h1 id="app-title" className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h1 id="app-title" className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
               PU Timetable
             </h1>
-            <p id="app-subtitle" className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              CSE-AIDS · Section QC 1
+            <p id="app-subtitle" className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+              CSE-AIDS · QC 1
             </p>
           </div>
         </div>
@@ -58,122 +65,142 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onSelectTab('today')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
               activeTab === 'today'
-                ? (genderMode === 'female'
+                ? (isFemale
                     ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs border border-rose-200/60 dark:border-slate-700/60'
                     : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60')
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Clock size={15} />
+            <Clock size={14} />
             <span>Today</span>
           </button>
           <button
             type="button"
             onClick={() => onSelectTab('weekly')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
               activeTab === 'weekly'
-                ? (genderMode === 'female'
+                ? (isFemale
                     ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs border border-rose-200/60 dark:border-slate-700/60'
                     : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60')
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <Calendar size={15} />
+            <Calendar size={14} />
             <span>Weekly</span>
           </button>
         </nav>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Install App Button */}
+        {/* Right: Actions Group */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Desktop Search Trigger Bar (Expands comfortably on larger screens) */}
+          <button
+            id="header-search-btn"
+            type="button"
+            onClick={onOpenSearch}
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-500 dark:text-slate-400 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700/60 text-xs font-medium shadow-2xs hover:border-slate-300 dark:hover:border-slate-600 group"
+            title="Search subjects or teachers (Ctrl + K)"
+          >
+            <Search size={14} className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors shrink-0" />
+            <span className="hidden md:inline text-[11px]">Search timetable...</span>
+            <span className="md:hidden text-[11px]">Search</span>
+            <kbd className="hidden lg:inline-flex items-center text-[10px] font-mono px-1 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400">
+              Ctrl K
+            </kbd>
+          </button>
+
+          {/* Mobile Search Icon Button */}
+          <button
+            id="header-search-btn-mobile"
+            type="button"
+            onClick={onOpenSearch}
+            className="sm:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs shadow-2xs active:scale-95 flex items-center justify-center"
+            title="Search timetable"
+            aria-label="Search"
+          >
+            <Search size={16} />
+          </button>
+
+          {/* Desktop Install App Button (Visible on lg+ screens) */}
           {!isStandalone && onOpenInstall && (
             <button
               id="header-install-btn"
               type="button"
               onClick={onOpenInstall}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer text-xs font-black shadow-xs ${
-                genderMode === 'female'
-                  ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/70 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/80'
-                  : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80'
+              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer text-xs font-extrabold shadow-2xs border ${
+                isFemale
+                  ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/80'
+                  : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80'
               }`}
-              title="Add PU Timetable to mobile home screen"
+              title="Add PU Timetable to home screen"
             >
-              <Download size={14} className={genderMode === 'female' ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400"} />
-              <span>Install<span className="hidden sm:inline"> App</span></span>
+              <Download size={13} className={isFemale ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400"} />
+              <span>Install</span>
             </button>
           )}
-
-          {/* Desktop Search Trigger */}
-          <button
-            id="header-search-btn"
-            type="button"
-            onClick={onOpenSearch}
-            className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
-            title="Search subjects or teachers (Ctrl + K)"
-          >
-            <Search size={15} />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400">
-              Ctrl K
-            </kbd>
-          </button>
 
           {/* Notification Reminders Trigger */}
           <button
             id="header-notification-btn"
             type="button"
             onClick={onOpenNotifications}
-            className={`relative flex items-center gap-1.5 px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer border text-xs font-bold ${
+            className={`p-2 rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer border shadow-2xs flex items-center justify-center ${
               notificationsEnabled
-                ? 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/60 dark:border-slate-700'
-                : 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 border-dashed border-slate-200 dark:border-slate-700'
+                ? (isFemale
+                    ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/60'
+                    : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-800/80')
+                : 'bg-slate-100/60 dark:bg-slate-800/50 text-slate-400 border-dashed border-slate-200 dark:border-slate-700'
             }`}
-            title="Class reminders (10m & 5m alerts)"
+            title={notificationsEnabled ? "Class reminders active (10m & 5m alerts)" : "Class reminders off"}
             aria-label="Class reminders"
           >
-            <Bell size={15} className={notificationsEnabled ? (genderMode === 'female' ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400") : "text-slate-400"} />
-            <span className="hidden sm:inline">Alerts</span>
+            <Bell size={16} />
           </button>
 
-          {/* Gender Mode Switcher Button (Male / Female) */}
-          <button
-            id="gender-toggle-btn"
-            type="button"
-            onClick={() => onChangeGenderMode(genderMode === 'male' ? 'female' : 'male')}
-            aria-label={genderMode === 'female' ? "Switch to Male Mode" : "Switch to Female Mode"}
-            title={genderMode === 'female' ? "Female Mode (🌸 Sakura) · Tap to switch to Male Mode (⚡ Thunder)" : "Male Mode (⚡ Thunder) · Tap to switch to Female Mode (🌸 Sakura)"}
-            className={`flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer border text-xs font-black shadow-2xs ${
-              genderMode === 'female'
-                ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/70 dark:hover:bg-rose-900/70 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-900/60 ring-1 ring-rose-400/20'
-                : 'bg-indigo-50/80 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-900/60'
-            }`}
+          {/* Compact Unified System Pill: [ Gender Mode ⚡/🌸 | Theme Mode ☀️/🌙 ] */}
+          <div 
+            id="header-preferences-pill" 
+            className="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60 shadow-2xs"
           >
-            <span className="text-sm">{genderMode === 'female' ? '🌸' : '⚡'}</span>
-            <span className="hidden sm:inline">{genderMode === 'female' ? 'Female' : 'Male'}</span>
-          </button>
+            {/* Gender Mode Toggle */}
+            <button
+              id="gender-toggle-btn"
+              type="button"
+              onClick={() => onChangeGenderMode(genderMode === 'male' ? 'female' : 'male')}
+              aria-label={isFemale ? "Switch to Male Mode" : "Switch to Female Mode"}
+              title={isFemale ? "Female Mode (🌸 Sakura) · Tap to switch to Male (⚡)" : "Male Mode (⚡ Thunder) · Tap to switch to Female (🌸)"}
+              className={`p-1.5 sm:px-2 sm:py-1 rounded-lg transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
+                isFemale
+                  ? 'bg-rose-100/90 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 shadow-2xs font-extrabold'
+                  : 'bg-indigo-100/90 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-300 shadow-2xs font-extrabold'
+              }`}
+            >
+              <span className="text-xs leading-none">{isFemale ? '🌸' : '⚡'}</span>
+              <span className="hidden xl:inline text-[11px] font-bold">
+                {isFemale ? 'Sakura' : 'Thunder'}
+              </span>
+            </button>
 
-          {/* Theme Switcher Button */}
-          <button 
-            id="theme-toggle-btn"
-            type="button"
-            onClick={() => setDarkMode(!darkMode)}
-            aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
-          >
-            {darkMode ? (
-              <>
-                <Sun size={16} className="text-amber-400" />
-                <span className="hidden sm:inline">Light</span>
-              </>
-            ) : (
-              <>
-                <Moon size={16} className="text-indigo-600" />
-                <span className="hidden sm:inline">Dark</span>
-              </>
-            )}
-          </button>
+            {/* Subtle Vertical Divider */}
+            <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+
+            {/* Theme Toggle */}
+            <button 
+              id="theme-toggle-btn"
+              type="button"
+              onClick={() => setDarkMode(!darkMode)}
+              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              title={darkMode ? "Dark mode active · Tap to switch to Light mode" : "Light mode active · Tap to switch to Dark mode"}
+              className="p-1.5 sm:px-2 sm:py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1"
+            >
+              {darkMode ? (
+                <Sun size={14} className="text-amber-400" />
+              ) : (
+                <Moon size={14} className="text-indigo-600" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </header>
