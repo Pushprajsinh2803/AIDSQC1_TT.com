@@ -517,34 +517,46 @@ export default function App() {
               />
 
               {/* Mobile-only Segmented View Switcher */}
-              <div className="md:hidden flex bg-slate-200/80 dark:bg-slate-900 p-1.5 rounded-2xl mb-5 border border-slate-200/60 dark:border-slate-800/80 shadow-xs">
-                <button
-                  id="view-tab-today-btn"
-                  type="button"
-                  onClick={() => setActiveTab('today')}
-                  className={`flex-1 py-2.5 rounded-xl font-black text-xs tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                    activeTab === 'today'
-                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                  }`}
-                >
-                  <Clock size={15} />
-                  <span>Today's Schedule</span>
-                </button>
+              <div className="md:hidden mb-5">
+                <div className="flex items-center p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-xs gap-1.5">
+                  <button
+                    id="view-tab-today-btn"
+                    type="button"
+                    onClick={() => setActiveTab('today')}
+                    className={`flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs tracking-wide transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      activeTab === 'today'
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <Clock size={15} className={activeTab === 'today' ? 'text-white' : 'text-slate-400'} />
+                    <span>Today</span>
+                    {currentClass && (
+                      <span className={`w-1.5 h-1.5 rounded-full ${activeTab === 'today' ? 'bg-emerald-300 animate-pulse' : 'bg-emerald-500'}`} />
+                    )}
+                  </button>
 
-                <button
-                  id="view-tab-weekly-btn"
-                  type="button"
-                  onClick={() => setActiveTab('weekly')}
-                  className={`flex-1 py-2.5 rounded-xl font-black text-xs tracking-wider uppercase transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                    activeTab === 'weekly'
-                      ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                  }`}
-                >
-                  <Calendar size={15} />
-                  <span>Weekly Timetable</span>
-                </button>
+                  <button
+                    id="view-tab-weekly-btn"
+                    type="button"
+                    onClick={() => setActiveTab('weekly')}
+                    className={`flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs tracking-wide transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      activeTab === 'weekly'
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <Calendar size={15} className={activeTab === 'weekly' ? 'text-white' : 'text-slate-400'} />
+                    <span>Weekly</span>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-md ${
+                      activeTab === 'weekly'
+                        ? 'bg-indigo-700 text-indigo-100'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }`}>
+                      Mon–Sat
+                    </span>
+                  </button>
+                </div>
               </div>
 
               {/* Conditional View Rendering */}
