@@ -44,12 +44,9 @@ export const Header: React.FC<HeaderProps> = ({
             <AppLogo size={42} genderMode={genderMode} darkMode={darkMode} />
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <h1 id="app-title" className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                PU Timetable
-              </h1>
-              <span className={`w-2 h-2 rounded-full ${genderMode === 'female' ? 'bg-rose-500 shadow-xs shadow-rose-400' : 'bg-emerald-500'} animate-pulse`}></span>
-            </div>
+            <h1 id="app-title" className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+              PU Timetable
+            </h1>
             <p id="app-subtitle" className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
               CSE-AIDS · Section QC 1
             </p>
@@ -137,9 +134,6 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Class reminders"
           >
             <Bell size={15} className={notificationsEnabled ? (genderMode === 'female' ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400") : "text-slate-400"} />
-            {notificationsEnabled && (
-              <span className={`w-2 h-2 rounded-full ${genderMode === 'female' ? 'bg-pink-500 shadow-xs shadow-pink-400' : 'bg-emerald-500'} absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-slate-900`}></span>
-            )}
             <span className="hidden sm:inline">Alerts</span>
           </button>
 
