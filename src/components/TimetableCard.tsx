@@ -55,17 +55,17 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   const resolved = resolveItemForBatch(item, userBatch);
   const otherBatch = item.batches?.find(b => b.id !== userBatch);
 
-  // Status-driven styling for high visual clarity
-  let cardStyles = "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 shadow-xs";
+  // Status-driven styling for high visual clarity and delicate textured feel
+  let cardStyles = "bg-white/90 backdrop-blur-sm dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(99,102,241,0.08)]";
   
   if (isCurrent) {
-    cardStyles = "border-indigo-500 dark:border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40 shadow-lg shadow-indigo-100/70 dark:shadow-none ring-2 ring-indigo-500/20";
+    cardStyles = "border-indigo-500/90 dark:border-indigo-500 bg-linear-to-br from-indigo-50/95 via-white/95 to-purple-50/65 dark:from-indigo-950/60 dark:via-slate-900/90 dark:to-purple-950/30 shadow-lg shadow-indigo-100/80 dark:shadow-none ring-2 ring-indigo-500/20";
   } else if (isCompleted) {
-    cardStyles = "opacity-60 bg-slate-50/90 dark:bg-slate-900/50 border-slate-200/50 dark:border-slate-800/60";
+    cardStyles = "opacity-60 bg-white/60 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60";
   } else if (isBreak) {
-    cardStyles = "bg-amber-50/60 dark:bg-amber-950/20 border-dashed border-amber-200 dark:border-amber-900/50";
+    cardStyles = "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-amber-950/20 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
   } else if (isSelfStudy) {
-    cardStyles = "bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-900/50";
+    cardStyles = "bg-linear-to-r from-emerald-50/85 via-teal-50/35 to-white/80 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-900/50 shadow-2xs";
   }
 
   return (
@@ -92,14 +92,14 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
 
             {/* Class Type Tag */}
             {item.type && !isBreak && (
-              <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
+              <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${
                 item.type === 'Lab' 
-                  ? 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300' 
+                  ? 'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800/60' 
                   : item.type === 'Tutorial'
-                    ? 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'
+                    ? 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60'
                     : item.type === 'Self'
-                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60'
+                      : 'bg-indigo-50/80 text-indigo-700 border-indigo-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
               }`}>
                 {item.type}
               </span>
@@ -155,7 +155,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
       {!isBreak && (!item.batches || userBatch !== 'ALL') && (
         <div className="mt-3.5 flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
           {resolved.room && (
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-xl font-bold text-slate-700 dark:text-slate-200">
+            <div className="flex items-center gap-1.5 bg-slate-100/90 dark:bg-slate-800 px-2.5 py-1 rounded-xl font-bold text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-transparent shadow-2xs">
               <MapPin size={13} className="text-indigo-500 shrink-0" /> 
               <span>{resolved.room}</span>
             </div>
@@ -184,7 +184,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
               e.stopPropagation();
               onChangeUserBatch(otherBatch.id as BatchPreference);
             }}
-            className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer shrink-0 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-lg"
+            className="text-[11px] font-black text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer shrink-0 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-lg border border-indigo-200/50 dark:border-indigo-900/40"
           >
             Switch to {otherBatch.id} →
           </button>
@@ -210,7 +210,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
                     onChangeUserBatch(b.id as BatchPreference);
                   }
                 }}
-                className="text-xs p-3 rounded-2xl border bg-slate-50/90 dark:bg-slate-800/70 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/50 border-slate-200/70 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all cursor-pointer group"
+                className="text-xs p-3 rounded-2xl border bg-white/85 dark:bg-slate-800/70 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/50 border-slate-200/80 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all cursor-pointer group shadow-2xs"
                 title={`Click to set your batch to ${b.id}`}
               >
                 <div className="flex items-center justify-between gap-1 mb-1">

@@ -472,7 +472,7 @@ export default function App() {
     <div id="timetable-app-root" className={darkMode ? "dark" : ""}>
       <div
         id="app-content"
-        className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 transition-colors pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-12"
+        className="min-h-screen light-textured-bg dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 transition-colors pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-12"
       >
             {/* Top Header with Desktop Navigation & Search */}
             <Header 
@@ -716,7 +716,7 @@ export default function App() {
             {/* Thumb-Friendly Mobile Floating Bottom Navigation Bar (Hidden on PC/Tablet) */}
             <nav 
               id="floating-bottom-nav" 
-              className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border border-slate-200/90 dark:border-slate-800 shadow-2xl rounded-[2rem] p-1.5 flex justify-between items-center z-40"
+              className="md:hidden fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-white/80 dark:border-slate-800 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.12)] rounded-[2rem] p-1.5 flex justify-between items-center z-40"
             >
               <button 
                 id="nav-today-btn"
@@ -724,7 +724,7 @@ export default function App() {
                 onClick={() => setActiveTab('today')} 
                 className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
                   activeTab === 'today'
-                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/80 dark:bg-indigo-950/60 shadow-xs" 
+                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent" 
                     : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 }`}
               >
@@ -738,7 +738,7 @@ export default function App() {
                 onClick={() => setActiveTab('weekly')} 
                 className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
                   activeTab === 'weekly'
-                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/80 dark:bg-indigo-950/60 shadow-xs" 
+                    ? "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent" 
                     : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 }`}
               >

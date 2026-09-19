@@ -25,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   isStandalone = false,
 }) => {
   return (
-    <header id="app-header" className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md sticky top-0 z-40 transition-colors border-b border-slate-200/70 dark:border-slate-800 pt-[env(safe-area-inset-top,0px)]">
+    <header id="app-header" className="bg-white/80 dark:bg-slate-900/90 backdrop-blur-xl sticky top-0 z-40 transition-colors border-b border-slate-200/60 dark:border-slate-800/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] pt-[env(safe-area-inset-top,0px)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
         {/* Left: Branding */}
         <div className="flex items-center gap-3">
@@ -51,13 +51,13 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center: Desktop Navigation Tabs (Visible on md+ screens) */}
-        <nav className="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
+        <nav className="hidden md:flex items-center bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
           <button
             type="button"
             onClick={() => onSelectTab('today')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black tracking-wide uppercase transition-all cursor-pointer ${
               activeTab === 'today'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onSelectTab('weekly')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black tracking-wide uppercase transition-all cursor-pointer ${
               activeTab === 'weekly'
-                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >

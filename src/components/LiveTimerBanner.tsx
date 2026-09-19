@@ -61,10 +61,10 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
       exit={{ opacity: 0, y: -10, scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 400, damping: 32 }}
       onClick={() => onOpenDetails(item)}
-      className={`mb-4 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border shadow-md transition-all cursor-pointer select-none active:scale-[0.99] overflow-hidden relative ${
+      className={`mb-4 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border shadow-sm transition-all cursor-pointer select-none active:scale-[0.99] overflow-hidden relative backdrop-blur-md ${
         isUrgent
-          ? 'bg-linear-to-r from-rose-500/10 via-amber-500/5 to-transparent dark:from-rose-950/40 dark:via-slate-900 dark:to-slate-900 border-rose-300/80 dark:border-rose-900/60 shadow-rose-500/5'
-          : 'bg-linear-to-r from-indigo-500/10 via-indigo-500/5 to-transparent dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 border-indigo-200/80 dark:border-indigo-900/60 shadow-indigo-500/5'
+          ? 'bg-linear-to-r from-rose-50/90 via-amber-50/50 to-white/90 dark:from-rose-950/40 dark:via-slate-900 dark:to-slate-900 border-rose-300/80 dark:border-rose-900/60 shadow-rose-500/5'
+          : 'bg-linear-to-r from-indigo-50/90 via-sky-50/50 to-white/90 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 border-indigo-200/80 dark:border-indigo-900/60 shadow-indigo-500/5'
       }`}
     >
       <div className="flex items-center justify-between gap-3">

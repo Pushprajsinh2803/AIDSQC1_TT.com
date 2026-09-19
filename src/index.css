@@ -51,3 +51,26 @@ button, nav, header {
 input, select, textarea {
   font-size: 16px !important;
 }
+
+/* Fine textured light-mode canvas with soft ambient hues & micro-dot texture */
+.light-textured-bg {
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.50) 0px, transparent 45%),
+    radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.45) 0px, transparent 45%),
+    radial-gradient(at 50% 35%, rgba(245, 238, 255, 0.40) 0px, transparent 50%),
+    radial-gradient(at 0% 85%, rgba(254, 243, 199, 0.30) 0px, transparent 40%),
+    radial-gradient(at 100% 100%, rgba(224, 231, 255, 0.40) 0px, transparent 50%),
+    radial-gradient(rgba(148, 163, 184, 0.16) 0.85px, transparent 0.85px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+  background-attachment: fixed;
+}
+
+.dark .light-textured-bg,
+.dark.light-textured-bg {
+  background-color: #020617;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(30, 27, 75, 0.35) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.45) 0px, transparent 50%);
+  background-size: 100% 100%, 100% 100%;
+}
