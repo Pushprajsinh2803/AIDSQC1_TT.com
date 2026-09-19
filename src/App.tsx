@@ -470,98 +470,24 @@ export default function App() {
 
             {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
             <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 md:pt-6">
-              {/* Collapsible Realtime Clock & Lab Simulation Bar */}
-              <div className="mb-4 p-2.5 sm:p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs text-xs">
-                <div className="flex items-center justify-between gap-2">
+              {/* Active Simulation Indicator (Only shown when simulating a class or alert) */}
+              {simulatedSlot && (
+                <div className="mb-4 p-2.5 sm:p-3 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-900/60 shadow-xs flex items-center justify-between gap-2 text-xs animate-in fade-in duration-200">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                    <span className="font-extrabold text-slate-700 dark:text-slate-200 truncate">
-                      {simulatedSlot ? `Simulating: ${simulatedSlot.label}` : 'Live Realtime Clock Sync'}
+                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                    <span className="font-extrabold text-indigo-900 dark:text-indigo-200 truncate">
+                      Simulating: {simulatedSlot.label}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {simulatedSlot && (
-                      <button
-                        type="button"
-                        onClick={() => setSimulatedSlot(null)}
-                        className="px-2.5 py-1 rounded-xl text-[11px] font-black text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition-colors cursor-pointer"
-                      >
-                        Reset ↺
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setShowSimulator(prev => !prev)}
-                      className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-900/50 hover:bg-indigo-100 transition-all cursor-pointer"
-                    >
-                      {showSimulator ? 'Close ▲' : '🧪 Test Labs & Alerts ▼'}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSimulatedSlot(null)}
+                    className="px-2.5 py-1 rounded-xl text-[11px] font-black text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer border border-rose-200/60 dark:border-rose-900/40 shrink-0"
+                  >
+                    Reset to Real Time ↺
+                  </button>
                 </div>
-
-                {showSimulator && (
-                  <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 flex-wrap animate-in fade-in duration-150">
-                    <span className="text-[11px] font-bold text-slate-400">Test Realtime Lab:</span>
-                    <button
-                      type="button"
-                      onClick={() => setSimulatedSlot({ dayIdx: 2, timeMinutes: 12 * 60 + 35, label: 'Tuesday 12:35 PM (WD / EEE Lab)' })}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        simulatedSlot?.dayIdx === 2
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                      }`}
-                    >
-                      Tue (WD/EEE Lab)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSimulatedSlot({ dayIdx: 5, timeMinutes: 12 * 60 + 35, label: 'Friday 12:35 PM (PPS / WD Lab)' })}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        simulatedSlot?.dayIdx === 5
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                      }`}
-                    >
-                      Fri (PPS/WD Lab)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSimulatedSlot({ dayIdx: 6, timeMinutes: 10 * 60, label: 'Saturday 10:00 AM (EEE / PPS Lab)' })}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        simulatedSlot?.dayIdx === 6
-                          ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                      }`}
-                    >
-                      Sat (EEE/PPS Lab)
-                    </button>
-
-                    <span className="text-[11px] font-bold text-slate-400 ml-1">Alerts:</span>
-                    <button
-                      type="button"
-                      onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 20, label: 'Monday 09:20 AM (10m before MIS 1)' })}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        simulatedSlot?.label?.includes('10m before MIS 1')
-                          ? 'bg-amber-500 text-white shadow-xs'
-                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-900/40'
-                      }`}
-                    >
-                      ⏰ 10m to MIS 1
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: 'Monday 09:25 AM (5m before MIS 1)' })}
-                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        simulatedSlot?.label?.includes('5m before MIS 1')
-                          ? 'bg-rose-600 text-white shadow-xs'
-                          : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
-                      }`}
-                    >
-                      ⚡ 5m to MIS 1
-                    </button>
-                  </div>
-                )}
-              </div>
+              )}
 
               {/* Live Activity Countdown Banner (Non-intrusive) */}
               <LiveTimerBanner
@@ -625,8 +551,113 @@ export default function App() {
                 />
               )}
 
+              {/* Discreet Test Labs & Live Alerts Trigger */}
+              <div className="mt-8 mb-2 flex flex-col items-center">
+                <button
+                  type="button"
+                  id="test-labs-alerts-toggle-btn"
+                  onClick={() => setShowSimulator(prev => !prev)}
+                  className="px-3.5 py-1.5 rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-850 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center gap-1.5 border border-slate-200/60 dark:border-slate-800 shadow-2xs"
+                >
+                  <span>🧪 Test Labs & Live Alerts</span>
+                  <span className="text-[10px]">{showSimulator ? '▲' : '▼'}</span>
+                </button>
+
+                {showSimulator && (
+                  <div className="mt-3 p-4 w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-md text-xs animate-in fade-in slide-in-from-bottom-2 duration-200">
+                    <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100 dark:border-slate-800">
+                      <span className="font-black text-slate-800 dark:text-white flex items-center gap-1.5">
+                        <span>🧪 Labs & Alert Simulation</span>
+                      </span>
+                      {simulatedSlot && (
+                        <button
+                          type="button"
+                          onClick={() => setSimulatedSlot(null)}
+                          className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                        >
+                          Reset to Realtime ↺
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="space-y-3">
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                          Simulate Realtime Lab:
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => setSimulatedSlot({ dayIdx: 2, timeMinutes: 12 * 60 + 35, label: 'Tuesday 12:35 PM (WD / EEE Lab)' })}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              simulatedSlot?.dayIdx === 2
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                            }`}
+                          >
+                            Tue (WD/EEE Lab)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSimulatedSlot({ dayIdx: 5, timeMinutes: 12 * 60 + 35, label: 'Friday 12:35 PM (PPS / WD Lab)' })}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              simulatedSlot?.dayIdx === 5
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                            }`}
+                          >
+                            Fri (PPS/WD Lab)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSimulatedSlot({ dayIdx: 6, timeMinutes: 10 * 60, label: 'Saturday 10:00 AM (EEE / PPS Lab)' })}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              simulatedSlot?.dayIdx === 6
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                            }`}
+                          >
+                            Sat (EEE/PPS Lab)
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                          Simulate Pre-Class Countdown Alerts:
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 20, label: 'Monday 09:20 AM (10m before MIS 1)' })}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              simulatedSlot?.label?.includes('10m before MIS 1')
+                                ? 'bg-amber-500 text-white shadow-xs'
+                                : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-900/40'
+                            }`}
+                          >
+                            ⏰ 10m to MIS 1
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: 'Monday 09:25 AM (5m before MIS 1)' })}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                              simulatedSlot?.label?.includes('5m before MIS 1')
+                                ? 'bg-rose-600 text-white shadow-xs'
+                                : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                            }`}
+                          >
+                            ⚡ 5m to MIS 1
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Creator Attribution */}
-              <footer id="app-footer-credit" className="mt-12 mb-6 text-center">
+              <footer id="app-footer-credit" className="mt-8 mb-6 text-center">
                 <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
                   Created by <span className="font-bold text-slate-700 dark:text-slate-300">P8</span> · Parul University
                 </p>
@@ -732,6 +763,9 @@ export default function App() {
               soundEnabled={notificationSoundEnabled}
               onToggleSound={handleToggleSound}
               onTestNotification={handleTestNotification}
+              simulatedSlot={simulatedSlot}
+              onSelectSimulatedSlot={(slot) => setSimulatedSlot(slot)}
+              onResetSimulatedSlot={() => setSimulatedSlot(null)}
             />
 
             {/* First-Time Download Setup Gate & Old User Reopen Notification Modal */}

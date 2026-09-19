@@ -27,6 +27,9 @@ interface NotificationSettingsModalProps {
   soundEnabled: boolean;
   onToggleSound: (val: boolean) => void;
   onTestNotification: (threshold: 10 | 5) => void;
+  simulatedSlot?: { dayIdx: number; timeMinutes: number; label: string } | null;
+  onSelectSimulatedSlot?: (slot: { dayIdx: number; timeMinutes: number; label: string }) => void;
+  onResetSimulatedSlot?: () => void;
 }
 
 export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
@@ -36,6 +39,10 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   onToggleNotifications,
   soundEnabled,
   onToggleSound,
+  onTestNotification,
+  simulatedSlot,
+  onSelectSimulatedSlot,
+  onResetSimulatedSlot,
 }) => {
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [isIOS, setIsIOS] = useState<boolean>(false);
@@ -340,6 +347,104 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               </button>
             )}
           </div>
+
+          {/* Test Labs & Live Alerts Simulation */}
+          {onSelectSimulatedSlot && (
+            <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800/60 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <span>🧪 Test Labs & Live Alerts</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Simulate live lab sessions & pre-class countdowns
+                  </p>
+                </div>
+                {simulatedSlot && onResetSimulatedSlot && (
+                  <button
+                    type="button"
+                    onClick={onResetSimulatedSlot}
+                    className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 transition-colors cursor-pointer"
+                  >
+                    Reset ↺
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Simulate Live Labs:
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => onSelectSimulatedSlot({ dayIdx: 2, timeMinutes: 12 * 60 + 35, label: 'Tuesday 12:35 PM (WD / EEE Lab)' })}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 2
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                      }`}
+                    >
+                      Tue (WD/EEE Lab)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSimulatedSlot({ dayIdx: 5, timeMinutes: 12 * 60 + 35, label: 'Friday 12:35 PM (PPS / WD Lab)' })}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 5
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                      }`}
+                    >
+                      Fri (PPS/WD Lab)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSimulatedSlot({ dayIdx: 6, timeMinutes: 10 * 60, label: 'Saturday 10:00 AM (EEE / PPS Lab)' })}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.dayIdx === 6
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                      }`}
+                    >
+                      Sat (EEE/PPS Lab)
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                    Simulate Pre-Class Countdown Alerts:
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => onSelectSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 20, label: 'Monday 09:20 AM (10m before MIS 1)' })}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.label?.includes('10m before MIS 1')
+                          ? 'bg-amber-500 text-white shadow-xs'
+                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-900/40'
+                      }`}
+                    >
+                      ⏰ 10m to MIS 1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: 'Monday 09:25 AM (5m before MIS 1)' })}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.label?.includes('5m before MIS 1')
+                          ? 'bg-rose-600 text-white shadow-xs'
+                          : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                      }`}
+                    >
+                      ⚡ 5m to MIS 1
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Note about Recess */}
           <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
