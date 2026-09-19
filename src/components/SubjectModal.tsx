@@ -10,7 +10,7 @@ interface SubjectModalProps {
   onClose: () => void;
 }
 
-export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch = 'ALL', onClose }) => {
+export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch = 'ALL' as BatchPreference, onClose }) => {
   if (!subject) return null;
 
   const resolved = resolveItemForBatch(subject, userBatch);

@@ -27,3 +27,15 @@ export interface SubjectDetail {
 }
 
 export type DayKey = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
+
+export interface ClassNotificationData {
+  id: string;
+  item: TimetableItem;
+  thresholdMinutes: 10 | 5;
+  subjectName: string;
+  room?: string;
+  teacher?: string;
+  startTime: string;
+  minutesRemaining: number;
+  secondsRemaining: number;
+}

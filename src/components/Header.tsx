@@ -1,5 +1,5 @@
 import React from 'react';
-import { Moon, Sun, Clock, Calendar, Search, Download } from 'lucide-react';
+import { Moon, Sun, Clock, Calendar, Search, Download, Bell } from 'lucide-react';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -8,6 +8,8 @@ interface HeaderProps {
   onSelectTab: (tab: 'today' | 'weekly') => void;
   onOpenSearch: () => void;
   onOpenInstall?: () => void;
+  onOpenNotifications: () => void;
+  notificationsEnabled: boolean;
   isStandalone?: boolean;
 }
 
@@ -18,6 +20,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   onOpenSearch,
   onOpenInstall,
+  onOpenNotifications,
+  notificationsEnabled,
   isStandalone = false,
 }) => {
   return (
@@ -103,6 +107,26 @@ export const Header: React.FC<HeaderProps> = ({
             <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400">
               Ctrl K
             </kbd>
+          </button>
+
+          {/* Notification Reminders Trigger */}
+          <button
+            id="header-notification-btn"
+            type="button"
+            onClick={onOpenNotifications}
+            className={`relative flex items-center gap-1.5 px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer border text-xs font-bold ${
+              notificationsEnabled
+                ? 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border-slate-200/60 dark:border-slate-700'
+                : 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 border-dashed border-slate-200 dark:border-slate-700'
+            }`}
+            title="Class reminders (10m & 5m alerts)"
+            aria-label="Class reminders"
+          >
+            <Bell size={15} className={notificationsEnabled ? "text-indigo-600 dark:text-indigo-400" : "text-slate-400"} />
+            {notificationsEnabled && (
+              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-slate-900"></span>
+            )}
+            <span className="hidden sm:inline">Alerts</span>
           </button>
 
           {/* Theme Switcher Button */}

@@ -7,13 +7,17 @@ import { SubjectModal } from './components/SubjectModal';
 import { SearchModal } from './components/SearchModal';
 import { InstallAppModal } from './components/InstallAppModal';
 import { InstallBanner } from './components/InstallBanner';
+import { ClassNotificationToast } from './components/ClassNotificationToast';
+import { NotificationSettingsModal } from './components/NotificationSettingsModal';
 import { 
   TIMETABLE_DATA, 
   DAYS, 
   getCurrentTimeInMinutes, 
-  timeToMinutes 
+  timeToMinutes,
+  resolveItemForBatch
 } from './data/timetable';
-import { TimetableItem, BatchPreference } from './types';
+import { TimetableItem, BatchPreference, ClassNotificationData } from './types';
+import { playNotificationChime, unlockAudio } from './utils/sound';
 
 type ActiveTab = 'today' | 'weekly';
 
@@ -57,6 +61,27 @@ export default function App() {
   // Modal states
   const [selectedSubject, setSelectedSubject] = useState<TimetableItem | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+
+  // Notification states (persisted in localStorage)
+  const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-timetable-notifications');
+      if (saved !== null) return saved === 'true';
+    }
+    return true; // Default ON
+  });
+
+  const [notificationSoundEnabled, setNotificationSoundEnabled] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-timetable-notif-sound');
+      if (saved !== null) return saved === 'true';
+    }
+    return true; // Default ON
+  });
+
+  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState<boolean>(false);
+  const [activePopupNotification, setActivePopupNotification] = useState<ClassNotificationData | null>(null);
+  const notifiedKeysRef = React.useRef<Set<string>>(new Set());
 
   // PWA Install states
   interface BeforeInstallPromptEvent extends Event {
@@ -217,6 +242,167 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // Pre-unlock AudioContext on first tap/click for iOS/iPhone Safari audio compliance
+  useEffect(() => {
+    const handleFirstInteraction = () => {
+      unlockAudio();
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+    window.addEventListener('click', handleFirstInteraction);
+    window.addEventListener('touchstart', handleFirstInteraction);
+    return () => {
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+  }, []);
+
+  // Clear sent notification keys when day or simulation slot changes
+  useEffect(() => {
+    notifiedKeysRef.current.clear();
+  }, [simulatedSlot, todayDayIdx]);
+
+  // Main notification monitor: triggers 10-minute and 5-minute pre-class alerts
+  // Excludes RECESS and HOLIDAY automatically
+  useEffect(() => {
+    if (!notificationsEnabled) return;
+
+    for (const item of todaySchedule) {
+      // Exclude recess breaks and holidays
+      if (
+        item.type === 'Break' || 
+        item.type === 'Holiday' || 
+        item.subject.toUpperCase().includes('RECESS')
+      ) {
+        continue;
+      }
+
+      const [startH, startM] = item.start.split(':').map(Number);
+      const targetDate = new Date(effectiveNow);
+      targetDate.setHours(startH, startM, 0, 0);
+
+      const diffMs = targetDate.getTime() - effectiveNow.getTime();
+      const totalSecs = Math.floor(diffMs / 1000);
+
+      let threshold: 10 | 5 | null = null;
+      // 10-minute alert: within 10 minutes (between 301s and 600s)
+      if (totalSecs > 300 && totalSecs <= 600) {
+        threshold = 10;
+      } else if (totalSecs > 0 && totalSecs <= 300) {
+        // 5-minute alert: within 5 minutes (between 1s and 300s)
+        threshold = 5;
+      }
+
+      if (!threshold) continue;
+
+      const alertKey = `${todayKey}-${item.start}-${item.subject}-${threshold}m`;
+      if (notifiedKeysRef.current.has(alertKey)) continue;
+
+      notifiedKeysRef.current.add(alertKey);
+
+      const resolved = resolveItemForBatch(item, userBatch);
+      const notificationData: ClassNotificationData = {
+        id: alertKey,
+        item,
+        thresholdMinutes: threshold,
+        subjectName: resolved.subject,
+        room: resolved.room,
+        teacher: resolved.teacher,
+        startTime: item.start,
+        minutesRemaining: Math.ceil(totalSecs / 60),
+        secondsRemaining: totalSecs,
+      };
+
+      setActivePopupNotification(notificationData);
+
+      if (notificationSoundEnabled) {
+        playNotificationChime(threshold === 5 ? 'urgent' : 'standard');
+      }
+
+      if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
+      }
+
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const title = threshold === 5 
+            ? `⚡ 5 Min Alert: ${resolved.subject}` 
+            : `🔔 10 Min Warning: ${resolved.subject}`;
+          const body = `Starts at ${item.start}${resolved.room ? ` in ${resolved.room}` : ''}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`;
+          new Notification(title, {
+            body,
+            icon: '/icon-192.png',
+            badge: '/icon-192.png',
+            tag: alertKey,
+          });
+        } catch (e) {
+          console.warn('Desktop notification error:', e);
+        }
+      }
+
+      break;
+    }
+  }, [effectiveNow, todaySchedule, todayKey, notificationsEnabled, notificationSoundEnabled, userBatch]);
+
+  const handleToggleNotifications = (enabled: boolean) => {
+    setNotificationsEnabled(enabled);
+    localStorage.setItem('pu-timetable-notifications', String(enabled));
+    if (!enabled) {
+      setActivePopupNotification(null);
+    }
+  };
+
+  const handleToggleSound = (enabled: boolean) => {
+    setNotificationSoundEnabled(enabled);
+    localStorage.setItem('pu-timetable-notif-sound', String(enabled));
+  };
+
+  const handleTestNotification = (threshold: 10 | 5) => {
+    const sampleClass = todaySchedule.find(i => i.type !== 'Break' && i.type !== 'Holiday') || {
+      start: '09:30',
+      end: '10:25',
+      subject: 'MIS 1',
+      type: 'Lecture' as const,
+      room: 'N-207',
+      teacher: 'Rajesh Narendra Salvi',
+    };
+
+    const resolved = resolveItemForBatch(sampleClass as TimetableItem, userBatch);
+    const testData: ClassNotificationData = {
+      id: `test-${threshold}m-${Date.now()}`,
+      item: sampleClass as TimetableItem,
+      thresholdMinutes: threshold,
+      subjectName: resolved.subject,
+      room: resolved.room,
+      teacher: resolved.teacher,
+      startTime: sampleClass.start,
+      minutesRemaining: threshold,
+      secondsRemaining: threshold * 60,
+    };
+
+    setActivePopupNotification(testData);
+
+    if (notificationSoundEnabled) {
+      playNotificationChime(threshold === 5 ? 'urgent' : 'standard');
+    }
+
+    if (typeof window !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
+    }
+
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(
+          threshold === 5 ? `⚡ Test 5-Min Alert: ${resolved.subject}` : `🔔 Test 10-Min Alert: ${resolved.subject}`,
+          {
+            body: `Starts at ${sampleClass.start} · Room: ${resolved.room || 'N-207'}`,
+            icon: '/icon-192.png',
+          }
+        );
+      } catch {}
+    }
+  };
+
   return (
     <div id="timetable-app-root" className={darkMode ? "dark" : ""}>
       <div
@@ -231,6 +417,8 @@ export default function App() {
               onSelectTab={setActiveTab}
               onOpenSearch={() => setIsSearchOpen(true)}
               onOpenInstall={() => setIsInstallModalOpen(true)}
+              onOpenNotifications={() => setIsNotificationModalOpen(true)}
+              notificationsEnabled={notificationsEnabled}
               isStandalone={isStandalone}
             />
 
@@ -260,7 +448,7 @@ export default function App() {
                       onClick={() => setShowSimulator(prev => !prev)}
                       className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-900/50 hover:bg-indigo-100 transition-all cursor-pointer"
                     >
-                      {showSimulator ? 'Close ▲' : '🧪 Test Labs ▼'}
+                      {showSimulator ? 'Close ▲' : '🧪 Test Labs & Alerts ▼'}
                     </button>
                   </div>
                 </div>
@@ -300,6 +488,30 @@ export default function App() {
                       }`}
                     >
                       Sat (EEE/PPS Lab)
+                    </button>
+
+                    <span className="text-[11px] font-bold text-slate-400 ml-1">Alerts:</span>
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 20, label: 'Monday 09:20 AM (10m before MIS 1)' })}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.label?.includes('10m before MIS 1')
+                          ? 'bg-amber-500 text-white shadow-xs'
+                          : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-900/40'
+                      }`}
+                    >
+                      ⏰ 10m to MIS 1
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: 'Monday 09:25 AM (5m before MIS 1)' })}
+                      className={`px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
+                        simulatedSlot?.label?.includes('5m before MIS 1')
+                          ? 'bg-rose-600 text-white shadow-xs'
+                          : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
+                      }`}
+                    >
+                      ⚡ 5m to MIS 1
                     </button>
                   </div>
                 )}
@@ -455,6 +667,25 @@ export default function App() {
               isOpen={isSearchOpen} 
               onClose={() => setIsSearchOpen(false)} 
               onSelectResult={handleSelectSearchResult} 
+            />
+
+            {/* Pop-up Pre-Class Notification Toast (Optimized for Mobile, iPhone/iOS, and PC) */}
+            <ClassNotificationToast 
+              notification={activePopupNotification}
+              onClose={() => setActivePopupNotification(null)}
+              onOpenDetails={(item) => setSelectedSubject(item)}
+              now={effectiveNow}
+            />
+
+            {/* Class Reminders & Notification Settings Modal */}
+            <NotificationSettingsModal 
+              isOpen={isNotificationModalOpen}
+              onClose={() => setIsNotificationModalOpen(false)}
+              notificationsEnabled={notificationsEnabled}
+              onToggleNotifications={handleToggleNotifications}
+              soundEnabled={notificationSoundEnabled}
+              onToggleSound={handleToggleSound}
+              onTestNotification={handleTestNotification}
             />
       </div>
     </div>
