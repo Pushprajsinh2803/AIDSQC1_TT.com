@@ -250,22 +250,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </button>
           </div>
 
-          {/* Quick Suggestions & CR Contact when empty */}
+          {/* Quick Suggestions when empty */}
           {!searchQuery.trim() && (
-            <div className="py-4 space-y-4 overflow-y-auto pr-1">
-              {/* Featured Class CR Card */}
+            <div className="py-4 space-y-3 overflow-y-auto pr-1">
+              {/* Quick Search Chips with Robin (CR) First */}
               <div>
-                <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <ShieldCheck size={13} className={isFemale ? "text-rose-500" : "text-emerald-500"} />
-                  <span>Class Representative (CR)</span>
-                </p>
-                <CRContactCard genderMode={genderMode} />
-              </div>
-
-              {/* Quick Search Chips */}
-              <div>
-                <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2.5">
-                  Quick Search
+                <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                  <span>Quick Search</span>
+                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">Tap to search</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {['Robin (CR)', 'WD Lab', 'MIS 1', 'EEE', 'PPS', 'PE', 'N-207', 'LAB-213', 'Zankana Joshi', 'QC 1.1', 'QC 1.2'].map(tag => (
@@ -274,17 +266,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                       id={`quick-search-${tag.toLowerCase().replace(/[\s.-]+/g, '-')}`}
                       type="button"
                       onClick={() => setSearchQuery(tag === 'Robin (CR)' ? 'Robin' : tag)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 ${
                         tag.includes('CR')
                           ? (isFemale
-                              ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/80 dark:border-pink-800/60 shadow-2xs'
-                              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs')
+                              ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/80 dark:border-pink-800/60 shadow-2xs font-extrabold'
+                              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs font-extrabold')
                           : (isFemale
                               ? 'bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300'
                               : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400')
                       }`}
                     >
-                      {tag}
+                      {tag.includes('CR') && <ShieldCheck size={13} className={isFemale ? "text-rose-500" : "text-emerald-500"} />}
+                      <span>{tag}</span>
                     </button>
                   ))}
                 </div>
