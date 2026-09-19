@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, MapPin, User, ArrowRight, Phone, ShieldCheck } from 'lucide-react';
+import { Search, X, MapPin, User, ArrowRight, Phone, ShieldCheck, Mail } from 'lucide-react';
 import { TIMETABLE_DATA, DAYS, DAY_NAMES } from '../data/timetable';
 import { TimetableItem, DayKey, GenderMode } from '../types';
 
@@ -60,18 +60,35 @@ const CRContactCard: React.FC<{ genderMode?: GenderMode }> = ({ genderMode = 'ma
             <h4 className="text-base font-black text-slate-900 dark:text-white leading-tight">
               Robin
             </h4>
-            <p className={`text-xs font-bold mt-0.5 ${isFemale ? 'text-rose-600 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'}`}>
-              📞 +91 89853 14115
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-0.5 mt-0.5">
+              <a 
+                href="tel:8985314115"
+                className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${
+                  isFemale ? 'text-rose-600 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                📞 +91 89853 14115
+              </a>
+              <a 
+                href="mailto:sriraghava511@gmail.com"
+                className={`text-xs font-bold hover:underline inline-flex items-center gap-1 truncate ${
+                  isFemale ? 'text-rose-600/90 dark:text-rose-300/90' : 'text-slate-600 dark:text-slate-400'
+                }`}
+                title="Email Robin: sriraghava511@gmail.com"
+              >
+                <Mail size={12} className={isFemale ? "text-rose-500 shrink-0" : "text-slate-400 shrink-0"} />
+                <span className="truncate">sriraghava511@gmail.com</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Right: Direct Call & WhatsApp Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+        {/* Right: Direct Call, WhatsApp & Email Action Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pt-1 sm:pt-0 flex-wrap">
           <a
             id="cr-call-btn"
             href="tel:8985314115"
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
               isFemale
                 ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20'
                 : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
@@ -86,7 +103,7 @@ const CRContactCard: React.FC<{ genderMode?: GenderMode }> = ({ genderMode = 'ma
             href="https://wa.me/918985314115"
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
               isFemale
                 ? 'bg-linear-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-pink-500/20'
                 : 'bg-[#25D366] hover:bg-[#20bd5a]'
@@ -95,6 +112,19 @@ const CRContactCard: React.FC<{ genderMode?: GenderMode }> = ({ genderMode = 'ma
           >
             <WhatsAppIcon className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
+          </a>
+          <a
+            id="cr-email-btn"
+            href="mailto:sriraghava511@gmail.com"
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
+              isFemale
+                ? 'bg-pink-100 dark:bg-pink-950/80 hover:bg-pink-200 dark:hover:bg-pink-900/80 text-rose-800 dark:text-pink-300 border border-pink-300/60 dark:border-pink-800/80'
+                : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80'
+            }`}
+            title="Send email to Robin (sriraghava511@gmail.com)"
+          >
+            <Mail size={13} className={isFemale ? "text-rose-600 dark:text-rose-400" : "text-indigo-600 dark:text-indigo-400"} />
+            <span>Email</span>
           </a>
         </div>
       </div>
@@ -154,8 +184,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
       'representative'.includes(q) ||
       '8985314115'.includes(q) ||
       '89853'.includes(q) ||
+      'sriraghava511@gmail.com'.includes(q) ||
+      'sriraghava'.includes(q) ||
+      'email'.includes(q) ||
       q.includes('robin') ||
-      q.includes('cr')
+      q.includes('cr') ||
+      q.includes('raghava') ||
+      q.includes('email') ||
+      q.includes('sriraghava')
     );
   }, [searchQuery]);
 
