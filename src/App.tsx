@@ -9,6 +9,7 @@ import { InstallAppModal } from './components/InstallAppModal';
 import { InstallBanner } from './components/InstallBanner';
 import { NotificationSettingsModal } from './components/NotificationSettingsModal';
 import { LiveTimerBanner } from './components/LiveTimerBanner';
+import { NotificationPermissionGate } from './components/NotificationPermissionGate';
 import { 
   TIMETABLE_DATA, 
   DAYS, 
@@ -21,7 +22,10 @@ import { playNotificationChime, unlockAudio } from './utils/sound';
 import { 
   registerServiceWorker, 
   syncAlertsWithServiceWorker, 
-  showPhoneSystemNotification 
+  showPhoneSystemNotification,
+  getNotificationPermissionStatus,
+  requestPhoneNotificationPermission,
+  format12Hour
 } from './utils/notifications';
 
 type ActiveTab = 'today' | 'weekly';
@@ -86,6 +90,43 @@ export default function App() {
 
   const [isNotificationModalOpen, setIsNotificationModalOpen] = useState<boolean>(false);
   const notifiedKeysRef = React.useRef<Set<string>>(new Set());
+
+  // First-time download entry gate & old user opening notification prompt
+  const [isPermissionGateOpen, setIsPermissionGateOpen] = useState<boolean>(false);
+  const [isFirstTimeGate, setIsFirstTimeGate] = useState<boolean>(false);
+
+  // Check notification permission: new users (first download/visit) vs old/returning users
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const hasEntered = localStorage.getItem('pu_app_entered') === 'true';
+    const permission = getNotificationPermissionStatus();
+
+    // If permission is already granted, user has already allowed notifications
+    if (permission === 'granted') {
+      if (!hasEntered) {
+        localStorage.setItem('pu_app_entered', 'true');
+      }
+      return;
+    }
+
+    // New users (first download/visit) -> Ask them for notification allow before entering
+    if (!hasEntered) {
+      setIsFirstTimeGate(true);
+      setIsPermissionGateOpen(true);
+      return;
+    }
+
+    // Existing/old users: ask them when they open the app
+    const sessionDismissed = sessionStorage.getItem('pu_notif_prompt_session_dismissed') === 'true';
+    if (!sessionDismissed && permission === 'default') {
+      const timer = setTimeout(() => {
+        setIsFirstTimeGate(false);
+        setIsPermissionGateOpen(true);
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   // PWA Install states
   interface BeforeInstallPromptEvent extends Event {
@@ -327,13 +368,13 @@ export default function App() {
       }
 
       // Display native phone lock screen & status bar notification via Service Worker
+      const formattedTime = format12Hour(item.start);
       showPhoneSystemNotification(
-        threshold === 5 
-          ? `⚡ Hurry! Class in 5 Mins: ${resolved.subject}` 
-          : `🔔 Class in 10 Minutes: ${resolved.subject}`,
-        `Starts at ${item.start}${resolved.room ? ` · Room ${resolved.room}` : ''}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`,
+        `${resolved.subject} • Starts in ${threshold} mins (${formattedTime})`,
+        `📍 Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\n⏳ Class begins at ${formattedTime}`,
         alertKey,
-        threshold === 5
+        threshold === 5,
+        targetDate.getTime()
       );
 
       break;
@@ -370,13 +411,42 @@ export default function App() {
       navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
     }
 
-    // Fire native system notification to lock screen
+    // Fire native system notification to lock screen with timer
+    const formattedTime = format12Hour(sampleClass.start);
     showPhoneSystemNotification(
-      threshold === 5 ? `⚡ Test 5-Min Alert: ${resolved.subject}` : `🔔 Test 10-Min Alert: ${resolved.subject}`,
-      `Starts at ${sampleClass.start} · Room: ${resolved.room || 'N-207'}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`,
+      threshold === 5 
+        ? `${resolved.subject} • Starts in 5 mins (${formattedTime})` 
+        : `${resolved.subject} • Starts in 10 mins (${formattedTime})`,
+      `📍 Room ${resolved.room || 'N-207'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\n⏳ Class begins at ${formattedTime}`,
       `test-${threshold}m-${Date.now()}`,
-      threshold === 5
+      threshold === 5,
+      Date.now() + threshold * 60 * 1000
     );
+  };
+
+  // Handlers for the First-Time Download Gate and Old User Opening Prompt
+  const handleAllowNotificationsFromGate = async () => {
+    try {
+      unlockAudio();
+      const result = await requestPhoneNotificationPermission();
+      if (result === 'granted') {
+        playNotificationChime('standard');
+        setNotificationsEnabled(true);
+        localStorage.setItem('pu-timetable-notifications', 'true');
+        syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow);
+      }
+    } catch (err) {
+      console.error('Permission request error:', err);
+    } finally {
+      localStorage.setItem('pu_app_entered', 'true');
+      setIsPermissionGateOpen(false);
+    }
+  };
+
+  const handleDismissPermissionGate = () => {
+    localStorage.setItem('pu_app_entered', 'true');
+    sessionStorage.setItem('pu_notif_prompt_session_dismissed', 'true');
+    setIsPermissionGateOpen(false);
   };
 
   return (
@@ -662,6 +732,15 @@ export default function App() {
               soundEnabled={notificationSoundEnabled}
               onToggleSound={handleToggleSound}
               onTestNotification={handleTestNotification}
+            />
+
+            {/* First-Time Download Setup Gate & Old User Reopen Notification Modal */}
+            <NotificationPermissionGate
+              isOpen={isPermissionGateOpen}
+              isFirstTime={isFirstTimeGate}
+              onAllow={handleAllowNotificationsFromGate}
+              onDismiss={handleDismissPermissionGate}
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
             />
       </div>
     </div>

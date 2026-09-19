@@ -8,8 +8,10 @@ import {
   CheckCircle2, 
   Sparkles,
   ChevronRight,
-  MonitorSmartphone
+  MonitorSmartphone,
+  Bell
 } from 'lucide-react';
+import { requestPhoneNotificationPermission } from '../utils/notifications';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -62,6 +64,14 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
       if (choice.outcome === 'accepted') {
+        // Prompt for notification permission right upon downloading/installing
+        try {
+          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+            await requestPhoneNotificationPermission();
+          }
+        } catch (e) {
+          // ignore error
+        }
         if (onInstalled) onInstalled();
         onClose();
       }
@@ -126,12 +136,12 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             <span className="font-bold text-slate-700 dark:text-slate-200">1-Tap Home Screen</span>
           </div>
           <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-xs">
-            <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-            <span className="font-bold text-slate-700 dark:text-slate-200">Works Full-Screen</span>
+            <Bell size={15} className="text-indigo-500 shrink-0" />
+            <span className="font-bold text-slate-700 dark:text-slate-200">10m Class Alerts</span>
           </div>
           <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-xs">
             <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-            <span className="font-bold text-slate-700 dark:text-slate-200">Fast & Lightweight</span>
+            <span className="font-bold text-slate-700 dark:text-slate-200">Works Full-Screen</span>
           </div>
           <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-xs">
             <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
