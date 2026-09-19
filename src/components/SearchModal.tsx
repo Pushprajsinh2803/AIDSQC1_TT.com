@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, MapPin, User, ArrowRight } from 'lucide-react';
+import { Search, X, MapPin, User, ArrowRight, Phone, ShieldCheck } from 'lucide-react';
 import { TIMETABLE_DATA, DAYS, DAY_NAMES } from '../data/timetable';
 import { TimetableItem, DayKey } from '../types';
 
@@ -15,6 +15,68 @@ interface SearchModalProps {
   onClose: () => void;
   onSelectResult: (dayIdx: number, item: TimetableItem) => void;
 }
+
+const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-3.5 h-3.5" }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.24-8.24h.02zm-4.73 4.25c-.14 0-.36.05-.55.26-.19.21-.73.71-.73 1.74s.75 2.02.85 2.16c.1.14 1.44 2.2 3.5 3.08.49.21.87.33 1.17.43.49.16.94.13 1.29.08.4-.06 1.21-.5 1.38-.98.17-.48.17-.89.12-.98-.05-.09-.19-.14-.4-.25s-1.21-.6-1.4-.67c-.19-.07-.33-.1-.47.1-.14.21-.55.7-.67.84-.12.14-.24.16-.45.05-.21-.1-.89-.33-1.69-1.05-.63-.56-1.05-1.25-1.17-1.46-.12-.21-.01-.33.09-.43.1-.1.21-.24.31-.36.1-.12.14-.21.21-.36.07-.14.03-.27-.02-.38-.05-.1-.47-1.14-.65-1.56-.17-.41-.35-.35-.48-.36-.12 0-.27-.01-.41-.01z"/>
+  </svg>
+);
+
+const CRContactCard: React.FC = () => (
+  <div 
+    id="cr-contact-card"
+    className="p-3.5 sm:p-4 rounded-2xl bg-linear-to-r from-emerald-50/90 via-teal-50/50 to-white/90 dark:from-emerald-950/40 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60 shadow-xs"
+  >
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Left: Avatar & Details */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-11 h-11 rounded-2xl bg-linear-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
+          R
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50">
+              Class CR
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+              Section QC 1 (CSE-AIDS)
+            </span>
+          </div>
+          <h4 className="text-base font-black text-slate-900 dark:text-white leading-tight">
+            Robin
+          </h4>
+          <p className="text-xs text-slate-600 dark:text-slate-300 font-bold mt-0.5">
+            📞 +91 89853 14115
+          </p>
+        </div>
+      </div>
+
+      {/* Right: Direct Call & WhatsApp Action Buttons */}
+      <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+        <a
+          id="cr-call-btn"
+          href="tel:8985314115"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer"
+          title="Direct Call to Robin (Class CR)"
+        >
+          <Phone size={13} />
+          <span>Call</span>
+        </a>
+        <a
+          id="cr-whatsapp-btn"
+          href="https://wa.me/918985314115"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer"
+          title="Direct WhatsApp chat with Robin (Class CR)"
+        >
+          <WhatsAppIcon className="w-3.5 h-3.5" />
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+);
 
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectResult }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,6 +119,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     });
   }, [allScheduleItems, searchQuery]);
 
+  const isCrMatch = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return false;
+    return (
+      'robin'.includes(q) ||
+      'cr'.includes(q) ||
+      'class cr'.includes(q) ||
+      'representative'.includes(q) ||
+      '8985314115'.includes(q) ||
+      '89853'.includes(q) ||
+      q.includes('robin') ||
+      q.includes('cr')
+    );
+  }, [searchQuery]);
+
   if (!isOpen) return null;
 
   return (
@@ -84,7 +161,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search subject, faculty, room..."
+                placeholder="Search subject, faculty, CR Robin, room..."
                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
               />
               {searchQuery && (
@@ -110,29 +187,54 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </button>
           </div>
 
-          {/* Quick Suggestions when empty */}
+          {/* Quick Suggestions & CR Contact when empty */}
           {!searchQuery.trim() && (
-            <div className="py-4">
-              <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2.5">Quick Search</p>
-              <div className="flex flex-wrap gap-1.5">
-                {['WD Lab', 'MIS 1', 'EEE', 'PPS', 'PE', 'N-207', 'LAB-213', 'Zankana Joshi', 'QC 1.1', 'QC 1.2'].map(tag => (
-                  <button
-                    key={tag}
-                    id={`quick-search-${tag.toLowerCase().replace(/[\s.-]+/g, '-')}`}
-                    type="button"
-                    onClick={() => setSearchQuery(tag)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer active:scale-95"
-                  >
-                    {tag}
-                  </button>
-                ))}
+            <div className="py-4 space-y-4 overflow-y-auto pr-1">
+              {/* Featured Class CR Card */}
+              <div>
+                <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <ShieldCheck size={13} className="text-emerald-500" />
+                  <span>Class Representative (CR)</span>
+                </p>
+                <CRContactCard />
+              </div>
+
+              {/* Quick Search Chips */}
+              <div>
+                <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider mb-2.5">
+                  Quick Search
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {['Robin (CR)', 'WD Lab', 'MIS 1', 'EEE', 'PPS', 'PE', 'N-207', 'LAB-213', 'Zankana Joshi', 'QC 1.1', 'QC 1.2'].map(tag => (
+                    <button
+                      key={tag}
+                      id={`quick-search-${tag.toLowerCase().replace(/[\s.-]+/g, '-')}`}
+                      type="button"
+                      onClick={() => setSearchQuery(tag === 'Robin (CR)' ? 'Robin' : tag)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                        tag.includes('CR')
+                          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs'
+                          : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
 
           {/* Results List */}
           {searchQuery.trim() && (
-            <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 mt-2 pr-1 max-h-[60vh]">
+            <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 mt-2 pr-1 max-h-[60vh] space-y-2">
+              {/* Show CR Card at top if query matches Robin or CR */}
+              {isCrMatch && (
+                <div className="pb-2">
+                  <CRContactCard />
+                </div>
+              )}
+
               {filteredItems.length > 0 ? (
                 filteredItems.map(({ dayKey, dayName, item }, idx) => {
                   const dayIdx = DAYS.indexOf(dayKey);
@@ -176,12 +278,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                     </button>
                   );
                 })
-              ) : (
+              ) : !isCrMatch ? (
                 <div className="py-12 text-center text-slate-400">
                   <p className="text-sm font-bold text-slate-600 dark:text-slate-300">No classes matching "{searchQuery}"</p>
                   <p className="text-xs mt-1">Try searching by subject name, code, teacher, or classroom.</p>
                 </div>
-              )}
+              ) : null}
             </div>
           )}
         </motion.div>
