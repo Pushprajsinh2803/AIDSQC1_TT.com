@@ -15,9 +15,10 @@ function displayNotification(title, options = {}) {
   const defaultOptions = {
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    vibrate: [200, 100, 200, 100, 200],
+    vibrate: [250, 100, 250, 100, 250],
     renotify: true,
-    requireInteraction: true,
+    requireInteraction: false,
+    silent: false,
     data: {
       url: '/',
       timestamp: Date.now()

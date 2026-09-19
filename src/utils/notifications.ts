@@ -106,7 +106,7 @@ interface ExtendedNotificationOptions extends NotificationOptions {
     badge: '/icon-192.png',
     tag,
     renotify: true,
-    requireInteraction: true,
+    requireInteraction: false,
     vibrate: urgent ? [300, 150, 300, 150, 300] : [200, 100, 200],
     data: { url: '/' }
   };
