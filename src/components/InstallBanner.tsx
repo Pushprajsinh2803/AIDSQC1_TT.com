@@ -2,18 +2,24 @@ import React from 'react';
 import { Download, X, Sparkles, Smartphone } from 'lucide-react';
 import { AppLogo } from './AppLogo';
 
+import { GenderMode } from '../types';
+
 interface InstallBannerProps {
   isVisible: boolean;
   onOpenModal: () => void;
   onDismiss: () => void;
   isIOS: boolean;
+  genderMode?: GenderMode;
+  darkMode?: boolean;
 }
 
 export const InstallBanner: React.FC<InstallBannerProps> = ({
   isVisible,
   onOpenModal,
   onDismiss,
-  isIOS
+  isIOS,
+  genderMode,
+  darkMode,
 }) => {
   if (!isVisible) return null;
 
@@ -29,7 +35,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
           className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
           onClick={onOpenModal}
         >
-          <AppLogo size={40} className="shrink-0 drop-shadow-sm" />
+          <AppLogo size={40} genderMode={genderMode} darkMode={darkMode} className="shrink-0 drop-shadow-sm" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black tracking-tight truncate">

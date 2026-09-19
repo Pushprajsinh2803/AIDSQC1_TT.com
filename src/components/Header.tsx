@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
             id="header-app-logo"
             className="shrink-0 drop-shadow-sm hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer"
           >
-            <AppLogo size={42} />
+            <AppLogo size={42} genderMode={genderMode} darkMode={darkMode} />
           </div>
           <div>
             <div className="flex items-center gap-1.5">

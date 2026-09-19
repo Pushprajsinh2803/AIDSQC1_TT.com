@@ -12,12 +12,16 @@ import {
 import { getNotificationPermissionStatus } from '../utils/notifications';
 import { AppLogo } from './AppLogo';
 
+import { GenderMode } from '../types';
+
 interface NotificationPermissionGateProps {
   isOpen: boolean;
   isFirstTime: boolean;
   onAllow: () => Promise<void>;
   onDismiss: () => void;
   onOpenInstallModal?: () => void;
+  genderMode?: GenderMode;
+  darkMode?: boolean;
 }
 
 export const NotificationPermissionGate: React.FC<NotificationPermissionGateProps> = ({
@@ -25,7 +29,9 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
   isFirstTime,
   onAllow,
   onDismiss,
-  onOpenInstallModal
+  onOpenInstallModal,
+  genderMode,
+  darkMode,
 }) => {
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
@@ -86,7 +92,7 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
 
         {/* Header Badge & Title */}
         <div className="flex items-center gap-3.5 mb-5">
-          <AppLogo size={52} className="shrink-0 drop-shadow-md" />
+          <AppLogo size={52} genderMode={genderMode} darkMode={darkMode} className="shrink-0 drop-shadow-md" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-400 border border-indigo-300/40">

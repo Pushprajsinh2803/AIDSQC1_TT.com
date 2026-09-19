@@ -910,6 +910,8 @@ export default function App() {
               onOpenModal={() => setIsInstallModalOpen(true)}
               onDismiss={handleDismissBanner}
               isIOS={isIOS}
+              genderMode={genderMode}
+              darkMode={darkMode}
             />
 
             {/* Install PWA Guide & 1-Click Popup Modal */}
@@ -921,6 +923,8 @@ export default function App() {
                 setIsBannerVisible(false);
                 setIsInstallModalOpen(false);
               }}
+              genderMode={genderMode}
+              darkMode={darkMode}
             />
 
             {/* Subject Details Modal */}
@@ -960,6 +964,8 @@ export default function App() {
               onAllow={handleAllowNotificationsFromGate}
               onDismiss={handleDismissPermissionGate}
               onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              genderMode={genderMode}
+              darkMode={darkMode}
             />
 
             {/* Gender / Theme Selection Modal (Male / Female Mode) */}

@@ -23,18 +23,24 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
+import { GenderMode } from '../types';
+
 interface InstallAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   deferredPrompt: BeforeInstallPromptEvent | null;
   onInstalled?: () => void;
+  genderMode?: GenderMode;
+  darkMode?: boolean;
 }
 
 export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   isOpen,
   onClose,
   deferredPrompt,
-  onInstalled
+  onInstalled,
+  genderMode,
+  darkMode,
 }) => {
   const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
@@ -109,7 +115,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
 
         {/* Header: App Icon & Badge */}
         <div className="flex items-center gap-3.5 mt-2 sm:mt-0 mb-4">
-          <AppLogo size={56} className="shrink-0 drop-shadow-md" />
+          <AppLogo size={56} genderMode={genderMode} darkMode={darkMode} className="shrink-0 drop-shadow-md" />
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
