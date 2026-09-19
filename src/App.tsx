@@ -268,6 +268,20 @@ export default function App() {
     ) || null;
   }, [effectiveTimeMinutes, todaySchedule]);
 
+  // Dynamic class target for alert & countdown simulations (uses next class or today's first lecture)
+  const targetSimulationClass = useMemo(() => {
+    if (nextClass) return nextClass;
+    const firstToday = todaySchedule.find(item => item.type !== 'Break' && item.type !== 'Holiday');
+    if (firstToday) return firstToday;
+    return TIMETABLE_DATA.monday[0];
+  }, [nextClass, todaySchedule]);
+
+  const targetSimulationDayIdx = (nextClass || todaySchedule.some(i => i.type !== 'Break' && i.type !== 'Holiday')) 
+    ? todayDayIdx 
+    : 1;
+  const targetClassMins = timeToMinutes(targetSimulationClass.start);
+  const targetResolved = resolveItemForBatch(targetSimulationClass, userBatch);
+
   // Handle selecting result from global search
   const handleSelectSearchResult = (dayIdx: number, item: TimetableItem) => {
     setWeeklySelectedDayIdx(dayIdx);
@@ -634,25 +648,55 @@ export default function App() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <button
                             type="button"
-                            onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 20, label: 'Monday 09:20 AM (10m before MIS 1)' })}
+                            onClick={() => setSimulatedSlot({ 
+                              dayIdx: targetSimulationDayIdx, 
+                              timeMinutes: Math.max(0, targetClassMins - 10), 
+                              label: `10m before ${targetResolved.subject} (${format12Hour(targetSimulationClass.start)})` 
+                            })}
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                              simulatedSlot?.label?.includes('10m before MIS 1')
+                              simulatedSlot?.label?.includes('10m before')
                                 ? 'bg-amber-500 text-white shadow-xs'
                                 : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-900/40'
                             }`}
                           >
-                            ⏰ 10m to MIS 1
+                            ⏰ 10m Pre-Class Alert
                           </button>
                           <button
                             type="button"
-                            onClick={() => setSimulatedSlot({ dayIdx: 1, timeMinutes: 9 * 60 + 25, label: 'Monday 09:25 AM (5m before MIS 1)' })}
+                            onClick={() => setSimulatedSlot({ 
+                              dayIdx: targetSimulationDayIdx, 
+                              timeMinutes: Math.max(0, targetClassMins - 5), 
+                              label: `5m before ${targetResolved.subject} (${format12Hour(targetSimulationClass.start)})` 
+                            })}
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                              simulatedSlot?.label?.includes('5m before MIS 1')
+                              simulatedSlot?.label?.includes('5m before')
                                 ? 'bg-rose-600 text-white shadow-xs'
                                 : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
                             }`}
                           >
-                            ⚡ 5m to MIS 1
+                            ⚡ 5m Urgent Alert
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
+                          Direct Device Notifications (Lock Screen):
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => handleTestNotification(10)}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/60 dark:border-indigo-900/40"
+                          >
+                            🔔 Send 10m Test Alert
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleTestNotification(5)}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40"
+                          >
+                            ⚡ Send 5m Urgent Alert
                           </button>
                         </div>
                       </div>
