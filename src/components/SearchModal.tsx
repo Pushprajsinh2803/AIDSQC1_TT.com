@@ -39,7 +39,6 @@ export interface ContactPerson {
   formattedPhone: string;
   email: string;
   avatar: string;
-  avatarFemale: string;
   searchKeywords: string[];
 }
 
@@ -54,7 +53,6 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     formattedPhone: '+91 89853 14115',
     email: 'sriraghava511@gmail.com',
     avatar: 'R',
-    avatarFemale: '🌸',
     searchKeywords: ['robin', 'cr', 'class cr', 'representative', '8985314115', '89853', 'sriraghava', 'sriraghava511@gmail.com'],
   },
   {
@@ -66,15 +64,15 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     phone: '8983712397',
     formattedPhone: '+91 89837 12397',
     email: 'vaibhav.joshi46894@paruluniversity.ac.in',
-    avatar: 'VJ',
-    avatarFemale: '🌸',
+    avatar: 'V',
     searchKeywords: ['vaibhav', 'joshi', 'vaibhav joshi', 'mft', 'tutor', 'mentor', '8983712397', '89837', 'vaibhav.joshi46894@paruluniversity.ac.in'],
   },
 ];
 
-const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-3.5 h-3.5" }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.24-8.24h.02zm-4.73 4.25c-.14 0-.36.05-.55.26-.19.21-.73.71-.73 1.74s.75 2.02.85 2.16c.1.14 1.44 2.2 3.5 3.08.49.21.87.33 1.17.43.49.16.94.13 1.29.08.4-.06 1.21-.5 1.38-.98.17-.48.17-.89.12-.98-.05-.09-.19-.14-.4-.25s-1.21-.6-1.4-.67c-.19-.07-.33-.1-.47.1-.14.21-.55.7-.67.84-.12.14-.24.16-.45.05-.21-.1-.89-.33-1.69-1.05-.63-.56-1.05-1.25-1.17-1.46-.12-.21-.01-.33.09-.43.1-.1.21-.24.31-.36.1-.12.14-.21.21-.36.07-.14.03-.27-.02-.38-.05-.1-.47-1.14-.65-1.56-.17-.41-.35-.35-.48-.36-.12 0-.27-.01-.41-.01z"/>
+// Authentic WhatsApp icon matching the official brand design with speech bubble & telephone handset
+const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
+  <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232" />
   </svg>
 );
 
@@ -91,10 +89,10 @@ export const ContactProfileCard: React.FC<{
       id={`contact-card-${person.id}`}
       className={`rounded-2xl border shadow-xs transition-all overflow-hidden ${
         isFemale
-          ? 'bg-linear-to-r from-pink-50/95 via-rose-50/60 to-white/95 dark:from-pink-950/40 dark:via-slate-800/80 dark:to-slate-900 border-pink-200/80 dark:border-pink-800/60'
+          ? 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-rose-200/80 dark:hover:border-rose-900/50'
           : (person.id === 'vaibhav'
-              ? 'bg-linear-to-r from-indigo-50/90 via-blue-50/40 to-white/90 dark:from-indigo-950/40 dark:via-slate-800/80 dark:to-slate-900 border border-indigo-200/80 dark:border-indigo-800/60'
-              : 'bg-linear-to-r from-emerald-50/90 via-teal-50/50 to-white/90 dark:from-emerald-950/40 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/80 dark:border-emerald-800/60')
+              ? 'bg-linear-to-r from-indigo-50/70 via-blue-50/30 to-white dark:from-indigo-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-800/50'
+              : 'bg-linear-to-r from-emerald-50/70 via-teal-50/30 to-white dark:from-emerald-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/70 dark:border-emerald-800/50')
       }`}
     >
       {/* Clickable Card Header: Shows Name & Title, Expands Contact Details on Click */}
@@ -102,31 +100,31 @@ export const ContactProfileCard: React.FC<{
         type="button"
         id={`toggle-contact-details-${person.id}`}
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-white/50 dark:hover:bg-slate-800/40 transition-colors"
+        className="w-full p-3.5 sm:p-4 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
         aria-expanded={isExpanded}
         aria-label={`${person.name}, ${person.role}. Click to ${isExpanded ? 'hide' : 'view'} full contact details`}
       >
         {/* Left: Avatar & Title Badge & Name */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-11 h-11 rounded-2xl text-white flex items-center justify-center font-black text-sm sm:text-base shadow-sm shrink-0 ${
+          <div className={`w-11 h-11 rounded-2xl text-white flex items-center justify-center font-black text-base shadow-sm shrink-0 tracking-wider ${
             isFemale
-              ? 'bg-linear-to-tr from-rose-500 to-pink-500 shadow-rose-400/30'
+              ? 'bg-linear-to-tr from-rose-500 to-pink-500 shadow-rose-500/20'
               : (person.id === 'vaibhav'
                   ? 'bg-linear-to-tr from-indigo-600 to-blue-600 shadow-indigo-500/20'
                   : 'bg-linear-to-tr from-emerald-600 to-teal-500 shadow-emerald-500/20')
           }`}>
-            {isFemale ? person.avatarFemale : person.avatar}
+            {person.avatar}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
               <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                 isFemale
-                  ? 'bg-pink-100 dark:bg-pink-950/80 text-rose-800 dark:text-pink-300 border-pink-300/60 dark:border-pink-700/60'
+                  ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40'
                   : (person.id === 'vaibhav'
                       ? 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-300/50 dark:border-indigo-700/50'
                       : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50')
               }`}>
-                {isFemale ? `🌸 ${person.roleShort}` : person.roleShort}
+                {person.roleShort}
               </span>
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
                 {person.department}
@@ -143,7 +141,7 @@ export const ContactProfileCard: React.FC<{
           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-xl transition-all flex items-center gap-1 shadow-2xs ${
             isExpanded
               ? (isFemale 
-                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/80' 
+                  ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60' 
                   : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/80')
               : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200/80 border border-slate-200/60 dark:border-slate-700'
           }`}>
@@ -200,7 +198,7 @@ export const ContactProfileCard: React.FC<{
                     href={`tel:${person.phone}`}
                     className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
                       isFemale
-                        ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-rose-500/20'
+                        ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
                         : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
                     }`}
                     title={`Direct Call to ${person.name}`}
@@ -213,11 +211,7 @@ export const ContactProfileCard: React.FC<{
                     href={`https://wa.me/91${person.phone}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
-                      isFemale
-                        ? 'bg-linear-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-pink-500/20'
-                        : 'bg-[#25D366] hover:bg-[#20bd5a]'
-                    }`}
+                    className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer bg-[#25D366] hover:bg-[#20bd5a] shadow-[#25D366]/20"
                     title={`Direct WhatsApp chat with ${person.name}`}
                   >
                     <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -228,7 +222,7 @@ export const ContactProfileCard: React.FC<{
                     href={`mailto:${person.email}`}
                     className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
                       isFemale
-                        ? 'bg-pink-100 dark:bg-pink-950/80 hover:bg-pink-200 dark:hover:bg-pink-900/80 text-rose-800 dark:text-pink-300 border border-pink-300/60 dark:border-pink-800/80'
+                        ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/40 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50'
                         : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80'
                     }`}
                     title={`Send email to ${person.name} (${person.email})`}
@@ -392,11 +386,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
 
                     if (isCR) {
                       chipStyle = isFemale
-                        ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/80 dark:border-pink-800/60 shadow-2xs font-extrabold'
+                        ? 'bg-rose-50/60 dark:bg-slate-800/90 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 border border-rose-200/50 dark:border-slate-700 shadow-2xs font-extrabold'
                         : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs font-extrabold';
                     } else if (isMFT) {
                       chipStyle = isFemale
-                        ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/80 dark:border-pink-800/60 shadow-2xs font-extrabold'
+                        ? 'bg-rose-50/60 dark:bg-slate-800/90 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 border border-rose-200/50 dark:border-slate-700 shadow-2xs font-extrabold'
                         : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/70 dark:border-indigo-800/60 shadow-2xs font-extrabold';
                     }
 
