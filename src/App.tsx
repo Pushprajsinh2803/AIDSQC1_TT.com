@@ -18,6 +18,11 @@ import {
 } from './data/timetable';
 import { TimetableItem, BatchPreference, ClassNotificationData } from './types';
 import { playNotificationChime, unlockAudio } from './utils/sound';
+import { 
+  registerServiceWorker, 
+  syncAlertsWithServiceWorker, 
+  showPhoneSystemNotification 
+} from './utils/notifications';
 
 type ActiveTab = 'today' | 'weekly';
 
@@ -257,6 +262,18 @@ export default function App() {
     };
   }, []);
 
+  // Register Service Worker on mount for phone lock-screen & background alerts
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
+
+  // Sync scheduled class alerts with Service Worker so phone triggers background alerts
+  useEffect(() => {
+    if (notificationsEnabled) {
+      syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow);
+    }
+  }, [todayKey, userBatch, effectiveNow, notificationsEnabled]);
+
   // Clear sent notification keys when day or simulation slot changes
   useEffect(() => {
     notifiedKeysRef.current.clear();
@@ -323,22 +340,15 @@ export default function App() {
         navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
       }
 
-      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        try {
-          const title = threshold === 5 
-            ? `⚡ 5 Min Alert: ${resolved.subject}` 
-            : `🔔 10 Min Warning: ${resolved.subject}`;
-          const body = `Starts at ${item.start}${resolved.room ? ` in ${resolved.room}` : ''}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`;
-          new Notification(title, {
-            body,
-            icon: '/icon-192.png',
-            badge: '/icon-192.png',
-            tag: alertKey,
-          });
-        } catch (e) {
-          console.warn('Desktop notification error:', e);
-        }
-      }
+      // Display native phone lock screen & status bar notification via Service Worker
+      showPhoneSystemNotification(
+        threshold === 5 
+          ? `⚡ Hurry! Class in 5 Mins: ${resolved.subject}` 
+          : `🔔 Class in 10 Minutes: ${resolved.subject}`,
+        `Starts at ${item.start}${resolved.room ? ` · Room ${resolved.room}` : ''}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`,
+        alertKey,
+        threshold === 5
+      );
 
       break;
     }
@@ -390,17 +400,13 @@ export default function App() {
       navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
     }
 
-    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-      try {
-        new Notification(
-          threshold === 5 ? `⚡ Test 5-Min Alert: ${resolved.subject}` : `🔔 Test 10-Min Alert: ${resolved.subject}`,
-          {
-            body: `Starts at ${sampleClass.start} · Room: ${resolved.room || 'N-207'}`,
-            icon: '/icon-192.png',
-          }
-        );
-      } catch {}
-    }
+    // Fire native system notification to lock screen
+    showPhoneSystemNotification(
+      threshold === 5 ? `⚡ Test 5-Min Alert: ${resolved.subject}` : `🔔 Test 10-Min Alert: ${resolved.subject}`,
+      `Starts at ${sampleClass.start} · Room: ${resolved.room || 'N-207'}${resolved.teacher ? ` · ${resolved.teacher}` : ''}`,
+      testData.id,
+      threshold === 5
+    );
   };
 
   return (
