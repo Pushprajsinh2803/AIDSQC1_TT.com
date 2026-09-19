@@ -1,5 +1,6 @@
 import React from 'react';
 import { Download, X, Sparkles, Smartphone } from 'lucide-react';
+import { AppLogo } from './AppLogo';
 
 interface InstallBannerProps {
   isVisible: boolean;
@@ -28,9 +29,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
           className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
           onClick={onOpenModal}
         >
-          <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/30 border border-indigo-400/30">
-            <Smartphone size={20} className="text-white" />
-          </div>
+          <AppLogo size={40} className="shrink-0 drop-shadow-sm" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black tracking-tight truncate">

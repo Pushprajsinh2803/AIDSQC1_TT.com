@@ -10,6 +10,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { getNotificationPermissionStatus } from '../utils/notifications';
+import { AppLogo } from './AppLogo';
 
 interface NotificationPermissionGateProps {
   isOpen: boolean;
@@ -85,9 +86,7 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
 
         {/* Header Badge & Title */}
         <div className="flex items-center gap-3.5 mb-5">
-          <div className="w-13 h-13 rounded-2xl bg-linear-to-tr from-indigo-600 via-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0 border border-indigo-300/30">
-            <BellRing size={24} className="animate-pulse" />
-          </div>
+          <AppLogo size={52} className="shrink-0 drop-shadow-md" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-400 border border-indigo-300/40">

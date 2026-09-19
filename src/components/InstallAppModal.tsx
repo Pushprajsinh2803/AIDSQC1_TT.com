@@ -12,6 +12,7 @@ import {
   Bell
 } from 'lucide-react';
 import { requestPhoneNotificationPermission } from '../utils/notifications';
+import { AppLogo } from './AppLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -108,11 +109,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
 
         {/* Header: App Icon & Badge */}
         <div className="flex items-center gap-3.5 mt-2 sm:mt-0 mb-4">
-          <div className="w-14 h-14 rounded-2xl bg-linear-to-tr from-indigo-600 via-indigo-500 to-violet-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0 border border-indigo-300/30">
-            <span className="font-black font-mono tracking-tighter text-2xl select-none">
-              TT
-            </span>
-          </div>
+          <AppLogo size={56} className="shrink-0 drop-shadow-md" />
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">

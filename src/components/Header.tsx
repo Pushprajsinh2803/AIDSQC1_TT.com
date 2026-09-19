@@ -1,5 +1,6 @@
 import React from 'react';
 import { Moon, Sun, Clock, Calendar, Search, Download, Bell } from 'lucide-react';
+import { AppLogo } from './AppLogo';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -31,11 +32,9 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-3">
           <div 
             id="header-app-logo"
-            className="w-10 h-10 rounded-2xl bg-linear-to-tr from-indigo-700 to-indigo-500 dark:from-indigo-600 dark:to-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-200/80 dark:shadow-none shrink-0 border border-indigo-400/20"
+            className="shrink-0 drop-shadow-sm hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer"
           >
-            <span className="font-black font-mono tracking-tighter text-base select-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
-              TT
-            </span>
+            <AppLogo size={42} />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
