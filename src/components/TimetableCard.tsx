@@ -28,7 +28,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        className="col-span-full flex flex-col items-center justify-center p-10 text-center bg-linear-to-b from-indigo-50/70 to-purple-50/70 dark:from-slate-900 dark:to-indigo-950/30 rounded-3xl border border-indigo-100 dark:border-indigo-900/50 shadow-xs"
+        className="col-span-full flex flex-col items-center justify-center p-10 text-center bg-linear-to-b from-indigo-50/70 to-purple-50/70 dark:bg-none dark:bg-slate-900/80 rounded-3xl border border-indigo-100 dark:border-indigo-900/50 shadow-xs"
       >
         <div className="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4 shadow-xs">
           <Calendar size={32} />
@@ -59,13 +59,13 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   let cardStyles = "bg-white/90 backdrop-blur-sm dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(99,102,241,0.08)]";
   
   if (isCurrent) {
-    cardStyles = "border-indigo-500/90 dark:border-indigo-500 bg-linear-to-br from-indigo-50/95 via-white/95 to-purple-50/65 dark:from-indigo-950/60 dark:via-slate-900/90 dark:to-purple-950/30 shadow-lg shadow-indigo-100/80 dark:shadow-none ring-2 ring-indigo-500/20";
+    cardStyles = "border-indigo-500/90 dark:border-indigo-500 bg-linear-to-br from-indigo-50/95 via-white/95 to-purple-50/65 dark:bg-none dark:bg-indigo-950/40 shadow-lg shadow-indigo-100/80 dark:shadow-none ring-2 ring-indigo-500/20";
   } else if (isCompleted) {
-    cardStyles = "opacity-60 bg-white/60 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60";
+    cardStyles = "opacity-60 bg-white/60 dark:bg-none dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60";
   } else if (isBreak) {
-    cardStyles = "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-amber-950/20 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
+    cardStyles = "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-none dark:bg-amber-950/25 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
   } else if (isSelfStudy) {
-    cardStyles = "bg-linear-to-r from-emerald-50/85 via-teal-50/35 to-white/80 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-900/50 shadow-2xs";
+    cardStyles = "bg-linear-to-r from-emerald-50/85 via-teal-50/35 to-white/80 dark:bg-none dark:bg-emerald-950/25 border-emerald-300/80 dark:border-emerald-900/50 shadow-2xs";
   }
 
   return (

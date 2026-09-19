@@ -576,7 +576,7 @@ export default function App() {
                   type="button"
                   id="test-labs-alerts-toggle-btn"
                   onClick={() => setShowSimulator(prev => !prev)}
-                  className="px-3.5 py-1.5 rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-850 dark:hover:bg-slate-800 transition-all cursor-pointer flex items-center gap-1.5 border border-slate-200/60 dark:border-slate-800 shadow-2xs"
+                  className="px-3.5 py-1.5 rounded-2xl text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all cursor-pointer flex items-center gap-1.5 border border-slate-200/60 dark:border-slate-800 shadow-2xs"
                 >
                   <span>🧪 Test Labs & Live Alerts</span>
                   <span className="text-[10px]">{showSimulator ? '▲' : '▼'}</span>
@@ -611,7 +611,7 @@ export default function App() {
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                               simulatedSlot?.dayIdx === 2
                                 ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             Tue (WD/EEE Lab)
@@ -622,7 +622,7 @@ export default function App() {
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                               simulatedSlot?.dayIdx === 5
                                 ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             Fri (PPS/WD Lab)
@@ -633,7 +633,7 @@ export default function App() {
                             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                               simulatedSlot?.dayIdx === 6
                                 ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                             }`}
                           >
                             Sat (EEE/PPS Lab)

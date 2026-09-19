@@ -22,7 +22,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
       id="install-mobile-banner"
       className="fixed bottom-[calc(5.2rem+env(safe-area-inset-bottom,0px))] md:bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-md z-45 animate-in slide-in-from-bottom-5 duration-300"
     >
-      <div className="bg-slate-900/95 dark:bg-slate-850/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-2xl shadow-2xl border border-indigo-500/30 flex items-center justify-between gap-3">
+      <div className="bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-md text-white p-3 sm:p-3.5 rounded-2xl shadow-2xl border border-indigo-500/30 flex items-center justify-between gap-3">
         {/* Left: Icon & Text */}
         <div 
           className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"

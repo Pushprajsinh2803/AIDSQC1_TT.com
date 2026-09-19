@@ -123,7 +123,7 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
             <span className="text-[10px] font-mono text-slate-400">09:20 AM</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800 shadow-xs space-y-1.5">
+          <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-xs space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-black text-slate-900 dark:text-white truncate">
                 MIS 1 • Starts in 10 mins (9:30 AM)

@@ -290,7 +290,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                               ? 'bg-amber-50/70 dark:bg-amber-950/20 border-dashed border-amber-300/80 dark:border-amber-900/40 text-amber-800 dark:text-amber-300'
                               : isSelf
                                 ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300'
-                                : 'bg-white/90 dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-slate-800 border-slate-200/80 dark:border-slate-750 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-600'
+                                : 'bg-white/90 dark:bg-slate-800/60 hover:bg-indigo-50/70 dark:hover:bg-slate-800 border-slate-200/80 dark:border-slate-700 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-600'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1 mb-1">

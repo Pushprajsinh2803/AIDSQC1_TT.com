@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
             id="header-search-btn"
             type="button"
             onClick={onOpenSearch}
-            className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
+            className="flex items-center gap-2 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
             title="Search subjects or teachers (Ctrl + K)"
           >
             <Search size={15} />
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenNotifications}
             className={`relative flex items-center gap-1.5 px-3 py-2 rounded-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer border text-xs font-bold ${
               notificationsEnabled
-                ? 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border-slate-200/60 dark:border-slate-700'
+                ? 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/60 dark:border-slate-700'
                 : 'bg-slate-100/50 dark:bg-slate-800/40 text-slate-400 border-dashed border-slate-200 dark:border-slate-700'
             }`}
             title="Class reminders (10m & 5m alerts)"
@@ -135,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setDarkMode(!darkMode)}
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs font-bold"
           >
             {darkMode ? (
               <>

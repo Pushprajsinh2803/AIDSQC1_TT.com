@@ -340,7 +340,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               <button
                 type="button"
                 onClick={() => playNotificationChime('standard')}
-                className="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800/80 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Music2 size={13} className="text-indigo-500" />
                 <span>Play Sample Soothing Chime</span>
@@ -383,7 +383,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                         simulatedSlot?.dayIdx === 2
                           ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700'
                       }`}
                     >
                       Tue (WD/EEE Lab)
@@ -394,7 +394,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                         simulatedSlot?.dayIdx === 5
                           ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700'
                       }`}
                     >
                       Fri (PPS/WD Lab)
@@ -405,7 +405,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
                         simulatedSlot?.dayIdx === 6
                           ? 'bg-indigo-600 text-white shadow-xs'
-                          : 'bg-white dark:bg-slate-850 text-slate-700 dark:text-slate-200 hover:bg-slate-100 border border-slate-200/60 dark:border-slate-700'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700 border border-slate-200/60 dark:border-slate-700'
                       }`}
                     >
                       Sat (EEE/PPS Lab)
@@ -482,7 +482,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-black transition-all cursor-pointer active:scale-98"
+            className="w-full py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition-all cursor-pointer active:scale-98 shadow-sm"
           >
             Done
           </button>

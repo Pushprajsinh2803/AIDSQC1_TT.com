@@ -287,7 +287,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={() => onOpenDetails(nextClass)}
-              className="p-4 sm:p-5 rounded-[1.8rem] bg-linear-to-r from-amber-500/10 via-amber-500/5 to-white/60 dark:from-amber-500/20 dark:via-slate-900 dark:to-slate-900 border border-amber-300/80 dark:border-amber-800/60 shadow-xs cursor-pointer active:scale-[0.99] transition-transform backdrop-blur-xs"
+              className="p-4 sm:p-5 rounded-[1.8rem] bg-linear-to-r from-amber-500/10 via-amber-500/5 to-white/60 dark:bg-none dark:bg-slate-900/90 border border-amber-300/80 dark:border-amber-800/60 shadow-xs cursor-pointer active:scale-[0.99] transition-transform backdrop-blur-xs"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -338,21 +338,21 @@ export const TodayView: React.FC<TodayViewProps> = ({
               Today's Overview
             </h4>
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-750 shadow-2xs">
+              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-2xs">
                 <span className="text-[11px] font-bold text-slate-400">Total Classes</span>
                 <p className="text-xl font-black text-slate-900 dark:text-white mt-0.5">{totalClassesCount}</p>
               </div>
-              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-750 shadow-2xs">
+              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-2xs">
                 <span className="text-[11px] font-bold text-slate-400">Completed</span>
                 <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{completedClassesCount}</p>
               </div>
-              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-750 shadow-2xs">
+              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-2xs">
                 <span className="text-[11px] font-bold text-slate-400">Lectures</span>
                 <p className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">
                   {schedule.filter(s => s.type === 'Lecture').length}
                 </p>
               </div>
-              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-750 shadow-2xs">
+              <div className="p-3 bg-white/70 dark:bg-slate-800/60 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-2xs">
                 <span className="text-[11px] font-bold text-slate-400">Labs & Tutorials</span>
                 <p className="text-xl font-black text-purple-600 dark:text-purple-400 mt-0.5">
                   {schedule.filter(s => s.type === 'Lab' || s.type === 'Tutorial').length}

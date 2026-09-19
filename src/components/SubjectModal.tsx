@@ -168,7 +168,7 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
                         className={`p-3 rounded-2xl border transition-all ${
                           isYourBatch
                             ? 'bg-indigo-50 dark:bg-indigo-950/80 border-indigo-300 dark:border-indigo-700 ring-2 ring-indigo-400/30'
-                            : 'bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-700'
+                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1.5">
@@ -203,7 +203,7 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
             id="modal-close-btn"
             type="button"
             onClick={onClose}
-            className="w-full mt-6 py-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold rounded-2xl transition-all active:scale-[0.99] cursor-pointer text-sm shadow-md"
+            className="w-full mt-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-2xl transition-all active:scale-[0.99] cursor-pointer text-sm shadow-md"
           >
             Done
           </button>
