@@ -15,9 +15,9 @@ A modern, responsive, mobile-first college timetable web app built for Section Q
 - **Class Contacts Quick Access (CR & MFT)**: Search and quick-access shortcuts to Class Representative (CR) **Robin** and Main Faculty Tutor (MFT) **Vaibhav Joshi Sir** with tap-to-expand contact cards, direct phone calling, WhatsApp chat, and official university email links.
 - **Lab Batch Division**: Supports batch filtering between All, `QC 1.1`, and `QC 1.2`.
 - **Subject Details Modal**: Tap any class to view faculty name, email link, room/lab location, and class type.
-- **Male & Female Theme Modes**: Welcoming style selection prompt at launch with instant 1-tap switcher in the top bar.
-  - 👦 **Male Mode (Boy Mode)**: Signature clean cool tech indigo, cyan accents, and slate aesthetic.
-  - 🌸 **Female Mode (Girl Mode)**: Specially tailored for female users with lovely sakura rose palettes, soft blush glow, chic pastel accents, and midnight plum dark mode.
+- **Thunder ⚡ & Sakura 🌸 Theme Styles**: Welcoming theme selection prompt at launch with instant 1-tap switcher in the top bar.
+  - ⚡ **Thunder Theme**: Signature clean cool tech indigo, cyan accents, and sleek slate aesthetic.
+  - 🌸 **Sakura Theme**: Fresh & elegant aesthetic with lovely sakura rose palettes, soft blush glow, chic pastel accents, and midnight plum dark mode.
 - **Dark & Light Mode**: Clean, high-contrast theme toggle persisted in `localStorage`.
 
 ---

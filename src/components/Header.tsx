@@ -163,13 +163,13 @@ export const Header: React.FC<HeaderProps> = ({
             id="header-preferences-pill" 
             className="flex items-center bg-slate-100/90 dark:bg-slate-800/90 p-0.5 rounded-xl border border-slate-200/70 dark:border-slate-700/60 shadow-2xs"
           >
-            {/* Gender Mode Toggle */}
+            {/* Theme Style Toggle (Thunder ⚡ / Sakura 🌸) */}
             <button
-              id="gender-toggle-btn"
+              id="theme-style-toggle-btn"
               type="button"
               onClick={() => onChangeGenderMode(genderMode === 'male' ? 'female' : 'male')}
-              aria-label={isFemale ? "Switch to Male Mode" : "Switch to Female Mode"}
-              title={isFemale ? "Female Mode (🌸 Sakura) · Tap to switch to Male (⚡)" : "Male Mode (⚡ Thunder) · Tap to switch to Female (🌸)"}
+              aria-label={isFemale ? "Switch to Thunder Theme" : "Switch to Sakura Theme"}
+              title={isFemale ? "Sakura Theme (🌸) · Tap to switch to Thunder (⚡)" : "Thunder Theme (⚡) · Tap to switch to Sakura (🌸)"}
               className={`p-1.5 sm:px-2 sm:py-1 rounded-lg transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
                 isFemale
                   ? 'bg-rose-100/90 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 shadow-2xs font-extrabold'

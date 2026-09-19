@@ -64,18 +64,19 @@ export const GenderModal: React.FC<GenderModalProps> = ({
               <span>Personalize Your Experience</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Choose Your Theme Mode
+              Choose Your Theme
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-sm mx-auto">
-              Select your preferred app style. You can switch between modes anytime with one tap from the top bar!
+              Select between Thunder and Sakura. You can switch between them anytime with one tap from the top bar!
             </p>
           </div>
 
           {/* Two Interactive Selection Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-6">
-            {/* Card 1: Male Mode */}
+            {/* Card 1: Thunder Theme */}
             <button
               type="button"
+              id="select-theme-thunder"
               onClick={() => setSelected('male')}
               className={`text-left p-4 sm:p-5 rounded-2xl sm:rounded-3xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                 selected === 'male'
@@ -95,14 +96,14 @@ export const GenderModal: React.FC<GenderModalProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 mb-1">
                   <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    Male Mode
+                    Thunder
                   </h3>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center gap-0.5">
-                    ⚡ Thunder
+                    ⚡ Theme
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                  Signature high-energy look with electric indigo, cyan accents, and cool slate tones.
+                  Bold high-energy look with electric indigo, cyan accents, and cool slate tones.
                 </p>
               </div>
 
@@ -115,9 +116,10 @@ export const GenderModal: React.FC<GenderModalProps> = ({
               </div>
             </button>
 
-            {/* Card 2: Female Mode */}
+            {/* Card 2: Sakura Theme */}
             <button
               type="button"
+              id="select-theme-sakura"
               onClick={() => setSelected('female')}
               className={`text-left p-4 sm:p-5 rounded-2xl sm:rounded-3xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between ${
                 selected === 'female'
@@ -137,14 +139,14 @@ export const GenderModal: React.FC<GenderModalProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 mb-1">
                   <h3 className="text-base font-black text-slate-900 dark:text-white">
-                    Female Mode
+                    Sakura
                   </h3>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center gap-0.5">
-                    🌸 Sakura
+                    🌸 Theme
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                  Designed for girls with lovely sakura rose hues, soft blush glow, and pastel touches.
+                  Fresh & elegant aesthetic with lovely sakura rose hues, soft blush glow, and chic pastel accents.
                 </p>
               </div>
 
@@ -161,6 +163,7 @@ export const GenderModal: React.FC<GenderModalProps> = ({
           {/* Confirm Button */}
           <button
             type="button"
+            id="confirm-theme-selection-btn"
             onClick={handleConfirm}
             className={`w-full py-3.5 px-4 rounded-2xl font-black text-sm text-white transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 ${
               selected === 'female'
@@ -168,7 +171,7 @@ export const GenderModal: React.FC<GenderModalProps> = ({
                 : 'bg-linear-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 shadow-indigo-600/25'
             }`}
           >
-            <span>Confirm & Enter Timetable</span>
+            <span>Confirm Theme & Enter</span>
             <span>→</span>
           </button>
         </motion.div>
