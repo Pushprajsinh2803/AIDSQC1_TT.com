@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Calendar, Layers, Sparkles, LayoutGrid, List, Clock, MapPin, User } from 'lucide-react';
 import { TimetableCard } from './TimetableCard';
-import { TIMETABLE_DATA, DAYS, DAY_NAMES, resolveItemForBatch } from '../data/timetable';
+import { 
+  TIMETABLE_DATA, 
+  DAYS, 
+  DAY_NAMES, 
+  resolveItemForBatch,
+  getScheduleForDate,
+  getSaturdayInfo
+} from '../data/timetable';
 import { TimetableItem, BatchPreference } from '../types';
 
 interface WeeklyViewProps {
@@ -22,9 +29,29 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
   todayIdx,
 }) => {
   const [viewMode, setViewMode] = useState<'day' | 'overview'>('day');
+  const [forceRegularSaturday, setForceRegularSaturday] = useState(false);
+
+  // Calculate the date of this week's Saturday
+  const saturdayDate = useMemo(() => {
+    const d = new Date();
+    const currentDay = d.getDay();
+    const diff = 6 - currentDay;
+    d.setDate(d.getDate() + diff);
+    return d;
+  }, []);
+
+  const saturdayInfo = useMemo(() => {
+    return getSaturdayInfo(saturdayDate);
+  }, [saturdayDate]);
 
   const currentDayKey = DAYS[selectedDayIdx];
-  const schedule = TIMETABLE_DATA[currentDayKey] || [];
+  const schedule = useMemo(() => {
+    if (currentDayKey === 'saturday') {
+      return getScheduleForDate('saturday', saturdayDate, forceRegularSaturday);
+    }
+    return TIMETABLE_DATA[currentDayKey] || [];
+  }, [currentDayKey, saturdayDate, forceRegularSaturday]);
+
   const isSelectedDayToday = selectedDayIdx === todayIdx;
 
   // Monday through Saturday
@@ -133,7 +160,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                     <span className="hidden sm:inline">{name}</span>
                   </span>
                   
-                  {isWed ? (
+                  {isWed || (idx === 6 && saturdayInfo.isHoliday) ? (
                     <span className={`text-[8px] sm:text-[9px] font-black px-1 sm:px-1.5 py-0.2 rounded ${
                       isSelected ? 'bg-indigo-800/80 text-indigo-100' : 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60'
                     }`}>
@@ -166,7 +193,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
       {viewMode === 'day' && (
         <div className="space-y-4">
           {/* Day Overview Header */}
-          <div className="flex items-center justify-between px-2 pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-2 pt-1">
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -180,23 +207,36 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isHoliday 
-                  ? "Mid-week official college holiday" 
+                  ? (selectedDayIdx === 6 ? `${saturdayInfo.label} (1st & 3rd Sat Off)` : "Mid-week official college holiday")
                   : `${lecturesCount} Lectures · ${labsCount} Labs · College Hours: 09:30 - 16:20`}
               </p>
             </div>
 
-            {/* Quick jump to today if viewing another day */}
-            {!isSelectedDayToday && todayIdx >= 1 && todayIdx <= 6 && (
-              <button
-                id="weekly-jump-today-btn"
-                type="button"
-                onClick={() => onSelectDayIdx(todayIdx)}
-                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 border border-indigo-200/50 dark:border-indigo-800/60"
-              >
-                <Sparkles size={14} />
-                <span>Jump to Today</span>
-              </button>
-            )}
+            {/* Actions: Jump to Today OR Toggle Regular Saturday Schedule */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {selectedDayIdx === 6 && saturdayInfo.isHoliday && (
+                <button
+                  type="button"
+                  id="toggle-regular-saturday-btn"
+                  onClick={() => setForceRegularSaturday(prev => !prev)}
+                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 px-3 py-2 rounded-xl transition-colors cursor-pointer border border-indigo-200/50 dark:border-indigo-800/60"
+                >
+                  {forceRegularSaturday ? "← Back to Holiday Notice" : "View Regular Working Saturday Timetable →"}
+                </button>
+              )}
+
+              {!isSelectedDayToday && todayIdx >= 1 && todayIdx <= 6 && (
+                <button
+                  id="weekly-jump-today-btn"
+                  type="button"
+                  onClick={() => onSelectDayIdx(todayIdx)}
+                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 px-3.5 py-2 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 border border-indigo-200/50 dark:border-indigo-800/60"
+                >
+                  <Sparkles size={14} />
+                  <span>Jump to Today</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Schedule List - 2 Columns on Desktop */}
@@ -229,9 +269,12 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
           {collegeDays.map(dayIdx => {
             const dayKey = DAYS[dayIdx];
-            const daySchedule = TIMETABLE_DATA[dayKey] || [];
             const isToday = todayIdx === dayIdx;
             const isWed = dayIdx === 3;
+            const isSatHoliday = dayIdx === 6 && saturdayInfo.isHoliday && !forceRegularSaturday;
+            const daySchedule = dayIdx === 6
+              ? getScheduleForDate('saturday', saturdayDate, forceRegularSaturday)
+              : (TIMETABLE_DATA[dayKey] || []);
 
             return (
               <div
@@ -253,6 +296,11 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                         Today
                       </span>
                     )}
+                    {dayIdx === 6 && saturdayInfo.isHoliday && (
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300">
+                        Off
+                      </span>
+                    )}
                   </div>
 
                   <button
@@ -269,11 +317,28 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
 
                 {/* Day Schedule Items */}
                 <div className="space-y-2">
-                  {isWed ? (
+                  {isWed || isSatHoliday ? (
                     <div className="py-8 text-center bg-indigo-50/60 dark:bg-indigo-950/20 rounded-2xl border border-indigo-100 dark:border-indigo-900/40">
                       <Sparkles size={20} className="mx-auto mb-1.5 text-indigo-500" />
-                      <p className="text-xs font-black text-slate-800 dark:text-white">Official Holiday</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">No lectures scheduled</p>
+                      <p className="text-xs font-black text-slate-800 dark:text-white">
+                        {dayIdx === 6 ? saturdayInfo.label : "Official Holiday"}
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        {dayIdx === 6 ? "Every 1st & 3rd Saturday is off" : "No lectures scheduled"}
+                      </p>
+                      {dayIdx === 6 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForceRegularSaturday(true);
+                            onSelectDayIdx(6);
+                            setViewMode('day');
+                          }}
+                          className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                        >
+                          View Regular Schedule →
+                        </button>
+                      )}
                     </div>
                   ) : (
                     daySchedule.map((item, idx) => {

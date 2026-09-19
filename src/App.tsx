@@ -15,7 +15,10 @@ import {
   DAYS, 
   getCurrentTimeInMinutes, 
   timeToMinutes,
-  resolveItemForBatch
+  resolveItemForBatch,
+  getScheduleForDate,
+  isFirstOrThirdSaturday,
+  getSaturdayInfo
 } from './data/timetable';
 import { TimetableItem, BatchPreference } from './types';
 import { playNotificationChime, unlockAudio } from './utils/sound';
@@ -248,7 +251,10 @@ export default function App() {
 
   const todayDayIdx = effectiveDayIdx;
   const todayKey = DAYS[todayDayIdx];
-  const todaySchedule = TIMETABLE_DATA[todayKey] || [];
+  const isForceRegularSaturday = simulatedSlot?.label?.includes('Lab') ?? false;
+  const todaySchedule = useMemo(() => {
+    return getScheduleForDate(todayKey, effectiveNow, isForceRegularSaturday);
+  }, [todayKey, effectiveNow, isForceRegularSaturday]);
 
   // Determine current class happening right now using device clock or active simulation
   const currentClass = useMemo(() => {

@@ -26,7 +26,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onChangeUserBatch,
   onOpenDetails,
 }) => {
-  const isWednesdayHoliday = schedule.some(item => item.type === 'Holiday');
+  const holidayItem = schedule.find(item => item.type === 'Holiday');
+  const isHoliday = !!holidayItem;
   const isSunday = schedule.length === 0;
 
   // Resolve current and next class according to user's selected batch in realtime
@@ -243,14 +244,25 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 </div>
               )}
             </motion.div>
-          ) : isWednesdayHoliday ? (
-            <div className="p-6 rounded-[2rem] bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/40 text-center space-y-2">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+          ) : isHoliday ? (
+            <div className="p-6 rounded-[2rem] bg-linear-to-b from-indigo-50/90 to-purple-50/80 dark:from-indigo-950/40 dark:to-slate-900 border border-indigo-100 dark:border-indigo-900/40 text-center space-y-2 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-xs">
                 <Sparkles size={24} />
               </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white">Wednesday College Holiday</h3>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600/10 dark:bg-indigo-400/10 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                <Sparkles size={12} /> Official College Holiday
+              </div>
+              <h3 className="text-xl font-black text-slate-900 dark:text-white">
+                {now.getDay() === 6 
+                  ? `${Math.ceil(now.getDate() / 7) === 1 ? '1st' : '3rd'} Saturday College Holiday` 
+                  : now.getDay() === 3 
+                    ? "Wednesday College Holiday"
+                    : (holidayItem?.subject || "College Holiday")}
+              </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                No regular lectures scheduled today. Take time to relax or review subjects!
+                {now.getDay() === 6
+                  ? "Every 1st and 3rd Saturday of the month is an official college holiday. Enjoy your relaxing weekend!"
+                  : "No regular lectures scheduled today. Take time to relax or review subjects!"}
               </p>
             </div>
           ) : isSunday ? (

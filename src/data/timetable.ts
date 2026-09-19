@@ -94,6 +94,63 @@ export const timeToMinutes = (timeStr: string): number => {
   return hrs * 60 + mins;
 };
 
+/**
+ * Checks if a given date is the 1st or 3rd Saturday of the month.
+ * Days 1-7: 1st Saturday (Holiday)
+ * Days 8-14: 2nd Saturday (Working)
+ * Days 15-21: 3rd Saturday (Holiday)
+ * Days 22-28: 4th Saturday (Working)
+ * Days 29-31: 5th Saturday (Working)
+ */
+export function isFirstOrThirdSaturday(date: Date): boolean {
+  if (date.getDay() !== 6) return false;
+  const weekNum = Math.ceil(date.getDate() / 7);
+  return weekNum === 1 || weekNum === 3;
+}
+
+export interface SaturdayInfo {
+  weekNum: number;
+  isHoliday: boolean;
+  label: string;
+}
+
+export function getSaturdayInfo(date: Date): SaturdayInfo {
+  const weekNum = Math.ceil(date.getDate() / 7);
+  const isHoliday = weekNum === 1 || weekNum === 3;
+  const ordinal = weekNum === 1 ? '1st' : weekNum === 2 ? '2nd' : weekNum === 3 ? '3rd' : weekNum === 4 ? '4th' : '5th';
+  return {
+    weekNum,
+    isHoliday,
+    label: isHoliday ? `${ordinal} Saturday Holiday` : `${ordinal} Saturday (Working Day)`
+  };
+}
+
+/**
+ * Returns the effective timetable schedule for a given day and date.
+ * If the day is Saturday and falls on the 1st or 3rd Saturday of the month,
+ * it dynamically yields an official Holiday schedule instead of regular classes.
+ */
+export function getScheduleForDate(
+  dayKey: DayKey,
+  date: Date = new Date(),
+  forceRegularSaturday: boolean = false
+): TimetableItem[] {
+  if (dayKey === 'saturday' && !forceRegularSaturday) {
+    if (isFirstOrThirdSaturday(date)) {
+      const info = getSaturdayInfo(date);
+      return [
+        {
+          start: "09:30",
+          end: "16:20",
+          subject: `${info.label.replace(' (Working Day)', '')}`,
+          type: "Holiday"
+        }
+      ];
+    }
+  }
+  return TIMETABLE_DATA[dayKey] || [];
+}
+
 export interface ResolvedItem {
   subject: string;
   room?: string;

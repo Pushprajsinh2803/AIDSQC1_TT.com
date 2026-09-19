@@ -5,7 +5,7 @@
  */
 
 import { TimetableItem, BatchPreference, DayKey } from '../types';
-import { TIMETABLE_DATA, resolveItemForBatch } from '../data/timetable';
+import { TIMETABLE_DATA, resolveItemForBatch, getScheduleForDate } from '../data/timetable';
 
 export interface ScheduledAlert {
   id: string;
@@ -174,7 +174,7 @@ export function buildTodayClassAlerts(
   userBatch: BatchPreference,
   referenceDate: Date = new Date()
 ): ScheduledAlert[] {
-  const schedule = TIMETABLE_DATA[dayKey] || [];
+  const schedule = getScheduleForDate(dayKey, referenceDate);
   const alerts: ScheduledAlert[] = [];
   const nowMs = referenceDate.getTime();
 

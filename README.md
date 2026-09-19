@@ -11,7 +11,8 @@ A modern, responsive, mobile-first college timetable web app built for Section Q
 - **Happening Now Hero**: Highlights the currently active class with live progress bar and minutes remaining.
 - **Live Next-Class Countdown**: Real-time ticking countdown (`Starts in Xm Ys`) until the upcoming lecture or lab.
 - **Weekly Timetable**: Full Monday through Saturday view with lecture, lab, and tutorial details.
-- **Mid-Week Holiday**: Wednesday is marked as an official college holiday.
+- **Mid-Week & Saturday Holidays**: Wednesday and every **1st & 3rd Saturday of the month** are automatically marked as official college holidays, with notifications silenced and a quick toggle to inspect regular working schedules.
+- **Class Representative (CR) Quick Access**: Quick direct call and WhatsApp messaging shortcuts to CR Robin (8985314115) from search suggestions.
 - **Lab Batch Division**: Supports batch filtering between All, `QC 1.1`, and `QC 1.2`.
 - **Subject Details Modal**: Tap any class to view faculty name, email link, room/lab location, and class type.
 - **Global Search**: Search for any subject, teacher, or classroom across all days.

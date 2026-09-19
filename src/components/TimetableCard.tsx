@@ -22,6 +22,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   index 
 }) => {
   if (item.type === "Holiday") {
+    const isSaturdayHoliday = item.subject.toLowerCase().includes('saturday');
     return (
       <motion.div 
         id={`timetable-card-holiday-${index}`} 
@@ -34,13 +35,15 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
           <Calendar size={32} />
         </div>
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600/10 dark:bg-indigo-400/10 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider mb-2">
-          <Sparkles size={12} /> Mid-Week Break
+          <Sparkles size={12} /> {isSaturdayHoliday ? 'Weekend Holiday' : 'Mid-Week Break'}
         </div>
         <h3 className="text-xl font-black text-slate-800 dark:text-white tracking-tight">
-          Official Holiday
+          {item.subject && item.subject !== 'HOLIDAY' ? item.subject : 'Official College Holiday'}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[240px]">
-          No lectures or laboratory sessions scheduled for today. Relax and catch up on self-study!
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[280px]">
+          {isSaturdayHoliday 
+            ? 'Every 1st and 3rd Saturday of the month is an official college holiday. Relax and enjoy your break!'
+            : 'No lectures or laboratory sessions scheduled for today. Relax and catch up on self-study!'}
         </p>
       </motion.div>
     );
