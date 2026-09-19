@@ -10,6 +10,7 @@ import { InstallBanner } from './components/InstallBanner';
 import { NotificationSettingsModal } from './components/NotificationSettingsModal';
 import { LiveTimerBanner } from './components/LiveTimerBanner';
 import { NotificationPermissionGate } from './components/NotificationPermissionGate';
+import { GenderModal } from './components/GenderModal';
 import { 
   TIMETABLE_DATA, 
   DAYS, 
@@ -20,7 +21,7 @@ import {
   isFirstOrThirdSaturday,
   getSaturdayInfo
 } from './data/timetable';
-import { TimetableItem, BatchPreference } from './types';
+import { TimetableItem, BatchPreference, GenderMode } from './types';
 import { playNotificationChime, unlockAudio } from './utils/sound';
 import { 
   registerServiceWorker, 
@@ -43,6 +44,25 @@ export default function App() {
       }
     }
     return false; // Default to clean, modern light theme
+  });
+
+  // Gender theme mode ('male' | 'female') persisted in localStorage
+  const [genderMode, setGenderMode] = useState<GenderMode>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-timetable-gender-mode');
+      if (saved === 'male' || saved === 'female') {
+        return saved;
+      }
+    }
+    return 'male'; // Default to Male Mode
+  });
+
+  // Modal to select Male or Female mode (shown at start if not yet chosen)
+  const [isGenderModalOpen, setIsGenderModalOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('pu-timetable-gender-mode') === null;
+    }
+    return false;
   });
 
   // Batch preference persisted in localStorage
@@ -116,7 +136,10 @@ export default function App() {
     // New users (first download/visit) -> Ask them for notification allow before entering
     if (!hasEntered) {
       setIsFirstTimeGate(true);
-      setIsPermissionGateOpen(true);
+      // If user hasn't selected their gender mode yet, wait for gender modal selection
+      if (localStorage.getItem('pu-timetable-gender-mode') !== null) {
+        setIsPermissionGateOpen(true);
+      }
       return;
     }
 
@@ -125,11 +148,41 @@ export default function App() {
     if (!sessionDismissed && permission === 'default') {
       const timer = setTimeout(() => {
         setIsFirstTimeGate(false);
-        setIsPermissionGateOpen(true);
+        if (localStorage.getItem('pu-timetable-gender-mode') !== null) {
+          setIsPermissionGateOpen(true);
+        }
       }, 400);
       return () => clearTimeout(timer);
     }
   }, []);
+
+  // Synchronize document classes and data attributes for dark mode & gender mode
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const root = document.documentElement;
+
+    if (darkMode) {
+      root.classList.add('dark');
+      document.body.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+      document.body.classList.remove('dark');
+    }
+
+    if (genderMode === 'female') {
+      root.classList.add('theme-female');
+      root.classList.remove('theme-male');
+      document.body.classList.add('theme-female');
+      document.body.classList.remove('theme-male');
+      root.setAttribute('data-theme', 'female');
+    } else {
+      root.classList.add('theme-male');
+      root.classList.remove('theme-female');
+      document.body.classList.add('theme-male');
+      document.body.classList.remove('theme-female');
+      root.setAttribute('data-theme', 'male');
+    }
+  }, [darkMode, genderMode]);
 
   // PWA Install states
   interface BeforeInstallPromptEvent extends Event {
@@ -474,8 +527,30 @@ export default function App() {
     setIsPermissionGateOpen(false);
   };
 
+  const handleSelectGenderMode = (mode: GenderMode) => {
+    setGenderMode(mode);
+    localStorage.setItem('pu-timetable-gender-mode', mode);
+    setIsGenderModalOpen(false);
+
+    // If new user permission prompt was pending, trigger it smoothly
+    const hasEntered = localStorage.getItem('pu_app_entered') === 'true';
+    if (!hasEntered && getNotificationPermissionStatus() === 'default') {
+      setIsFirstTimeGate(true);
+      setIsPermissionGateOpen(true);
+    }
+  };
+
+  const handleToggleGenderMode = (mode: GenderMode) => {
+    setGenderMode(mode);
+    localStorage.setItem('pu-timetable-gender-mode', mode);
+  };
+
   return (
-    <div id="timetable-app-root" className={darkMode ? "dark" : ""}>
+    <div
+      id="timetable-app-root"
+      className={`${darkMode ? "dark" : ""} ${genderMode === 'female' ? "theme-female" : "theme-male"}`}
+      data-theme={genderMode}
+    >
       <div
         id="app-content"
         className="min-h-screen light-textured-bg dark:bg-slate-950 font-sans text-slate-800 dark:text-slate-100 transition-colors pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-12"
@@ -491,6 +566,9 @@ export default function App() {
               onOpenNotifications={() => setIsNotificationModalOpen(true)}
               notificationsEnabled={notificationsEnabled}
               isStandalone={isStandalone}
+              genderMode={genderMode}
+              onChangeGenderMode={handleToggleGenderMode}
+              onOpenGenderModal={() => setIsGenderModalOpen(true)}
             />
 
             {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
@@ -576,6 +654,7 @@ export default function App() {
                   userBatch={userBatch}
                   onChangeUserBatch={handleBatchChange}
                   onOpenDetails={(item) => setSelectedSubject(item)}
+                  genderMode={genderMode}
                 />
               ) : (
                 <WeeklyView
@@ -842,6 +921,15 @@ export default function App() {
               onAllow={handleAllowNotificationsFromGate}
               onDismiss={handleDismissPermissionGate}
               onOpenInstallModal={() => setIsInstallModalOpen(true)}
+            />
+
+            {/* Gender / Theme Selection Modal (Male / Female Mode) */}
+            <GenderModal
+              isOpen={isGenderModalOpen}
+              currentMode={genderMode}
+              onSelectMode={handleSelectGenderMode}
+              onClose={() => setIsGenderModalOpen(false)}
+              isFirstTime={typeof window !== 'undefined' ? localStorage.getItem('pu-timetable-gender-mode') === null : false}
             />
       </div>
     </div>

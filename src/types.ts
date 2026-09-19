@@ -1,5 +1,7 @@
 export type ClassType = 'Lecture' | 'Lab' | 'Tutorial' | 'Break' | 'Self' | 'Holiday';
 
+export type GenderMode = 'male' | 'female';
+
 export type BatchPreference = 'ALL' | 'QC 1.1' | 'QC 1.2';
 export type ClassStatus = 'completed' | 'current' | 'upcoming';
 

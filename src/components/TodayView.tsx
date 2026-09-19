@@ -2,7 +2,7 @@ import React from 'react';
 import { Clock, MapPin, User, CheckCircle2, AlertCircle, Sparkles, Layers, Coffee, BookOpen } from 'lucide-react';
 import { motion } from 'motion/react';
 import { TimetableCard } from './TimetableCard';
-import { TimetableItem, BatchPreference, ClassStatus } from '../types';
+import { TimetableItem, BatchPreference, ClassStatus, GenderMode } from '../types';
 import { timeToMinutes, resolveItemForBatch } from '../data/timetable';
 
 interface TodayViewProps {
@@ -14,6 +14,7 @@ interface TodayViewProps {
   userBatch: BatchPreference;
   onChangeUserBatch: (b: BatchPreference) => void;
   onOpenDetails: (item: TimetableItem) => void;
+  genderMode?: GenderMode;
 }
 
 export const TodayView: React.FC<TodayViewProps> = ({
@@ -25,6 +26,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   userBatch,
   onChangeUserBatch,
   onOpenDetails,
+  genderMode = 'male',
 }) => {
   const holidayItem = schedule.find(item => item.type === 'Holiday');
   const isHoliday = !!holidayItem;
@@ -88,8 +90,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Date & Batch Switcher Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/85 backdrop-blur-md dark:bg-slate-900/90 p-4 sm:p-5 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.04)]">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-            {now.toLocaleDateString('en-US', { weekday: 'long' })}
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+            {genderMode === 'female' && <span className="text-xs">🌸</span>}
+            <span>{now.toLocaleDateString('en-US', { weekday: 'long' })}</span>
           </span>
           <h2 id="today-date-heading" className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
             {now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -136,8 +139,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
               <div className="flex items-center justify-between mb-2">
                 <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-xs px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span>Happening Now</span>
+                  <span className={`w-2 h-2 rounded-full ${genderMode === 'female' ? 'bg-pink-300' : 'bg-emerald-400'} animate-ping`} />
+                  <span>{genderMode === 'female' ? '🌸 Active Now' : 'Happening Now'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {resolvedCurrent.batchId && (
