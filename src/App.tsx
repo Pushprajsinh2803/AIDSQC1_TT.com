@@ -362,6 +362,10 @@ export default function App() {
     }
   };
 
+  const handleCloseNotification = React.useCallback(() => {
+    setActivePopupNotification(null);
+  }, []);
+
   const handleToggleSound = (enabled: boolean) => {
     setNotificationSoundEnabled(enabled);
     localStorage.setItem('pu-timetable-notif-sound', String(enabled));
@@ -678,7 +682,7 @@ export default function App() {
             {/* Pop-up Pre-Class Notification Toast (Optimized for Mobile, iPhone/iOS, and PC) */}
             <ClassNotificationToast 
               notification={activePopupNotification}
-              onClose={() => setActivePopupNotification(null)}
+              onClose={handleCloseNotification}
               onOpenDetails={(item) => setSelectedSubject(item)}
               now={effectiveNow}
             />

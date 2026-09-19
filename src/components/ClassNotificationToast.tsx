@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Zap, MapPin, User, Clock, X, ArrowRight, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { Bell, Zap, MapPin, User, X, ChevronRight } from 'lucide-react';
 import { ClassNotificationData, TimetableItem } from '../types';
 
 interface ClassNotificationToastProps {
@@ -15,33 +16,22 @@ export const ClassNotificationToast: React.FC<ClassNotificationToastProps> = ({
   onOpenDetails,
   now,
 }) => {
-  const [progress, setProgress] = useState<number>(100);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [isAnimatingOut, setIsAnimatingOut] = useState<boolean>(false);
 
-  // Auto-dismiss after 12 seconds
+  // Reliable 7-second auto-dismiss with smooth exit animation
   useEffect(() => {
     if (!notification) return;
-    setProgress(100);
+    setIsAnimatingOut(false);
 
-    const duration = 12000;
-    const interval = 100;
-    const decrement = (interval / duration) * 100;
+    const dismissTimer = setTimeout(() => {
+      setIsAnimatingOut(true);
+      setTimeout(() => {
+        onClose();
+      }, 250);
+    }, 7000);
 
-    const timer = setInterval(() => {
-      if (!isPaused) {
-        setProgress((prev) => {
-          if (prev <= decrement) {
-            clearInterval(timer);
-            onClose();
-            return 0;
-          }
-          return prev - decrement;
-        });
-      }
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, [notification, isPaused, onClose]);
+    return () => clearTimeout(dismissTimer);
+  }, [notification?.id, onClose]);
 
   if (!notification) return null;
 
@@ -55,137 +45,143 @@ export const ClassNotificationToast: React.FC<ClassNotificationToastProps> = ({
   const displayMins = Math.floor(diffSecs / 60);
   const displaySecs = diffSecs % 60;
 
+  const handleDismiss = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setIsAnimatingOut(true);
+    setTimeout(() => {
+      onClose();
+    }, 200);
+  };
+
+  const handleCardClick = () => {
+    onOpenDetails(notification.item);
+    handleDismiss();
+  };
+
   return (
     <aside
-      aria-label="Class starting alert"
-      className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-3 sm:px-6 pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] flex justify-center animate-in slide-in-from-top-4 duration-300"
+      aria-label="Class notification banner"
+      className="fixed top-0 left-0 right-0 z-50 pointer-events-none px-3 sm:px-4 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] flex justify-center"
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: -20, scale: 0.96 }}
+        animate={{
+          opacity: isAnimatingOut ? 0 : 1,
+          y: isAnimatingOut ? -28 : 0,
+          scale: isAnimatingOut ? 0.94 : 1,
+        }}
+        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={0.2}
+        onDragEnd={(_, info) => {
+          if (info.offset.y < -25 || info.velocity.y < -200) {
+            handleDismiss();
+          }
+        }}
+        onClick={handleCardClick}
         role="alert"
         aria-live="assertive"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-        className={`pointer-events-auto w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl shadow-2xl border transition-all duration-200 overflow-hidden ${
+        className={`pointer-events-auto w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl border cursor-pointer select-none transition-shadow duration-200 overflow-hidden ${
           isUrgent
-            ? 'border-rose-400/70 dark:border-rose-600/60 ring-2 ring-rose-500/20 dark:ring-rose-500/30'
-            : 'border-indigo-400/60 dark:border-indigo-600/50 ring-2 ring-indigo-500/15 dark:ring-indigo-500/20'
+            ? 'border-rose-400/80 dark:border-rose-500/70 shadow-rose-500/10'
+            : 'border-indigo-400/80 dark:border-indigo-500/70 shadow-indigo-500/10'
         }`}
       >
-        {/* Top Header Banner */}
-        <div
-          className={`px-4 py-2.5 flex items-center justify-between text-white ${
-            isUrgent
-              ? 'bg-linear-to-r from-rose-600 via-rose-500 to-amber-500'
-              : 'bg-linear-to-r from-indigo-600 via-indigo-500 to-blue-500'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
-              {isUrgent ? (
-                <Zap size={14} className="text-amber-200 animate-pulse" />
-              ) : (
-                <Bell size={14} className="text-white" />
-              )}
+        {/* Swipe Handle Indicator for Mobile */}
+        <div className="pt-1.5 pb-0.5 flex justify-center sm:hidden">
+          <div className="w-8 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+        </div>
+
+        {/* Compact Notification Body */}
+        <div className="p-3 sm:p-3.5 flex items-center justify-between gap-3">
+          {/* Left Icon Pill */}
+          <div
+            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-md text-white ${
+              isUrgent
+                ? 'bg-linear-to-tr from-rose-600 to-amber-500 shadow-rose-500/25 animate-pulse'
+                : 'bg-linear-to-tr from-indigo-600 to-blue-500 shadow-indigo-500/25'
+            }`}
+          >
+            {isUrgent ? <Zap size={18} /> : <Bell size={18} />}
+          </div>
+
+          {/* Center Info */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span
+                className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-md ${
+                  isUrgent
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+                    : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+                }`}
+              >
+                {isUrgent ? '⚡ Starts in 5m' : '🔔 Starts in 10m'}
+              </span>
+
+              <span className="font-mono text-[10px] font-extrabold text-slate-500 dark:text-slate-400">
+                {displayMins}:{displaySecs < 10 ? `0${displaySecs}` : displaySecs}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 font-black text-xs tracking-wide">
-              <span>{isUrgent ? '⚡ Hurry Up! Class in 5 Mins' : '🔔 Class Starts in 10 Mins'}</span>
+
+            <h4 className="text-sm font-black text-slate-900 dark:text-white truncate leading-snug">
+              {notification.subjectName}
+            </h4>
+
+            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-bold truncate mt-0.5">
+              {notification.room && (
+                <span className="flex items-center gap-1 shrink-0 text-slate-700 dark:text-slate-200">
+                  <MapPin size={11} className="text-indigo-500" />
+                  {notification.room}
+                </span>
+              )}
+              {notification.teacher && (
+                <span className="flex items-center gap-1 truncate">
+                  <User size={11} className="text-slate-400 shrink-0" />
+                  <span className="truncate">{notification.teacher}</span>
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[11px] font-black bg-black/25 px-2 py-0.5 rounded-full">
-              {displayMins}m {displaySecs < 10 ? `0${displaySecs}` : displaySecs}s
-            </span>
+          {/* Right Action / Close */}
+          <div className="flex items-center gap-1 shrink-0">
+            <div className="hidden xs:flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400">
+              <span>View</span>
+              <ChevronRight size={12} />
+            </div>
+
             <button
               type="button"
-              onClick={onClose}
-              className="p-1 rounded-full hover:bg-white/20 transition-colors text-white/90 hover:text-white cursor-pointer"
-              aria-label="Dismiss notification"
+              onClick={handleDismiss}
+              className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+              aria-label="Dismiss alert"
             >
               <X size={15} />
             </button>
           </div>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-4.5 space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${
-                  isUrgent 
-                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                    : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                }`}>
-                  {notification.item.type}
-                </span>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Clock size={12} />
-                  Starts {notification.startTime}
-                </span>
-              </div>
-              <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight">
-                {notification.subjectName}
-              </h4>
-            </div>
-          </div>
-
-          {/* Room and Teacher Meta Pills */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            {notification.room && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
-                <MapPin size={12} className="text-indigo-500 shrink-0" />
-                <span>{notification.room}</span>
-              </div>
-            )}
-            {notification.teacher && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold max-w-full truncate">
-                <User size={12} className="text-indigo-500 shrink-0" />
-                <span className="truncate">{notification.teacher}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="pt-1 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                onOpenDetails(notification.item);
-                onClose();
-              }}
-              className={`flex-1 py-2 px-3.5 rounded-2xl text-xs font-black text-white flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer ${
-                isUrgent
-                  ? 'bg-rose-600 hover:bg-rose-500'
-                  : 'bg-indigo-600 hover:bg-indigo-500'
-              }`}
-            >
-              <span>View Details</span>
-              <ArrowRight size={13} />
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="py-2 px-4 rounded-2xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        </div>
-
-        {/* Auto-Dismiss Progress Bar */}
-        <div className="h-1 bg-slate-100 dark:bg-slate-800 w-full overflow-hidden">
+        {/* Auto-Dismiss Progress Bar: Exactly 7 seconds */}
+        <div className="h-0.8 bg-slate-100 dark:bg-slate-800/80 w-full overflow-hidden">
           <div
-            className={`h-full transition-all duration-100 ease-linear ${
+            className={`h-full ${
               isUrgent ? 'bg-rose-500' : 'bg-indigo-500'
             }`}
-            style={{ width: `${progress}%` }}
+            style={{
+              animation: 'shrinkWidth 7s linear forwards',
+            }}
           />
         </div>
-      </div>
+      </motion.div>
+
+      {/* Global CSS keyframe for guaranteed smooth shrink without JS interval lag */}
+      <style>{`
+        @keyframes shrinkWidth {
+          from { width: 100%; }
+          to { width: 0%; }
+        }
+      `}</style>
     </aside>
   );
 };
