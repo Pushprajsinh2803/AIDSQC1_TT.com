@@ -76,9 +76,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
     return { percent, remainingMins };
   }, [currentClass, currentTimeInMinutes]);
 
-  // Schedule statistics
+  // Schedule statistics (Recess/Break and Holidays are strictly excluded from lecture counts)
   const completedClassesCount = schedule.filter(item => 
-    item.type !== 'Holiday' && timeToMinutes(item.end) <= currentTimeInMinutes
+    item.type !== 'Holiday' && item.type !== 'Break' && timeToMinutes(item.end) <= currentTimeInMinutes
   ).length;
 
   const totalClassesCount = schedule.filter(item => 

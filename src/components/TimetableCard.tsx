@@ -52,7 +52,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   const isBreak = item.type === "Break";
   const isSelfStudy = item.type === "Self";
   const isCurrent = status === 'current';
-  const isCompleted = status === 'completed';
+  const isCompleted = status === 'completed' && !isBreak;
 
   // Resolve item based on selected batch (QC 1.1 or QC 1.2 or ALL)
   const resolved = resolveItemForBatch(item, userBatch);
@@ -61,12 +61,14 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   // Status-driven styling for high visual clarity and delicate textured feel
   let cardStyles = "bg-white/90 backdrop-blur-sm dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(99,102,241,0.08)]";
   
-  if (isCurrent) {
+  if (isBreak) {
+    cardStyles = status === 'completed'
+      ? "opacity-60 bg-linear-to-r from-amber-50/70 via-orange-50/25 to-white/70 dark:bg-none dark:bg-amber-950/15 border-dashed border-amber-300/60 dark:border-amber-900/40 shadow-2xs"
+      : "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-none dark:bg-amber-950/25 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
+  } else if (isCurrent) {
     cardStyles = "border-indigo-500/90 dark:border-indigo-500 bg-linear-to-br from-indigo-50/95 via-white/95 to-purple-50/65 dark:bg-none dark:bg-indigo-950/40 shadow-lg shadow-indigo-100/80 dark:shadow-none ring-2 ring-indigo-500/20";
   } else if (isCompleted) {
     cardStyles = "opacity-60 bg-white/60 dark:bg-none dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60";
-  } else if (isBreak) {
-    cardStyles = "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-none dark:bg-amber-950/25 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
   } else if (isSelfStudy) {
     cardStyles = "bg-linear-to-r from-emerald-50/85 via-teal-50/35 to-white/80 dark:bg-none dark:bg-emerald-950/25 border-emerald-300/80 dark:border-emerald-900/50 shadow-2xs";
   }
