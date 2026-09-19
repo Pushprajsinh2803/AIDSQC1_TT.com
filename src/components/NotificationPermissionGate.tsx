@@ -2,9 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { 
   BellRing, 
   Sparkles, 
-  Clock, 
-  MapPin, 
-  User, 
   CheckCircle2, 
   Share, 
   PlusSquare, 
@@ -113,38 +110,7 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
             : 'Get structured alerts on your phone lock screen & status bar before your next lecture starts.'}
         </p>
 
-        {/* Live Mockup of Professional Notification */}
-        <div className="mb-4.5 p-3.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2">
-          <div className="flex items-center justify-between text-[11px]">
-            <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
-              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-              <span>Lock-Screen Notification Preview</span>
-            </div>
-            <span className="text-[10px] font-mono text-slate-400">09:20 AM</span>
-          </div>
 
-          <div className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-xs space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-black text-slate-900 dark:text-white truncate">
-                MIS 1 • Starts in 10 mins (9:30 AM)
-              </span>
-              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 shrink-0">
-                10m
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-              <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                <MapPin size={11} className="text-indigo-500" />
-                Room N-207
-              </span>
-              <span className="flex items-center gap-1 truncate">
-                <User size={11} className="text-slate-400" />
-                Rajesh Narendra Salvi
-              </span>
-            </div>
-          </div>
-        </div>
 
         {/* Key Features Pill List */}
         <div className="space-y-2 mb-5">
