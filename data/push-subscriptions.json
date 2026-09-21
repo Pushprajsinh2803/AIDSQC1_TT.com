@@ -25,5 +25,14 @@
     },
     "batch": "ALL",
     "createdAt": 1790018788555
+  },
+  {
+    "endpoint": "https://web.push.apple.com/QPSotldsx0bQpQ9mq8YjS07-lKEQJCaMJIptPn3ASPblRD6VFW_KD-F-aas78EEOG10rASZM_XeGTUY2TlQJt9i_3CBQOLe0RGuUQHikco4GLNL3Kp0GA234wvFytSK8s06pMHUoj-Vg_Vxo9rDGtc3W_HHVrlz9IqNJ18X4IJ8",
+    "keys": {
+      "p256dh": "BFqCl6XD33dVuNrSuV5UC7uZs3LVRsPEtjxipbsDBeJ_wJ7gX0fPqW-Wt1DAzli5O8cvB3VHwdGszYB7xnnd-xU",
+      "auth": "LAkatC45TvVAhbZOtKpImA"
+    },
+    "batch": "ALL",
+    "createdAt": 1790021801593
   }
 ]
