@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "endpoint": "https://fcm.googleapis.com/fcm/send/cxe0H9j3qKw:APA91bFsvdZSprruo0PWwZzpQLE-0uCnCBily-a3sLgTg2J89Ug8DcG8_0QJS4MVqZSBxyS8_eQzUw7FCPDGtBQpnKCBolxLJO6ka3GnB4G-yZpP2kvmDZ2Bf_A6NfZvY5uRV7voOLWu",
+    "keys": {
+      "p256dh": "BA-AiApf5LgBg44AUD_fWO_HN5vozcMD05fFIM0q3ZqVfZwbx-pV48zFWIMImTHzgeJ6rJdK4YPRYgizelg4r-A",
+      "auth": "nYLCYE4zxlnMB-AWIpgB4g"
+    },
+    "batch": "ALL",
+    "createdAt": 1790017649797
+  }
+]
