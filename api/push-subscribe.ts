@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { webpush } from './vapid';
-import { saveSubscription } from './storage';
+import { webpush } from './vapid.js';
+import { saveSubscription } from './storage.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {

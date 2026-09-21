@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { webpush } from './vapid';
-import { getSubscriptions } from './storage';
+import { webpush } from './vapid.js';
+import { getSubscriptions } from './storage.js';
 
 // Timetable data embedded for fast serverless execution
 const SCHEDULE: Record<string, Array<{ start: string; end: string; subject: string; room?: string; teacher?: string }>> = {
