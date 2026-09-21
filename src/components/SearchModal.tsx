@@ -30,7 +30,7 @@ interface SearchModalProps {
 }
 
 export interface ContactPerson {
-  id: 'robin' | 'vaibhav';
+  id: 'robin' | 'komal' | 'vaibhav';
   name: string;
   role: string;
   roleShort: string;
@@ -54,6 +54,18 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     email: 'sriraghava511@gmail.com',
     avatar: 'R',
     searchKeywords: ['robin', 'cr', 'class cr', 'representative', '8985314115', '89853', 'sriraghava', 'sriraghava511@gmail.com'],
+  },
+  {
+    id: 'komal',
+    name: 'Komal',
+    role: 'Class Representative (CR)',
+    roleShort: 'Class CR',
+    department: 'Section QC 1 (CSE-AIDS)',
+    phone: '7470670577',
+    formattedPhone: '+91 74706 70577',
+    email: 'komalshinde8719@gmail.com',
+    avatar: 'K',
+    searchKeywords: ['komal', 'shinde', 'komal shinde', 'cr', 'class cr', 'representative', '7470670577', '74706', 'komalshinde8719@gmail.com'],
   },
   {
     id: 'vaibhav',
@@ -92,7 +104,9 @@ export const ContactProfileCard: React.FC<{
           ? 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-rose-200/80 dark:hover:border-rose-900/50'
           : (person.id === 'vaibhav'
               ? 'bg-linear-to-r from-indigo-50/70 via-blue-50/30 to-white dark:from-indigo-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-800/50'
-              : 'bg-linear-to-r from-emerald-50/70 via-teal-50/30 to-white dark:from-emerald-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/70 dark:border-emerald-800/50')
+              : person.id === 'komal'
+                ? 'bg-linear-to-r from-purple-50/70 via-pink-50/30 to-white dark:from-purple-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-purple-200/70 dark:border-purple-800/50'
+                : 'bg-linear-to-r from-emerald-50/70 via-teal-50/30 to-white dark:from-emerald-950/30 dark:via-slate-800/80 dark:to-slate-900 border border-emerald-200/70 dark:border-emerald-800/50')
       }`}
     >
       {/* Clickable Card Header: Shows Name & Title, Expands Contact Details on Click */}
@@ -111,7 +125,9 @@ export const ContactProfileCard: React.FC<{
               ? 'bg-linear-to-tr from-rose-500 to-pink-500 shadow-rose-500/20'
               : (person.id === 'vaibhav'
                   ? 'bg-linear-to-tr from-indigo-600 to-blue-600 shadow-indigo-500/20'
-                  : 'bg-linear-to-tr from-emerald-600 to-teal-500 shadow-emerald-500/20')
+                  : person.id === 'komal'
+                    ? 'bg-linear-to-tr from-purple-600 to-pink-500 shadow-purple-500/20'
+                    : 'bg-linear-to-tr from-emerald-600 to-teal-500 shadow-emerald-500/20')
           }`}>
             {person.avatar}
           </div>
@@ -122,7 +138,9 @@ export const ContactProfileCard: React.FC<{
                   ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40'
                   : (person.id === 'vaibhav'
                       ? 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-300/50 dark:border-indigo-700/50'
-                      : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50')
+                      : person.id === 'komal'
+                        ? 'bg-purple-100 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 border border-purple-300/50 dark:border-purple-700/50'
+                        : 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300/50 dark:border-emerald-700/50')
               }`}>
                 {person.roleShort}
               </span>
@@ -282,7 +300,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     });
   }, [allScheduleItems, searchQuery]);
 
-  // Find contacts matching the search query (Robin CR or Vaibhav Joshi MFT)
+  // Find contacts matching the search query (Robin CR, Komal CR, or Vaibhav Joshi MFT)
   const matchingContacts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
@@ -326,7 +344,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search subject, faculty, Robin CR, Vaibhav Sir..."
+                placeholder="Search subject, faculty, Robin CR, Komal CR, Vaibhav Sir..."
                 className={`w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base focus:outline-hidden font-medium ${
                   isFemale ? 'focus:ring-2 focus:ring-rose-400' : 'focus:ring-2 focus:ring-indigo-500'
                 }`}
@@ -354,7 +372,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </button>
           </div>
 
-          {/* Quick Suggestions when empty (Robin CR and Vaibhav Joshi MFT are first) */}
+          {/* Quick Suggestions when empty (Robin CR, Komal CR, and Vaibhav Joshi MFT are first) */}
           {!searchQuery.trim() && (
             <div className="py-4 space-y-3 overflow-y-auto pr-1">
               <div>
@@ -365,6 +383,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 <div className="flex flex-wrap gap-1.5">
                   {[
                     'Robin (CR)', 
+                    'Komal (CR)',
                     'Vaibhav Joshi (MFT)', 
                     'WD Lab', 
                     'MIS 1', 
@@ -387,7 +406,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                     if (isCR) {
                       chipStyle = isFemale
                         ? 'bg-rose-50/60 dark:bg-slate-800/90 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 border border-rose-200/50 dark:border-slate-700 shadow-2xs font-extrabold'
-                        : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs font-extrabold';
+                        : tag.includes('Komal')
+                          ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 border border-purple-200/70 dark:border-purple-800/60 shadow-2xs font-extrabold'
+                          : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200/70 dark:border-emerald-800/60 shadow-2xs font-extrabold';
                     } else if (isMFT) {
                       chipStyle = isFemale
                         ? 'bg-rose-50/60 dark:bg-slate-800/90 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 border border-rose-200/50 dark:border-slate-700 shadow-2xs font-extrabold'
@@ -401,12 +422,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         type="button"
                         onClick={() => {
                           if (tag === 'Robin (CR)') setSearchQuery('Robin');
+                          else if (tag === 'Komal (CR)') setSearchQuery('Komal');
                           else if (tag === 'Vaibhav Joshi (MFT)') setSearchQuery('Vaibhav Joshi');
                           else setSearchQuery(tag);
                         }}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 ${chipStyle}`}
                       >
-                        {isCR && <ShieldCheck size={13} className={isFemale ? "text-rose-500" : "text-emerald-500"} />}
+                        {isCR && <ShieldCheck size={13} className={isFemale ? "text-rose-500" : tag.includes('Komal') ? "text-purple-500" : "text-emerald-500"} />}
                         {isMFT && <GraduationCap size={13} className={isFemale ? "text-rose-500" : "text-indigo-500"} />}
                         <span>{tag}</span>
                       </button>
@@ -420,7 +442,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
           {/* Results List */}
           {searchQuery.trim() && (
             <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 mt-2 pr-1 max-h-[60vh] space-y-2">
-              {/* Show matching contacts at top if query matches Robin or Vaibhav Joshi */}
+              {/* Show matching contacts at top if query matches Robin, Komal, or Vaibhav Joshi */}
               {matchingContacts.length > 0 && (
                 <div className="pb-2 space-y-2">
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
