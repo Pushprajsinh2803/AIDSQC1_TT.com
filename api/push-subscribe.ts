@@ -8,7 +8,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { subscription, batch } = req.body || {};
+    const { subscription, batch, sendWelcome = false } = req.body || {};
 
     if (!subscription || !subscription.endpoint) {
       return res.status(400).json({ error: 'Invalid subscription payload' });
@@ -17,19 +17,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // 1. Save subscription to persistent cloud storage
     await saveSubscription(subscription, batch || 'All');
 
-    // 2. Send immediate confirmation push to verify the phone receives FCM pushes
-    try {
-      const payload = JSON.stringify({
-        title: '🔔 Cloud Reminders Connected!',
-        body: '✅ Pre-class alarms will now ring on your phone even when the app is completely closed (like YouTube & WhatsApp)!',
-        tag: 'cloud-connected',
-        vibrate: [200, 100, 200],
-        url: '/'
-      });
+    // 2. Only send single confirmation push if explicitly requested (not on app open)
+    if (sendWelcome) {
+      try {
+        const payload = JSON.stringify({
+          title: '🔔 Cloud Push Active',
+          body: "You'll receive reminders 10m & 5m before each class, even when closed.",
+          tag: 'cloud-active',
+          vibrate: [150, 75, 150],
+          url: '/'
+        });
 
-      await webpush.sendNotification(subscription, payload);
-    } catch (pushErr) {
-      console.warn('Initial welcome push notification failed:', pushErr);
+        await webpush.sendNotification(subscription, payload);
+      } catch (pushErr) {
+        console.warn('Initial welcome push notification failed:', pushErr);
+      }
     }
 
     return res.status(200).json({ success: true, message: 'Subscribed to Cloud Web Push successfully' });

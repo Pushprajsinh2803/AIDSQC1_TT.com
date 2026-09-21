@@ -11,7 +11,6 @@ const SCHEDULE: Record<string, Array<{ start: string; end: string; subject: stri
     { start: "15:25", end: "16:20", subject: "WD", room: "N-208", teacher: "Banoth Ravindar" }
   ],
   tuesday: [
-    { start: "00:45", end: "01:30", subject: "Test Notification Class", room: "TEST-101", teacher: "Test Notification Verification" },
     { start: "12:20", end: "14:10", subject: "WD Lab / EEE Lab", room: "LAB-213 / A-226", teacher: "Banoth Ravindar / Zankana Joshi" },
     { start: "14:30", end: "15:25", subject: "WD", room: "N-207", teacher: "Banoth Ravindar" },
     { start: "15:25", end: "16:20", subject: "PPS", room: "N-207", teacher: "DR. SYED IBAD ALI" }
@@ -96,15 +95,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     for (const alert of triggeredAlerts) {
       const isUrgent = alert.threshold === 5;
-      const progressBar = isUrgent ? '[■■■■■□□□□□] 5m remaining (URGENT)' : '[■■□□□□□□□□] 10m remaining';
+      const locationInfo = alert.item.room ? `Room ${alert.item.room}` : 'Campus';
+      const teacherInfo = alert.item.teacher ? ` • ${alert.item.teacher}` : '';
       
       const payload = JSON.stringify({
         title: isUrgent 
-          ? `🚨 [5m Countdown Bar] ${alert.item.subject} • ${alert.timeStr}`
-          : `⏳ [10m Countdown Bar] ${alert.item.subject} • ${alert.timeStr}`,
-        body: `${progressBar}\n📍 Room ${alert.item.room || 'Campus'}${alert.item.teacher ? ` • 👤 ${alert.item.teacher}` : ''}\nClass begins at ${alert.timeStr}`,
+          ? `⚡ Class in 5m: ${alert.item.subject}`
+          : `⏳ Class in 10m: ${alert.item.subject}`,
+        body: `${locationInfo}${teacherInfo} (${alert.timeStr})`,
         tag: `class-${alert.item.start}-${alert.threshold}m`,
-        vibrate: isUrgent ? [200, 100, 200, 100, 200] : [150, 75, 150],
+        vibrate: isUrgent ? [250, 100, 250] : [150, 75, 150],
         url: '/'
       });
 

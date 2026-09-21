@@ -24,7 +24,7 @@ export function urlBase64ToUint8Array(base64String: string): Uint8Array {
  * Subscribes the device's browser to real Google Cloud Web Push.
  * This enables the server to wake up the phone and ring notifications even when Chrome is closed.
  */
-export async function subscribeToCloudWebPush(userBatch: string = 'All'): Promise<boolean> {
+export async function subscribeToCloudWebPush(userBatch: string = 'All', sendWelcome: boolean = false): Promise<boolean> {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
     console.warn('Web Push is not supported in this browser.');
     return false;
@@ -51,12 +51,16 @@ export async function subscribeToCloudWebPush(userBatch: string = 'All'): Promis
         body: JSON.stringify({
           subscription: sub.toJSON(),
           batch: userBatch,
+          sendWelcome,
           userAgent: navigator.userAgent
         }),
       });
 
       if (res.ok) {
         localStorage.setItem('pu_web_push_subscribed', 'true');
+        if (sendWelcome) {
+          localStorage.setItem('pu_cloud_push_activated_sent', 'true');
+        }
         console.log('✅ Successfully registered device for Cloud Web Push');
         return true;
       }

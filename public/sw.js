@@ -19,10 +19,7 @@ function displayNotification(title, options = {}) {
     renotify: true,
     requireInteraction: false,
     silent: false,
-    actions: [
-      { action: 'open', title: '📍 View Class Details' },
-      { action: 'dismiss', title: 'Dismiss' }
-    ],
+    actions: [],
     data: {
       url: '/',
       timestamp: Date.now()

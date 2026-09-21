@@ -386,20 +386,20 @@ export default function App() {
   // Sync scheduled class alerts with Service Worker so phone triggers background alerts
   useEffect(() => {
     if (notificationsEnabled) {
-      syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow);
+      syncAlertsWithServiceWorker(todayKey, userBatch);
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-        subscribeToCloudWebPush(userBatch).catch(() => {});
+        subscribeToCloudWebPush(userBatch, false).catch(() => {});
       }
     }
-  }, [todayKey, userBatch, effectiveNow, notificationsEnabled]);
+  }, [todayKey, userBatch, notificationsEnabled]);
 
   // Clear sent notification keys when day or simulation slot changes
   useEffect(() => {
     notifiedKeysRef.current.clear();
   }, [simulatedSlot, todayDayIdx]);
 
-  // Main notification monitor: triggers 10-minute and 5-minute pre-class alerts
-  // Excludes RECESS and HOLIDAY automatically
+  // In-app chime and vibration for active users: only plays gentle sound/haptics in-app
+  // Redundant foreground system notification popups are disabled; Cloud Push handles closed/away alerts
   useEffect(() => {
     if (!notificationsEnabled) return;
 
@@ -436,8 +436,6 @@ export default function App() {
 
       notifiedKeysRef.current.add(alertKey);
 
-      const resolved = resolveItemForBatch(item, userBatch);
-
       if (notificationSoundEnabled) {
         playNotificationChime(threshold === 5 ? 'urgent' : 'standard');
       }
@@ -446,22 +444,9 @@ export default function App() {
         navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
       }
 
-      // Display native phone lock screen & status bar notification via Service Worker
-      const formattedTime = format12Hour(item.start);
-      const progressBar = threshold === 5 ? '[■■■■■□□□□□] 5m remaining (URGENT)' : '[■■□□□□□□□□] 10m remaining';
-      showPhoneSystemNotification(
-        threshold === 5 
-          ? `🚨 [5m Countdown Bar] ${resolved.subject} • ${formattedTime}`
-          : `⏳ [10m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
-        `${progressBar}\n📍 Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\nClass begins at ${formattedTime}`,
-        alertKey,
-        threshold === 5,
-        targetDate.getTime()
-      );
-
       break;
     }
-  }, [effectiveNow, todaySchedule, todayKey, notificationsEnabled, notificationSoundEnabled, userBatch]);
+  }, [effectiveNow, todaySchedule, todayKey, notificationsEnabled, notificationSoundEnabled]);
 
   const handleToggleNotifications = (enabled: boolean) => {
     setNotificationsEnabled(enabled);
@@ -493,16 +478,14 @@ export default function App() {
       navigator.vibrate(threshold === 5 ? [200, 100, 200] : [150, 80, 150]);
     }
 
-    // Fire native system notification to lock screen with timer
+    // Clean, sleek, non-bulky test alert
     const formattedTime = format12Hour(sampleClass.start);
-    const progressBar = threshold === 5 ? '[■■■■■□□□□□] 5m remaining (URGENT)' : '[■■□□□□□□□□] 10m remaining';
+    const isUrgent = threshold === 5;
     showPhoneSystemNotification(
-      threshold === 5 
-        ? `🚨 [5m Countdown Bar] ${resolved.subject} • ${formattedTime}` 
-        : `⏳ [10m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
-      `${progressBar}\n📍 Room ${resolved.room || 'N-207'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\nClass begins at ${formattedTime}`,
-      `test-${threshold}m-${Date.now()}`,
-      threshold === 5,
+      isUrgent ? `⚡ Class in 5m: ${resolved.subject}` : `⏳ Class in 10m: ${resolved.subject}`,
+      `Room ${resolved.room || 'N-207'}${resolved.teacher ? ` • ${resolved.teacher}` : ''} (${formattedTime})`,
+      `test-${threshold}m`,
+      isUrgent,
       Date.now() + threshold * 60 * 1000
     );
   };
@@ -523,8 +506,9 @@ export default function App() {
           playNotificationChime('standard');
           setNotificationsEnabled(true);
           localStorage.setItem('pu-timetable-notifications', 'true');
-          syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow).catch(() => {});
-          subscribeToCloudWebPush(userBatch).catch(() => {});
+          syncAlertsWithServiceWorker(todayKey, userBatch).catch(() => {});
+          const alreadySent = localStorage.getItem('pu_cloud_push_activated_sent') === 'true';
+          subscribeToCloudWebPush(userBatch, !alreadySent).catch(() => {});
         }
       })
       .catch((err) => {

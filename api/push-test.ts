@@ -14,15 +14,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const isUrgent = Number(threshold) === 5;
-    const progressBar = isUrgent ? '[■■■■■□□□□□] 5m Remaining (URGENT)!' : '[■■□□□□□□□□] 10m Remaining!';
 
+    // Clean, sleek, non-bulky format
     const payload = JSON.stringify({
       title: isUrgent 
-        ? '🚨 [Cloud Push Test] 5m Countdown Bar'
-        : '⏳ [Cloud Push Test] 10m Countdown Bar',
-      body: `${progressBar}\n📍 Room TEST-101 • Test Notification Verification\nLock screen alarm received from Google Cloud Push!`,
-      tag: `test-push-${threshold}m-${Date.now()}`,
-      vibrate: isUrgent ? [300, 150, 300, 150, 300] : [200, 100, 200, 100, 200],
+        ? '⚡ Class in 5m: Test Lecture' 
+        : '⏳ Class in 10m: Test Lecture',
+      body: 'Room TEST-101 • Test Notification Verification',
+      tag: `test-push-${threshold}m`,
+      vibrate: isUrgent ? [250, 100, 250] : [150, 75, 150],
       url: '/'
     });
 

@@ -14,7 +14,6 @@ export const TIMETABLE_DATA: Record<DayKey, TimetableItem[]> = {
     { start: "15:25", end: "16:20", subject: "WD", type: "Lecture", room: "N-208", teacher: "Banoth Ravindar", initials: "BR" },
   ],
   tuesday: [
-    { start: "00:45", end: "01:30", subject: "Test Notification Class", type: "Lecture", room: "TEST-101", teacher: "Test Notification Verification", initials: "TEST" },
     { start: "09:30", end: "11:20", subject: "LIBRARY/SELF STUDY", type: "Self" },
     { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
     { 
@@ -82,8 +81,7 @@ export const SUBJECT_DETAILS: Record<string, SubjectDetail> = {
   "PPS": { name: "Programming for Problem Solving", email: "syedibad.ali34331@paruluniversity.ac.in" },
   "PPS Lab": { name: "Programming for Problem Solving Laboratory", email: "nilesh.jain38400@paruluniversity.ac.in" },
   "PCS": { name: "Principles of Communication Skills", email: "bhavesh.mishra43360@paruluniversity.ac.in" },
-  "PCS TUTO": { name: "Principles of Communication Skills", email: "bhavesh.mishra43360@paruluniversity.ac.in" },
-  "Test Notification Class": { name: "Test Notification Countdown Verification", email: "test.notification@paruluniversity.ac.in" }
+  "PCS TUTO": { name: "Principles of Communication Skills", email: "bhavesh.mishra43360@paruluniversity.ac.in" }
 };
 
 export const getCurrentTimeInMinutes = (): number => {

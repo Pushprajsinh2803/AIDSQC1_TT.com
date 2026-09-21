@@ -327,8 +327,8 @@ export function buildTodayClassAlerts(
     if (time10m > nowMs) {
       alerts.push({
         id: `${dayKey}-${item.start}-10m`,
-        title: `⏳ [10m Countdown Bar] ${resolved.subject} (${formattedTime})`,
-        body: `[■■□□□□□□□□] 10m remaining\n${locationInfo}${teacherInfo}\nClass begins at ${formattedTime}`,
+        title: `⏳ Class in 10m: ${resolved.subject}`,
+        body: `Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • ${resolved.teacher}` : ''} (${formattedTime})`,
         timestamp: time10m,
         classStartMs,
         tag: `class-${item.start}-10m`,
@@ -342,8 +342,8 @@ export function buildTodayClassAlerts(
     if (time5m > nowMs) {
       alerts.push({
         id: `${dayKey}-${item.start}-5m`,
-        title: `🚨 [5m Countdown Bar] ${resolved.subject} (${formattedTime})`,
-        body: `[■■■■■□□□□□] 5m remaining (Final Alert)\n${locationInfo}${teacherInfo}\nClass begins at ${formattedTime}`,
+        title: `⚡ Class in 5m: ${resolved.subject}`,
+        body: `Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • ${resolved.teacher}` : ''} (${formattedTime})`,
         timestamp: time5m,
         classStartMs,
         tag: `class-${item.start}-5m`,
@@ -421,16 +421,13 @@ export async function scheduleNativeClassReminders(
           idCounter++;
           notifications.push({
             id: idCounter,
-            title: `⏳ [10m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
-            body: `[■■□□□□□□□□] 10m remaining\n${locationInfo}${teacherInfo}\nClass begins at ${formattedTime}`,
-            largeBody: `[■■□□□□□□□□] 10-Minute Countdown Active!\n\nSubject: ${resolved.subject}\nLocation: ${locationInfo}\nFaculty: ${resolved.teacher || 'N/A'}\nStart Time: ${formattedTime}`,
-            summaryText: `⏳ 10m Countdown Bar`,
+            title: `⏳ Class in 10m: ${resolved.subject}`,
+            body: `Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • ${resolved.teacher}` : ''} (${formattedTime})`,
             schedule: {
               at: new Date(time10m),
               allowWhileIdle: true, // Crucial for Android Doze mode: rings even in deep sleep!
             },
             channelId: 'class-reminders',
-            ongoing: true,
             extra: {
               subject: resolved.subject,
               room: resolved.room,
@@ -446,16 +443,13 @@ export async function scheduleNativeClassReminders(
           idCounter++;
           notifications.push({
             id: idCounter,
-            title: `🚨 [5m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
-            body: `[■■■■■□□□□□] 5m remaining (URGENT)\n${locationInfo}${teacherInfo}\nClass begins at ${formattedTime}`,
-            largeBody: `[■■■■■□□□□□] 5-Minute Final Countdown Active!\n\nSubject: ${resolved.subject}\nLocation: ${locationInfo}\nFaculty: ${resolved.teacher || 'N/A'}\nStart Time: ${formattedTime}`,
-            summaryText: `🚨 5m Countdown Bar`,
+            title: `⚡ Class in 5m: ${resolved.subject}`,
+            body: `Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • ${resolved.teacher}` : ''} (${formattedTime})`,
             schedule: {
               at: new Date(time5m),
               allowWhileIdle: true, // Crucial for Android Doze mode: rings even in deep sleep!
             },
             channelId: 'class-reminders',
-            ongoing: true,
             extra: {
               subject: resolved.subject,
               room: resolved.room,

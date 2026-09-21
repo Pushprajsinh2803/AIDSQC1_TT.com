@@ -76,14 +76,9 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
     if (res === 'granted') {
       playNotificationChime('standard');
-      // Connect to Google Cloud Web Push
-      await subscribeToCloudWebPush();
-      await showPhoneSystemNotification(
-        'PU Timetable • Alerts Active',
-        '📍 Section QC 1\n⏳ You will receive professional timer alerts 10m & 5m before classes.',
-        'perm-active',
-        false
-      );
+      // Connect to Google Cloud Web Push and send exactly ONE confirmation notification if not already sent
+      const alreadySent = localStorage.getItem('pu_cloud_push_activated_sent') === 'true';
+      await subscribeToCloudWebPush('All', !alreadySent);
     }
   };
 
@@ -376,34 +371,8 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   </div>
                 </div>
 
-                <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
-                    Direct Device Notifications (Lock Screen):
-                  </span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => onTestNotification(10)}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/60 dark:border-indigo-900/40"
-                    >
-                      🔔 Send 10m Test Alert
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onTestNotification(5)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition-all ${
-                        isFemale
-                          ? 'bg-pink-50 dark:bg-pink-950/60 text-rose-700 dark:text-pink-300 hover:bg-pink-100 border border-pink-200/60 dark:border-pink-900/40'
-                          : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 border border-rose-200/60 dark:border-rose-900/40'
-                      }`}
-                    >
-                      {isFemale ? '🌸 Send 5m Alert' : '⚡ Send 5m Urgent Alert'}
-                    </button>
-                  </div>
-                </div>
-
                 {/* Cloud Web Push Section (Works When Closed) */}
-                <div className="pt-2.5 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                <div className="pt-1">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1.5 flex items-center gap-1">
                     <Sparkles size={11} />
                     <span>Google Cloud Push (Works When App is Closed):</span>
