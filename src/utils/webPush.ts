@@ -71,7 +71,7 @@ export async function subscribeToCloudWebPush(userBatch: string = 'All'): Promis
 /**
  * Triggers an immediate test push from the cloud server to verify closed-app delivery.
  */
-export async function sendTestCloudPush(): Promise<{ success: boolean; message?: string }> {
+export async function sendTestCloudPush(threshold: 10 | 5 = 10): Promise<{ success: boolean; message?: string }> {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window)) {
     return { success: false, message: 'Web Push is not supported on this device' };
   }
@@ -96,7 +96,7 @@ export async function sendTestCloudPush(): Promise<{ success: boolean; message?:
     const res = await fetch('/api/push-test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: currentSub.toJSON() }),
+      body: JSON.stringify({ subscription: currentSub.toJSON(), threshold }),
     });
 
     const data = await res.json();

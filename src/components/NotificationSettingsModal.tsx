@@ -87,13 +87,13 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
     }
   };
 
-  const handleSendCloudPushTest = async () => {
+  const handleSendCloudPushTest = async (threshold: 10 | 5 = 10) => {
     setIsSendingCloudTest(true);
-    setCloudStatusMsg('Sending cloud ping via Google Push Server...');
+    setCloudStatusMsg(`Sending ${threshold}m cloud push via Google Push Server...`);
     try {
-      const result = await sendTestCloudPush();
+      const result = await sendTestCloudPush(threshold);
       if (result.success) {
-        setCloudStatusMsg('✅ Cloud push sent! Lock your phone to see it on your lock screen.');
+        setCloudStatusMsg(`✅ ${threshold}m Cloud push sent! Lock your phone screen right now to see it!`);
       } else {
         setCloudStatusMsg(`⚠️ ${result.message || 'Push failed'}`);
       }
@@ -408,22 +408,33 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                     <Sparkles size={11} />
                     <span>Google Cloud Push (Works When App is Closed):</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleSendCloudPushTest}
-                    disabled={isSendingCloudTest}
-                    className="w-full py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-sm flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
-                  >
-                    <Smartphone size={14} />
-                    <span>{isSendingCloudTest ? 'Dispatching Push...' : '🚀 Test Closed-App Push (Lock Your Phone)'}</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSendCloudPushTest(10)}
+                      disabled={isSendingCloudTest}
+                      className="py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
+                    >
+                      <Smartphone size={13} />
+                      <span>⏳ Test 10m Push</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSendCloudPushTest(5)}
+                      disabled={isSendingCloudTest}
+                      className="py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-linear-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-xs flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
+                    >
+                      <Smartphone size={13} />
+                      <span>⚡ Test 5m Push</span>
+                    </button>
+                  </div>
                   {cloudStatusMsg && (
-                    <p className="text-[10px] text-center font-bold text-indigo-600 dark:text-indigo-400 mt-1.5 animate-in fade-in">
+                    <p className="text-[10px] text-center font-bold text-indigo-600 dark:text-indigo-400 mt-2 animate-in fade-in">
                       {cloudStatusMsg}
                     </p>
                   )}
-                  <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-1">
-                    Powered by Google FCM · Wakes your phone screen even when Chrome is swiped away
+                  <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-1.5">
+                    Powered by Google FCM · Wakes your phone screen even when Chrome is completely closed!
                   </p>
                 </div>
               </div>

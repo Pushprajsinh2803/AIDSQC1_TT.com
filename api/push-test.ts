@@ -7,17 +7,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { subscription } = req.body || {};
+    const { subscription, threshold = 10 } = req.body || {};
 
     if (!subscription || !subscription.endpoint) {
       return res.status(400).json({ error: 'Missing subscription' });
     }
 
+    const isUrgent = Number(threshold) === 5;
+    const progressBar = isUrgent ? '[■■■■■□□□□□] 5m Remaining (URGENT)!' : '[■■□□□□□□□□] 10m Remaining!';
+
     const payload = JSON.stringify({
-      title: '🚨 [Cloud Push Test] 10m Countdown Bar',
-      body: '[■■□□□□□□□□] 10m Remaining!\n📍 Room TEST-101 • Test Notification Verification\nLock screen alarm received from Google Cloud Push!',
-      tag: `test-push-${Date.now()}`,
-      vibrate: [200, 100, 200, 100, 200],
+      title: isUrgent 
+        ? '🚨 [Cloud Push Test] 5m Countdown Bar'
+        : '⏳ [Cloud Push Test] 10m Countdown Bar',
+      body: `${progressBar}\n📍 Room TEST-101 • Test Notification Verification\nLock screen alarm received from Google Cloud Push!`,
+      tag: `test-push-${threshold}m-${Date.now()}`,
+      vibrate: isUrgent ? [300, 150, 300, 150, 300] : [200, 100, 200, 100, 200],
       url: '/'
     });
 
