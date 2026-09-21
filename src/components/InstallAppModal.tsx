@@ -152,10 +152,55 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
           </div>
         </div>
 
+        {/* Download Android APK Banner / Option */}
+        <div className="my-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-emerald-50/60 dark:from-indigo-950/50 dark:to-emerald-950/30 border border-emerald-500/30 dark:border-emerald-500/20 shadow-sm">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white shadow-xs">
+                <Sparkles size={10} />
+                Recommended for Android
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+              v1.0 Native APK
+            </span>
+          </div>
+
+          <h3 className="text-sm font-black text-slate-900 dark:text-white mb-1">
+            Download Android App (.APK)
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium mb-3">
+            Gets <strong>100% reliable 10m &amp; 5m class alarms</strong> even when the phone is locked or the app is completely closed — just like a normal native alarm or YouTube reminder.
+          </p>
+
+          <a
+            id="download-android-apk-direct-btn"
+            href="/pu-timetable.apk"
+            download="pu-timetable.apk"
+            className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+          >
+            <Download size={16} />
+            <span>Download Android App (.APK)</span>
+          </a>
+          <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-2">
+            Direct download · Safe &amp; verified · Exact alarm permission enabled
+          </p>
+        </div>
+
+        {/* Divider */}
+        <div className="relative my-4 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
+          </div>
+          <span className="relative px-3 bg-white dark:bg-slate-900 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            or use browser web app
+          </span>
+        </div>
+
         {/* Platform Specific Instructions */}
         {isIOS ? (
           /* iOS Step-by-Step Guide */
-          <div className="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 rounded-2xl p-4 my-4">
+          <div className="bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 rounded-2xl p-4 my-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-300 mb-3 flex items-center gap-1.5">
               <Smartphone size={14} />
               How to install on iPhone / iPad (Safari)
@@ -189,23 +234,23 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
           </div>
         ) : deferredPrompt ? (
           /* Direct Android / Chrome PWA 1-Click Install Button */
-          <div className="my-5">
+          <div className="my-3">
             <button
               type="button"
               onClick={handleInstallClick}
               disabled={isInstalling}
-              className="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-md shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
             >
-              <Download size={18} />
-              <span>{isInstalling ? 'Installing...' : 'Install App to Home Screen'}</span>
+              <Smartphone size={16} />
+              <span>{isInstalling ? 'Installing Web App...' : 'Add Web App to Home Screen'}</span>
             </button>
-            <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2 font-medium">
-              Installs securely via browser standard PWA · No Google Play required
+            <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-1.5 font-medium">
+              Installs securely via browser standard PWA
             </p>
           </div>
         ) : (
           /* Generic Mobile / Desktop Browser Instructions */
-          <div className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 my-4">
+          <div className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 my-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
               <MonitorSmartphone size={14} />
               Add to Home Screen

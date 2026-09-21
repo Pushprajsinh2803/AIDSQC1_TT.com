@@ -47,7 +47,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-slate-300 truncate font-medium">
-              {isIOS ? 'Tap here to add to iPhone Home Screen' : 'Add to Home Screen for fast access'}
+              {isIOS ? 'Tap here to add to iPhone Home Screen' : 'Download Android APK or Install App'}
             </p>
           </div>
         </div>
@@ -60,7 +60,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
             className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-1"
           >
             <Download size={13} />
-            <span>Install</span>
+            <span>Get App</span>
           </button>
           <button
             type="button"
