@@ -31,6 +31,7 @@ import {
   requestPhoneNotificationPermission,
   format12Hour
 } from './utils/notifications';
+import { subscribeToCloudWebPush } from './utils/webPush';
 
 type ActiveTab = 'today' | 'weekly';
 
@@ -386,6 +387,9 @@ export default function App() {
   useEffect(() => {
     if (notificationsEnabled) {
       syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow);
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        subscribeToCloudWebPush(userBatch).catch(() => {});
+      }
     }
   }, [todayKey, userBatch, effectiveNow, notificationsEnabled]);
 
@@ -520,6 +524,7 @@ export default function App() {
           setNotificationsEnabled(true);
           localStorage.setItem('pu-timetable-notifications', 'true');
           syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow).catch(() => {});
+          subscribeToCloudWebPush(userBatch).catch(() => {});
         }
       })
       .catch((err) => {

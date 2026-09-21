@@ -87,14 +87,16 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Listen for remote push notifications (Web Push)
+// Listen for remote push notifications (Web Push from Cloud Server)
 self.addEventListener('push', (event) => {
   let title = 'PU Timetable Alert';
   let options = {
     body: 'Upcoming lecture starting soon.',
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    vibrate: [150, 75, 150],
+    vibrate: [200, 100, 200, 100, 200],
+    renotify: true,
+    requireInteraction: true,
     data: { url: '/' }
   };
 

@@ -16,6 +16,7 @@ import {
   getNotificationPermissionStatus,
   showPhoneSystemNotification 
 } from '../utils/notifications';
+import { subscribeToCloudWebPush, sendTestCloudPush } from '../utils/webPush';
 import { GenderMode } from '../types';
 
 interface NotificationSettingsModalProps {
@@ -49,6 +50,8 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isStandalone, setIsStandalone] = useState<boolean>(false);
+  const [isSendingCloudTest, setIsSendingCloudTest] = useState<boolean>(false);
+  const [cloudStatusMsg, setCloudStatusMsg] = useState<string>('');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -73,12 +76,32 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
     if (res === 'granted') {
       playNotificationChime('standard');
+      // Connect to Google Cloud Web Push
+      await subscribeToCloudWebPush();
       await showPhoneSystemNotification(
         'PU Timetable • Alerts Active',
         '📍 Section QC 1\n⏳ You will receive professional timer alerts 10m & 5m before classes.',
         'perm-active',
         false
       );
+    }
+  };
+
+  const handleSendCloudPushTest = async () => {
+    setIsSendingCloudTest(true);
+    setCloudStatusMsg('Sending cloud ping via Google Push Server...');
+    try {
+      const result = await sendTestCloudPush();
+      if (result.success) {
+        setCloudStatusMsg('✅ Cloud push sent! Lock your phone to see it on your lock screen.');
+      } else {
+        setCloudStatusMsg(`⚠️ ${result.message || 'Push failed'}`);
+      }
+    } catch (e: any) {
+      setCloudStatusMsg('⚠️ Could not connect to push server');
+    } finally {
+      setIsSendingCloudTest(false);
+      setTimeout(() => setCloudStatusMsg(''), 6000);
     }
   };
 
@@ -377,6 +400,31 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       {isFemale ? '🌸 Send 5m Alert' : '⚡ Send 5m Urgent Alert'}
                     </button>
                   </div>
+                </div>
+
+                {/* Cloud Web Push Section (Works When Closed) */}
+                <div className="pt-2.5 mt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1.5 flex items-center gap-1">
+                    <Sparkles size={11} />
+                    <span>Google Cloud Push (Works When App is Closed):</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSendCloudPushTest}
+                    disabled={isSendingCloudTest}
+                    className="w-full py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-sm flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
+                  >
+                    <Smartphone size={14} />
+                    <span>{isSendingCloudTest ? 'Dispatching Push...' : '🚀 Test Closed-App Push (Lock Your Phone)'}</span>
+                  </button>
+                  {cloudStatusMsg && (
+                    <p className="text-[10px] text-center font-bold text-indigo-600 dark:text-indigo-400 mt-1.5 animate-in fade-in">
+                      {cloudStatusMsg}
+                    </p>
+                  )}
+                  <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-1">
+                    Powered by Google FCM · Wakes your phone screen even when Chrome is swiped away
+                  </p>
                 </div>
               </div>
             </div>
