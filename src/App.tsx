@@ -444,9 +444,12 @@ export default function App() {
 
       // Display native phone lock screen & status bar notification via Service Worker
       const formattedTime = format12Hour(item.start);
+      const progressBar = threshold === 5 ? '[■■■■■□□□□□] 5m remaining (URGENT)' : '[■■□□□□□□□□] 10m remaining';
       showPhoneSystemNotification(
-        `${resolved.subject} • Starts in ${threshold} mins (${formattedTime})`,
-        `📍 Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\n⏳ Class begins at ${formattedTime}`,
+        threshold === 5 
+          ? `🚨 [5m Countdown Bar] ${resolved.subject} • ${formattedTime}`
+          : `⏳ [10m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
+        `${progressBar}\n📍 Room ${resolved.room || 'Campus'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\nClass begins at ${formattedTime}`,
         alertKey,
         threshold === 5,
         targetDate.getTime()
@@ -488,11 +491,12 @@ export default function App() {
 
     // Fire native system notification to lock screen with timer
     const formattedTime = format12Hour(sampleClass.start);
+    const progressBar = threshold === 5 ? '[■■■■■□□□□□] 5m remaining (URGENT)' : '[■■□□□□□□□□] 10m remaining';
     showPhoneSystemNotification(
       threshold === 5 
-        ? `${resolved.subject} • Starts in 5 mins (${formattedTime})` 
-        : `${resolved.subject} • Starts in 10 mins (${formattedTime})`,
-      `📍 Room ${resolved.room || 'N-207'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\n⏳ Class begins at ${formattedTime}`,
+        ? `🚨 [5m Countdown Bar] ${resolved.subject} • ${formattedTime}` 
+        : `⏳ [10m Countdown Bar] ${resolved.subject} • ${formattedTime}`,
+      `${progressBar}\n📍 Room ${resolved.room || 'N-207'}${resolved.teacher ? ` • 👤 ${resolved.teacher}` : ''}\nClass begins at ${formattedTime}`,
       `test-${threshold}m-${Date.now()}`,
       threshold === 5,
       Date.now() + threshold * 60 * 1000

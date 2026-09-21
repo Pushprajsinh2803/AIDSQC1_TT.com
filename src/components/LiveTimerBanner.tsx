@@ -132,14 +132,28 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
         </div>
       </div>
 
-      {/* Subtle Bottom Countdown Bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-0.8 bg-slate-200/50 dark:bg-slate-800">
-        <div
-          className={`h-full transition-all duration-1000 ease-linear ${
-            isUrgent ? (isFemale ? 'bg-pink-500' : 'bg-rose-500') : 'bg-indigo-600'
-          }`}
-          style={{ width: `${progressPercent}%` }}
-        />
+      {/* Prominent Active Countdown Progress Bar */}
+      <div className="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-slate-800/70">
+        <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
+          <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+            <span className={`inline-block w-2 h-2 rounded-full ${isUrgent ? 'bg-rose-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
+            <span>{isUrgent ? '🚨 5m Final Reminder Countdown Bar' : '⏳ 10m Notification Countdown Bar'}</span>
+          </span>
+          <span className="font-mono text-xs font-black text-indigo-600 dark:text-indigo-400">
+            {minutes}m {seconds < 10 ? `0${seconds}` : seconds}s remaining
+          </span>
+        </div>
+
+        <div className="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-300/60 dark:border-slate-700/60">
+          <div
+            className={`h-full rounded-full transition-all duration-1000 ease-linear shadow-xs ${
+              isUrgent
+                ? (isFemale ? 'bg-linear-to-r from-pink-500 via-rose-500 to-rose-600' : 'bg-linear-to-r from-amber-500 via-rose-500 to-rose-600')
+                : 'bg-linear-to-r from-sky-500 via-indigo-500 to-indigo-600'
+            }`}
+            style={{ width: `${Math.max(3, progressPercent)}%` }}
+          />
+        </div>
       </div>
     </motion.div>
   );
