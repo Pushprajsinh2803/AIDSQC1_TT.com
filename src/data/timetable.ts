@@ -14,7 +14,7 @@ export const TIMETABLE_DATA: Record<DayKey, TimetableItem[]> = {
     { start: "15:25", end: "16:20", subject: "WD", type: "Lecture", room: "N-208", teacher: "Banoth Ravindar", initials: "BR" },
   ],
   tuesday: [
-    { start: "00:15", end: "01:00", subject: "Test Notification Class", type: "Lecture", room: "TEST-101", teacher: "Test Notification Verification", initials: "TEST" },
+    { start: "00:25", end: "01:10", subject: "Test Notification Class", type: "Lecture", room: "TEST-101", teacher: "Test Notification Verification", initials: "TEST" },
     { start: "09:30", end: "11:20", subject: "LIBRARY/SELF STUDY", type: "Self" },
     { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
     { 
