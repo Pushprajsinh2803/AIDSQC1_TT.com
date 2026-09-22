@@ -52,5 +52,14 @@
     },
     "batch": "ALL",
     "createdAt": 1790056368158
+  },
+  {
+    "endpoint": "https://fcm.googleapis.com/fcm/send/cNp0AkKCGbQ:APA91bH64cetenkvRgWHw7cSKMHO85EIK3952ZRqdan225MIw3RdohtakRLq9LOZc485lHeOzjZ4s8V_K5PY4nrleYTkm_ITEfnxSWXWUk5RwxleQ911WJK-BkXWVw68Gexz5sP23Ciq",
+    "keys": {
+      "p256dh": "BOhs1EU8Ig2bVtxvYNDpQcPw1NF4C-kXs-VgitiV6ApEknXfI_300UDGVszh8G5OM0U3QkqkXrZz_cDUPUXAwmE",
+      "auth": "Dj_HE-YeVMeKzRHiJYhs9Q"
+    },
+    "batch": "QC 1.1",
+    "createdAt": 1790060761883
   }
 ]
