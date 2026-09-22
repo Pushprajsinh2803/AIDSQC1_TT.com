@@ -1,5 +1,5 @@
 // Service Worker for PU Timetable Background & Lock Screen Notifications
-const SW_VERSION = 'v1.1.0';
+const SW_VERSION = 'v1.2.0';
 const activeTimers = new Map();
 
 self.addEventListener('install', () => {
@@ -10,16 +10,20 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-// Show a professional notification with timer on phone lock screen & status bar
+// Show a high-priority reminder notification on lock screen & status bar
 function displayNotification(title, options = {}) {
   const defaultOptions = {
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    vibrate: [150, 75, 150],
+    vibrate: [300, 150, 300, 150, 300],
     renotify: true,
-    requireInteraction: false,
+    requireInteraction: true,
     silent: false,
-    actions: [],
+    tag: options.tag || `pu-alert-${Date.now()}`,
+    actions: [
+      { action: 'open', title: 'View Timetable' },
+      { action: 'dismiss', title: 'Dismiss' }
+    ],
     data: {
       url: '/',
       timestamp: Date.now()

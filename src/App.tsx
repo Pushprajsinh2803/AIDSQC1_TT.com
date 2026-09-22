@@ -29,7 +29,8 @@ import {
   showPhoneSystemNotification,
   getNotificationPermissionStatus,
   requestPhoneNotificationPermission,
-  format12Hour
+  format12Hour,
+  isExemptFromClassAlerts
 } from './utils/notifications';
 import { subscribeToCloudWebPush } from './utils/webPush';
 
@@ -321,24 +322,23 @@ export default function App() {
     }) || null;
   }, [effectiveTimeMinutes, todaySchedule]);
 
-  // Determine next upcoming class today
+  // Determine next upcoming class today (excluding breaks, recess, library/self-study, and holidays)
   const nextClass = useMemo(() => {
     return todaySchedule.find(item => 
       timeToMinutes(item.start) > effectiveTimeMinutes && 
-      item.type !== 'Break' &&
-      item.type !== 'Holiday'
+      !isExemptFromClassAlerts(item)
     ) || null;
   }, [effectiveTimeMinutes, todaySchedule]);
 
   // Dynamic class target for alert & countdown simulations (uses next class or today's first lecture)
   const targetSimulationClass = useMemo(() => {
     if (nextClass) return nextClass;
-    const firstToday = todaySchedule.find(item => item.type !== 'Break' && item.type !== 'Holiday');
+    const firstToday = todaySchedule.find(item => !isExemptFromClassAlerts(item));
     if (firstToday) return firstToday;
     return TIMETABLE_DATA.monday[0];
   }, [nextClass, todaySchedule]);
 
-  const targetSimulationDayIdx = (nextClass || todaySchedule.some(i => i.type !== 'Break' && i.type !== 'Holiday')) 
+  const targetSimulationDayIdx = (nextClass || todaySchedule.some(i => !isExemptFromClassAlerts(i))) 
     ? todayDayIdx 
     : 1;
   const targetClassMins = timeToMinutes(targetSimulationClass.start);
@@ -404,12 +404,8 @@ export default function App() {
     if (!notificationsEnabled) return;
 
     for (const item of todaySchedule) {
-      // Exclude recess breaks and holidays
-      if (
-        item.type === 'Break' || 
-        item.type === 'Holiday' || 
-        item.subject.toUpperCase().includes('RECESS')
-      ) {
+      // Exclude breaks, recess, library/self-study, and holidays
+      if (isExemptFromClassAlerts(item)) {
         continue;
       }
 

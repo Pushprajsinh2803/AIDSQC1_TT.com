@@ -31,6 +31,14 @@ export async function subscribeToCloudWebPush(userBatch: string = 'All', sendWel
   }
 
   try {
+    if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        console.warn('Notification permission not granted.');
+        return false;
+      }
+    }
+
     const reg = await navigator.serviceWorker.ready;
     if (!reg) return false;
 
@@ -63,6 +71,9 @@ export async function subscribeToCloudWebPush(userBatch: string = 'All', sendWel
         }
         console.log('✅ Successfully registered device for Cloud Web Push');
         return true;
+      } else {
+        const errorText = await res.text().catch(() => '');
+        console.warn('Backend push-subscribe returned error:', res.status, errorText);
       }
     }
     return false;
@@ -82,7 +93,7 @@ export async function sendTestCloudPush(threshold: 10 | 5 = 10): Promise<{ succe
 
   try {
     const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.getSubscription();
+    let sub = await reg.pushManager.getSubscription();
 
     if (!sub) {
       // Try to subscribe first
@@ -103,8 +114,19 @@ export async function sendTestCloudPush(threshold: 10 | 5 = 10): Promise<{ succe
       body: JSON.stringify({ subscription: currentSub.toJSON(), threshold }),
     });
 
-    const data = await res.json();
-    return { success: res.ok, message: data.message || 'Push triggered!' };
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch {
+      const text = await res.text().catch(() => '');
+      return { success: false, message: `Server error (${res.status}): ${text.slice(0, 120)}` };
+    }
+
+    if (!res.ok) {
+      return { success: false, message: data.error || data.message || `Push error (${res.status})` };
+    }
+
+    return { success: true, message: data.message || 'Push triggered!' };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Network error sending test push' };
   }

@@ -305,9 +305,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
 
+    const qTokens = q.split(/\s+/);
     return CONTACT_PEOPLE.filter(person => {
+      const keywordMatch = person.searchKeywords.some(kw => {
+        if (kw === q || kw.includes(q)) return true;
+        // Only allow query tokens to match keywords if keyword has >= 3 chars or is an exact word
+        return qTokens.some(token => token === kw || (kw.length >= 3 && token.startsWith(kw)));
+      });
+
       return (
-        person.searchKeywords.some(kw => kw.includes(q) || q.includes(kw)) ||
+        keywordMatch ||
         person.name.toLowerCase().includes(q) ||
         person.role.toLowerCase().includes(q) ||
         person.roleShort.toLowerCase().includes(q) ||

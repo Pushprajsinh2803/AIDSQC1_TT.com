@@ -414,7 +414,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
           <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
             <Sparkles size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
             <span>
-              <strong>Smart Schedule:</strong> Recess breaks and holidays are completely excluded, keeping your alerts peaceful and clean.
+              <strong>Smart Schedule:</strong> Recess breaks, library/self-study, and holidays are completely excluded. You will only receive 10m &amp; 5m alerts for actual lectures and lab sessions.
             </span>
           </div>
         </div>

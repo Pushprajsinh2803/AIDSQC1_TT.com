@@ -290,8 +290,28 @@ export async function showPhoneSystemNotification(
 }
 
 /**
+ * Checks whether an item is a break, recess, library/self-study, or holiday
+ * that should NEVER trigger class reminder notifications.
+ */
+export function isExemptFromClassAlerts(item?: { subject?: string; type?: string }): boolean {
+  if (!item) return true;
+  const sub = (item.subject || '').toUpperCase();
+  const type = (item.type || '').toLowerCase();
+
+  // Explicit type check
+  if (type === 'break' || type === 'holiday' || type === 'self') return true;
+
+  // Keyword check
+  if (sub.includes('RECESS') || sub.includes('BREAK')) return true;
+  if (sub.includes('LIBRARY') || sub.includes('SELF STUDY') || sub.includes('STUDY')) return true;
+  if (sub.includes('HOLIDAY')) return true;
+
+  return false;
+}
+
+/**
  * Builds the list of professional scheduled alerts for upcoming classes today (10m and 5m before start).
- * Recess breaks and holidays are completely excluded.
+ * Recess breaks, library/self-study sessions, and holidays are completely excluded.
  */
 export function buildTodayClassAlerts(
   dayKey: DayKey,
@@ -303,12 +323,8 @@ export function buildTodayClassAlerts(
   const nowMs = referenceDate.getTime();
 
   for (const item of schedule) {
-    // Exclude break, recess, and holidays
-    if (
-      item.type === 'Break' ||
-      item.type === 'Holiday' ||
-      item.subject.toUpperCase().includes('RECESS')
-    ) {
+    // Exclude break, recess, library/self-study, and holidays
+    if (isExemptFromClassAlerts(item)) {
       continue;
     }
 
@@ -397,11 +413,7 @@ export async function scheduleNativeClassReminders(
       for (let classIdx = 0; classIdx < schedule.length; classIdx++) {
         const item = schedule[classIdx];
 
-        if (
-          item.type === 'Break' ||
-          item.type === 'Holiday' ||
-          item.subject.toUpperCase().includes('RECESS')
-        ) {
+        if (isExemptFromClassAlerts(item)) {
           continue;
         }
 

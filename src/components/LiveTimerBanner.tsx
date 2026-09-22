@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Timer, MapPin, User, ChevronRight } from 'lucide-react';
 import { TimetableItem, BatchPreference, GenderMode } from '../types';
 import { resolveItemForBatch } from '../data/timetable';
-import { format12Hour } from '../utils/notifications';
+import { format12Hour, isExemptFromClassAlerts } from '../utils/notifications';
 
 interface LiveTimerBannerProps {
   schedule: TimetableItem[];
@@ -26,11 +26,7 @@ export const LiveTimerBanner: React.FC<LiveTimerBannerProps> = ({
   // Find if there is an upcoming class starting within 10 minutes (600 seconds)
   const upcomingItem = React.useMemo(() => {
     for (const item of schedule) {
-      if (
-        item.type === 'Break' ||
-        item.type === 'Holiday' ||
-        item.subject.toUpperCase().includes('RECESS')
-      ) {
+      if (isExemptFromClassAlerts(item)) {
         continue;
       }
 

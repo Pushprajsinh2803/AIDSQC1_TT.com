@@ -43,17 +43,21 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
   darkMode,
 }) => {
   const [isIOS, setIsIOS] = useState(false);
+  const [isWindows, setIsWindows] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [isInstalling, setIsInstalling] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Detect iOS devices
+    // Detect OS / Device
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isAppleDevice = /iphone|ipad|ipod/.test(userAgent) || 
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setIsIOS(isAppleDevice);
+
+    const isWin = /windows|win32/i.test(userAgent);
+    setIsWindows(isWin);
 
     // Detect if already installed/standalone
     const standaloneMode = 
@@ -150,6 +154,41 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
             <span className="font-bold text-slate-700 dark:text-slate-200">Live Clock Ticking</span>
           </div>
+        </div>
+
+        {/* Download Windows PC App (.EXE) Banner / Option */}
+        <div className="my-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50/70 dark:from-indigo-950/50 dark:to-blue-950/40 border border-blue-500/30 dark:border-blue-500/20 shadow-sm">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-xs">
+                <Sparkles size={10} />
+                {isWindows ? 'Recommended for PC' : 'Windows Desktop App'}
+              </span>
+            </div>
+            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+              v1.0 Native .EXE
+            </span>
+          </div>
+
+          <h3 className="text-sm font-black text-slate-900 dark:text-white mb-1">
+            Download Windows Desktop App (.EXE)
+          </h3>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium mb-3">
+            Launches PU Timetable in a clean, borderless standalone desktop window on your PC — without browser tabs, address bar, or distractions.
+          </p>
+
+          <a
+            id="download-windows-exe-direct-btn"
+            href="/pu-timetable.exe"
+            download="pu-timetable.exe"
+            className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+          >
+            <Download size={16} />
+            <span>Download Windows App (.EXE)</span>
+          </a>
+          <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-2">
+            Direct download · Portable executable · Works on Windows 10 &amp; 11
+          </p>
         </div>
 
         {/* Download Android APK Banner / Option */}

@@ -11,7 +11,7 @@ export interface StoredSubscription {
   createdAt: number;
 }
 
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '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';
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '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';
 const REPO = 'Pushprajsinh2803/AIDSQC1_TT.com';
 const FILE_PATH = 'data/push-subscriptions.json';
 const TMP_FILE = path.join('/tmp', 'push-subscriptions.json');
@@ -29,6 +29,11 @@ export async function getSubscriptions(): Promise<StoredSubscription[]> {
     }
   } catch (e) {
     // ignore
+  }
+
+  if (!GITHUB_TOKEN) {
+    console.warn('GITHUB_TOKEN is not configured in environment variables.');
+    return [];
   }
 
   // 2. Fallback to GitHub persistent file
@@ -82,6 +87,11 @@ export async function saveSubscription(sub: any, batch: string = 'All'): Promise
   } catch {}
 
   // Sync to GitHub in background
+  if (!GITHUB_TOKEN) {
+    console.warn('GITHUB_TOKEN is not configured in environment variables; skipping GitHub sync.');
+    return;
+  }
+
   try {
     const getRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${FILE_PATH}`, {
       headers: {

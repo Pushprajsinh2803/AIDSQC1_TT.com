@@ -19,6 +19,7 @@ A modern, responsive, mobile-first college timetable web app built for Section Q
   - ⚡ **Thunder Theme**: Signature clean cool tech indigo, cyan accents, and sleek slate aesthetic.
   - 🌸 **Sakura Theme**: Fresh & elegant aesthetic with lovely sakura rose palettes, soft blush glow, chic pastel accents, and midnight plum dark mode.
 - **Dark & Light Mode**: Clean, high-contrast theme toggle persisted in `localStorage`.
+- **Windows Desktop App (.EXE) & Android (.APK)**: Direct desktop executable launcher for Windows 10/11 and native Android APK download.
 
 ---
 
