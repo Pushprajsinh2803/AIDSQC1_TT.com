@@ -1,22 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Download, 
   Smartphone, 
   Share, 
   PlusSquare, 
   X, 
   CheckCircle2, 
-  Sparkles,
-  ChevronRight,
-  MonitorSmartphone,
-  Bell,
-  Apple,
-  Laptop,
-  Monitor,
-  Terminal,
-  FileDown,
-  Layers,
-  MoreVertical
+  Sparkles, 
+  MonitorSmartphone, 
+  Bell, 
+  Apple, 
+  Laptop, 
+  Monitor, 
+  Layers, 
+  MoreVertical 
 } from 'lucide-react';
 import { requestPhoneNotificationPermission } from '../utils/notifications';
 import { AppLogo } from './AppLogo';
@@ -250,39 +246,23 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                   </span>
                 </div>
                 <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                  iOS 16.4+ Ready
+                  Safari Shortcut
                 </span>
               </div>
 
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                  Install on iPhone / iPad Home Screen
+                  Add to iPhone / iPad Home Screen
                 </h3>
                 <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                  Runs in full-screen with app icon, offline access, and lock screen class reminder notifications.
-                </p>
-              </div>
-
-              {/* iOS Direct Profile Download Button */}
-              <div className="pt-1">
-                <a
-                  id="download-ios-profile-btn"
-                  href="/pu-timetable-ios.mobileconfig"
-                  download="pu-timetable-ios.mobileconfig"
-                  className="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-                >
-                  <FileDown size={15} />
-                  <span>Download iOS Web Clip Profile (.mobileconfig)</span>
-                </a>
-                <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
-                  1-Tap setup profile · Directly installs app icon to your Home Screen
+                  Creates a full-screen app icon on your home screen. Opens with 0 MB storage, offline timetable access, and class reminder alerts.
                 </p>
               </div>
 
               {/* Safari Step-by-Step Instructions */}
               <div className="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-rose-200/60 dark:border-rose-900/40 text-xs">
                 <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
-                  <span>📱 Or Add via Safari in 3 Taps:</span>
+                  <span>📱 Add via Safari in 3 Taps:</span>
                 </p>
                 <ol className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
                   <li className="flex items-start gap-2">
@@ -295,10 +275,14 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="w-4 h-4 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</span>
-                    <span>Tap <strong className="text-rose-600 dark:text-rose-400 font-bold">Add</strong> at top-right to launch from your home screen.</span>
+                    <span>Tap <strong className="text-rose-600 dark:text-rose-400 font-bold">Add</strong> at top-right to launch PU Timetable directly!</span>
                   </li>
                 </ol>
               </div>
+
+              <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
+                Instant setup · No App Store needed · Zero download size
+              </p>
             </div>
           )}
 
@@ -316,52 +300,55 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                   </span>
                 </div>
                 <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
-                  macOS Native
+                  Dock &amp; Desktop
                 </span>
               </div>
 
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                  Download macOS Desktop App
+                  Add to Mac Dock &amp; Launchpad
                 </h3>
                 <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                  Runs PU Timetable in a clean, distraction-free desktop window on your Mac without browser bars.
+                  Runs PU Timetable in a clean, distraction-free desktop window on your Mac without browser address bars.
                 </p>
               </div>
 
-              {/* macOS Direct Download Button */}
-              <div className="space-y-1.5 pt-1">
-                <a
-                  id="download-macos-zip-btn"
-                  href="/pu-timetable-macos.zip"
-                  download="pu-timetable-macos.zip"
-                  className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-                >
-                  <Download size={15} />
-                  <span>Download macOS App (.ZIP)</span>
-                </a>
-
-                <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">
-                  <span>Contains PU Timetable.app</span>
-                  <span>•</span>
-                  <a 
-                    href="/PU-Timetable-Mac.command" 
-                    download="PU-Timetable-Mac.command"
-                    className="underline text-indigo-600 dark:text-indigo-400 hover:opacity-80"
+              {/* 1-Tap Direct Install Button if supported by Chrome/Edge on Mac */}
+              {deferredPrompt && (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    disabled={isInstalling}
+                    className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
                   >
-                    Or download .command launcher
-                  </a>
+                    <Laptop size={15} />
+                    <span>{isInstalling ? 'Adding to Applications...' : 'Add to Mac Applications (1-Tap)'}</span>
+                  </button>
+                  <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
+                    Direct browser install · Adds app icon to Launchpad &amp; Dock
+                  </p>
                 </div>
-              </div>
+              )}
 
-              {/* macOS Safari Add to Dock Guide */}
-              <div className="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/60 dark:border-slate-700 text-xs">
-                <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
-                  <span>🍏 macOS Sonoma (14+) Add to Dock:</span>
-                </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                  In Safari, click <strong className="font-bold text-slate-800 dark:text-slate-100">File &gt; Add to Dock</strong> to create an official Apple native web app in your macOS Dock and Launchpad!
-                </p>
+              {/* macOS Shortcut Methods */}
+              <div className="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-slate-200/60 dark:border-slate-700 text-xs space-y-2">
+                <div>
+                  <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                    <span>🍏 Safari on macOS Sonoma (14+):</span>
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                    In Safari menu bar, click <strong className="font-bold text-slate-900 dark:text-white">File &gt; Add to Dock</strong>. It instantly installs as a native macOS web app icon in your Dock!
+                  </p>
+                </div>
+                <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                    <span>🌐 Chrome or Edge on Mac:</span>
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                    Click the <strong className="font-bold text-slate-900 dark:text-white">Install</strong> icon in the right side of the address bar, or click <strong className="font-bold text-slate-900 dark:text-white">⋮ &gt; Save and share &gt; Install PU Timetable</strong>.
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -434,7 +421,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             </div>
           )}
 
-          {/* 4. WINDOWS SECTION */}
+          {/* 4. WINDOWS PC SECTION */}
           {(selectedPlatform === 'all' || selectedPlatform === 'windows') && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/60 dark:from-blue-950/40 dark:to-indigo-950/30 border border-blue-300/70 dark:border-blue-900/60 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between gap-2">
@@ -448,36 +435,62 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                   </span>
                 </div>
                 <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
-                  Native .EXE
+                  Desktop &amp; Taskbar
                 </span>
               </div>
 
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                  Download Windows Desktop App (.EXE)
+                  Add to Windows Desktop &amp; Taskbar
                 </h3>
                 <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                  Portable standalone executable with zero installation needed. Launches directly from Desktop.
+                  Runs PU Timetable in a clean, standalone desktop window without browser tabs or address bars.
                 </p>
               </div>
 
-              <a
-                id="download-windows-exe-direct-btn"
-                href="/pu-timetable.exe"
-                download="pu-timetable.exe"
-                className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-              >
-                <Download size={15} />
-                <span>Download Windows App (.EXE)</span>
-              </a>
-              <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                Direct download · Portable executable · No installer required
-              </p>
+              {/* 1-Tap Direct Install Button if supported by Chrome/Edge on Windows */}
+              {deferredPrompt && (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    disabled={isInstalling}
+                    className="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs tracking-wide shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                  >
+                    <Monitor size={15} />
+                    <span>{isInstalling ? 'Adding to Desktop...' : 'Add Shortcut to Windows (1-Tap)'}</span>
+                  </button>
+                  <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
+                    Direct installation · Instant Desktop shortcut &amp; Taskbar icon
+                  </p>
+                </div>
+              )}
+
+              {/* Windows Chrome/Edge Step-by-Step Instructions */}
+              <div className="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-blue-200/60 dark:border-blue-900/40 text-xs">
+                <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
+                  <span>💻 Quick Shortcut via Chrome or Edge:</span>
+                </p>
+                <ol className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">1</span>
+                    <span>In Chrome or Edge, click the <strong className="text-blue-600 dark:text-blue-400 font-bold">Install icon</strong> at the right side of the address bar.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">2</span>
+                    <span>Or click the menu <strong className="text-blue-600 dark:text-blue-400 font-bold">(⋮ or …) &gt; "Install PU Timetable"</strong> (or "Create shortcut").</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</span>
+                    <span>Click <strong className="text-blue-600 dark:text-blue-400 font-bold">Install</strong>. A desktop shortcut will be added immediately!</span>
+                  </li>
+                </ol>
+              </div>
             </div>
           )}
 
-          {/* 5. DIRECT PWA INSTALL FOR DESKTOP / OTHER (IF SUPPORTED BY BROWSER) */}
-          {deferredPrompt && selectedPlatform !== 'android' && (
+          {/* 5. DIRECT PWA INSTALL FOR ALL (IF SUPPORTED AND ON ALL TAB) */}
+          {deferredPrompt && selectedPlatform === 'all' && (
             <div className="pt-1">
               <button
                 type="button"
@@ -486,7 +499,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                 className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
               >
                 <MonitorSmartphone size={15} />
-                <span>{isInstalling ? 'Adding to Home Screen...' : 'Add 1-Click Home Screen Shortcut'}</span>
+                <span>{isInstalling ? 'Adding to Home Screen...' : 'Add 1-Click Home Screen / Desktop Shortcut'}</span>
               </button>
             </div>
           )}

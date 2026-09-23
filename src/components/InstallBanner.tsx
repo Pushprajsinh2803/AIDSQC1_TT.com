@@ -57,7 +57,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
                 : isMac
                   ? 'Add shortcut to Mac Dock or Desktop'
                   : isWindows 
-                    ? 'Download Windows App or Add Shortcut' 
+                    ? 'Add shortcut to Windows Desktop or Taskbar' 
                     : 'Tap here to add to Phone Home Screen'}
             </p>
           </div>
