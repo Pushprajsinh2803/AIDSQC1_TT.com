@@ -44,21 +44,21 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black tracking-tight truncate">
-                Install PU Timetable
+                Add to Home Screen
               </span>
               <span className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-black bg-indigo-500/40 text-indigo-200 border border-indigo-400/30">
                 <Sparkles size={8} />
-                App
+                Shortcut
               </span>
             </div>
             <p className="text-[11px] text-slate-300 truncate font-medium">
               {isIOS 
-                ? 'Download for iPhone / iPad or Add to Home Screen' 
+                ? 'Tap here to add to iPhone Home Screen' 
                 : isMac
-                  ? 'Download macOS App (.ZIP) or Add to Dock'
+                  ? 'Add shortcut to Mac Dock or Desktop'
                   : isWindows 
-                    ? 'Download Windows App (.EXE) or Web App' 
-                    : 'Download for Android, iOS, Mac, or Windows'}
+                    ? 'Download Windows App or Add Shortcut' 
+                    : 'Tap here to add to Phone Home Screen'}
             </p>
           </div>
         </div>
@@ -70,8 +70,8 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
             onClick={onOpenModal}
             className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-md shadow-indigo-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-1"
           >
-            <Download size={13} />
-            <span>Get App</span>
+            <Smartphone size={13} />
+            <span>Add Shortcut</span>
           </button>
           <button
             type="button"

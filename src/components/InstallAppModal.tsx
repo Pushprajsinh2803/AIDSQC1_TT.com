@@ -15,7 +15,8 @@ import {
   Monitor,
   Terminal,
   FileDown,
-  Layers
+  Layers,
+  MoreVertical
 } from 'lucide-react';
 import { requestPhoneNotificationPermission } from '../utils/notifications';
 import { AppLogo } from './AppLogo';
@@ -148,11 +149,11 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                Download &amp; Install
+                Add to Home Screen
               </h2>
               <span className="inline-flex items-center gap-0.5 px-2 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
                 <Sparkles size={10} />
-                Multi-Platform
+                Fast Shortcut
               </span>
             </div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
@@ -365,45 +366,71 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             </div>
           )}
 
-          {/* 3. ANDROID SECTION */}
+          {/* 3. ANDROID SECTION (HOME SCREEN SHORTCUT / PWA) */}
           {(selectedPlatform === 'all' || selectedPlatform === 'android') && (
             <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 to-teal-50/60 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-300/70 dark:border-emerald-900/60 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-xs">
                     <Smartphone size={11} />
-                    Android App
+                    Android Shortcut
                   </span>
                   <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                     Samsung, Pixel, OnePlus, Xiaomi
                   </span>
                 </div>
                 <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                  Exact Alarms
+                  Instant 1-Tap
                 </span>
               </div>
 
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                  Download Native Android App (.APK)
+                  Add to Android Home Screen
                 </h3>
                 <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                  Gets reliable 10m &amp; 5m class alarms even when the screen is locked or the app is completely closed.
+                  Adds PU Timetable directly to your phone screen. Launches instantly in full-screen with offline support and class reminders!
                 </p>
               </div>
 
-              <a
-                id="download-android-apk-direct-btn"
-                href="/pu-timetable.apk"
-                download="pu-timetable.apk"
-                className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
-              >
-                <Download size={15} />
-                <span>Download Android App (.APK)</span>
-              </a>
-              <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                Direct safe download · Verified APK · Exact alarm permission
-              </p>
+              {/* 1-Tap Direct Install Button if supported by Chrome */}
+              {deferredPrompt && (
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    disabled={isInstalling}
+                    className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs tracking-wide shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+                  >
+                    <Smartphone size={15} />
+                    <span>{isInstalling ? 'Adding to Home Screen...' : 'Add to Home Screen (1-Tap)'}</span>
+                  </button>
+                  <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-1">
+                    Direct installation · 0 MB storage · No package download needed
+                  </p>
+                </div>
+              )}
+
+              {/* Step-by-Step Chrome Guide */}
+              <div className="bg-white/90 dark:bg-slate-900/90 rounded-xl p-3 border border-emerald-200/60 dark:border-emerald-900/40 text-xs">
+                <p className="font-extrabold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5">
+                  <span>⚡ Quick 3-Tap Shortcut via Chrome:</span>
+                </p>
+                <ol className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">1</span>
+                    <span>Tap the <strong className="text-emerald-700 dark:text-emerald-400 font-bold inline-flex items-center gap-0.5">Three Dots <MoreVertical size={11} className="inline" /></strong> menu at top-right of Chrome.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">2</span>
+                    <span>Select <strong className="text-emerald-700 dark:text-emerald-400 font-bold">"Add to Home screen"</strong> or <strong className="text-emerald-700 dark:text-emerald-400 font-bold">"Install app"</strong>.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</span>
+                    <span>Tap <strong className="text-emerald-700 dark:text-emerald-400 font-bold">Add</strong>. The icon will appear on your Home Screen immediately!</span>
+                  </li>
+                </ol>
+              </div>
             </div>
           )}
 
@@ -449,8 +476,8 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
             </div>
           )}
 
-          {/* 5. DIRECT PWA INSTALL (IF SUPPORTED BY BROWSER) */}
-          {deferredPrompt && (
+          {/* 5. DIRECT PWA INSTALL FOR DESKTOP / OTHER (IF SUPPORTED BY BROWSER) */}
+          {deferredPrompt && selectedPlatform !== 'android' && (
             <div className="pt-1">
               <button
                 type="button"
@@ -459,7 +486,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
                 className="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs tracking-wide shadow-sm flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
               >
                 <MonitorSmartphone size={15} />
-                <span>{isInstalling ? 'Installing Web App...' : 'Add 1-Click Browser Web App'}</span>
+                <span>{isInstalling ? 'Adding to Home Screen...' : 'Add 1-Click Home Screen Shortcut'}</span>
               </button>
             </div>
           )}
