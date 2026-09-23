@@ -625,7 +625,7 @@ export default function App() {
             />
 
             {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 md:pt-6">
+            <main className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-4 md:pt-6">
               {/* Active Simulation Indicator (Only shown when simulating a class or alert) */}
               {simulatedSlot && (
                 <div className="mb-4 p-2.5 sm:p-3 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-900/60 shadow-xs flex items-center justify-between gap-2 text-xs animate-in fade-in duration-200">

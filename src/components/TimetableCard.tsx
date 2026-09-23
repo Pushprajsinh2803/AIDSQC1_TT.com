@@ -113,13 +113,20 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60'
                         : 'bg-indigo-50/80 text-indigo-700 border-indigo-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
               }`}>
-                {item.type === 'Exam' ? '🎯 MID SEM EXAM' : item.type}
+                {item.type === 'Exam' ? (
+                  <>
+                    <span className="sm:hidden">🎯 EXAM</span>
+                    <span className="hidden sm:inline">🎯 MID SEM EXAM</span>
+                  </>
+                ) : (
+                  item.type
+                )}
               </span>
             )}
 
             {/* Course Code Badge if available */}
             {resolved.code && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-extrabold border border-slate-200 dark:border-slate-700">
+              <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[9px] sm:text-[10px] font-extrabold border border-slate-200 dark:border-slate-700">
                 {resolved.code}
               </span>
             )}
@@ -132,7 +139,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
             )}
           </div>
 
-          <h3 className={`text-lg font-black tracking-tight leading-snug ${
+          <h3 className={`text-base sm:text-lg font-black tracking-tight leading-snug break-words ${
             isExam
               ? 'text-rose-950 dark:text-rose-100'
               : isBreak 

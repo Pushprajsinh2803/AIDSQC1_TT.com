@@ -45,20 +45,26 @@ export const Header: React.FC<HeaderProps> = ({
       id="app-header" 
       className="bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl sticky top-0 z-40 transition-colors border-b border-slate-200/60 dark:border-slate-800/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] pt-[env(safe-area-inset-top,0px)]"
     >
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex justify-between items-center gap-2">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex justify-between items-center gap-1.5 sm:gap-2">
         {/* Left: Branding & Timetable Mode */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
           <div 
             id="header-app-logo"
             className="shrink-0 drop-shadow-sm hover:scale-105 active:scale-95 transition-transform duration-200 cursor-pointer"
             onClick={onOpenGenderModal}
             title="PU Timetable · Tap to customize theme"
           >
-            <AppLogo size={38} genderMode={genderMode} darkMode={darkMode} />
+            <div className="sm:hidden">
+              <AppLogo size={32} genderMode={genderMode} darkMode={darkMode} />
+            </div>
+            <div className="hidden sm:block">
+              <AppLogo size={38} genderMode={genderMode} darkMode={darkMode} />
+            </div>
           </div>
+
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h1 id="app-title" className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+            <div className="flex items-center gap-1.5 flex-nowrap">
+              <h1 id="app-title" className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
                 PU Timetable
               </h1>
               {onOpenEligibilityModal && (
@@ -66,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
                   type="button"
                   id="header-timetable-mode-badge"
                   onClick={onOpenEligibilityModal}
-                  className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-1 shrink-0 ${
+                  className={`text-[9px] sm:text-[10px] font-black uppercase px-1.5 sm:px-2 py-0.5 rounded-full border cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-1 shrink-0 ${
                     activeScheduleMode === 'exam'
                       ? 'bg-rose-500 text-white border-rose-500 shadow-2xs'
                       : activeScheduleMode === 'cse_aids_6'
@@ -75,16 +81,22 @@ export const Header: React.FC<HeaderProps> = ({
                   }`}
                   title="Tap to switch between Exam, Division, or Regular schedule"
                 >
-                  <span>{activeScheduleMode === 'exam' ? '🎯 Mid Sem' : activeScheduleMode === 'cse_aids_6' ? '📚 CSE-AIDS 6' : 'QC 1'}</span>
-                  <span className="text-[8px] opacity-75">▼</span>
+                  <span className="sm:hidden">
+                    {activeScheduleMode === 'exam' ? '🎯 Exams' : activeScheduleMode === 'cse_aids_6' ? '📚 Div 6' : 'QC 1'}
+                  </span>
+                  <span className="hidden sm:inline">
+                    {activeScheduleMode === 'exam' ? '🎯 Mid Sem' : activeScheduleMode === 'cse_aids_6' ? '📚 CSE-AIDS 6' : 'QC 1'}
+                  </span>
+                  <span className="text-[7px] sm:text-[8px] opacity-75">▼</span>
                 </button>
               )}
             </div>
-            <p id="app-subtitle" className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+
+            <p id="app-subtitle" className="hidden xs:block text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
               {activeScheduleMode === 'exam' 
                 ? 'Mid Sem Exams (24 Sep – 02 Oct)' 
                 : activeScheduleMode === 'cse_aids_6' 
-                  ? 'Division 1B_CSE-AIDS 6 (24 Sep – 02 Oct)' 
+                  ? 'Division 1B_CSE-AIDS 6' 
                   : 'CSE-AIDS · Section QC 1'}
             </p>
           </div>
@@ -123,8 +135,8 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right: Actions Group */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Desktop Search Trigger Bar (Expands comfortably on larger screens) */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Desktop Search Trigger Bar */}
           <button
             id="header-search-btn"
             type="button"
@@ -145,11 +157,11 @@ export const Header: React.FC<HeaderProps> = ({
             id="header-search-btn-mobile"
             type="button"
             onClick={onOpenSearch}
-            className="sm:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 text-xs shadow-2xs active:scale-95 flex items-center justify-center"
+            className="sm:hidden p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer border border-slate-200/60 dark:border-slate-700 shadow-2xs active:scale-95 flex items-center justify-center"
             title="Search timetable"
             aria-label="Search"
           >
-            <Search size={16} />
+            <Search size={15} />
           </button>
 
           {/* Desktop Install App Button (Visible on lg+ screens) */}
@@ -175,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({
             id="header-notification-btn"
             type="button"
             onClick={onOpenNotifications}
-            className={`p-2 rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer border shadow-2xs flex items-center justify-center ${
+            className={`p-1.5 sm:p-2 rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer border shadow-2xs flex items-center justify-center ${
               notificationsEnabled
                 ? (isFemale
                     ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/60'
@@ -185,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={notificationsEnabled ? "Class reminders active (10m & 5m alerts)" : "Class reminders off"}
             aria-label="Class reminders"
           >
-            <Bell size={16} />
+            <Bell size={15} />
           </button>
 
           {/* Compact Unified System Pill: [ Gender Mode ⚡/🌸 | Theme Mode ☀️/🌙 ] */}
@@ -200,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => onChangeGenderMode(genderMode === 'male' ? 'female' : 'male')}
               aria-label={isFemale ? "Switch to Thunder Theme" : "Switch to Sakura Theme"}
               title={isFemale ? "Sakura Theme (🌸) · Tap to switch to Thunder (⚡)" : "Thunder Theme (⚡) · Tap to switch to Sakura (🌸)"}
-              className={`p-1.5 sm:px-2 sm:py-1 rounded-lg transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
+              className={`p-1 sm:px-2 sm:py-1 rounded-lg transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1 ${
                 isFemale
                   ? 'bg-rose-100/90 dark:bg-rose-950/90 text-rose-700 dark:text-rose-300 shadow-2xs font-extrabold'
                   : 'bg-indigo-100/90 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-300 shadow-2xs font-extrabold'
@@ -213,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {/* Subtle Vertical Divider */}
-            <div className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-0.5" />
+            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700 mx-0.5" />
 
             {/* Theme Toggle */}
             <button 
@@ -222,12 +234,12 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setDarkMode(!darkMode)}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
               title={darkMode ? "Dark mode active · Tap to switch to Light mode" : "Light mode active · Tap to switch to Dark mode"}
-              className="p-1.5 sm:px-2 sm:py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1"
+              className="p-1 sm:px-2 sm:py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1"
             >
               {darkMode ? (
-                <Sun size={14} className="text-amber-400" />
+                <Sun size={13} className="text-amber-400" />
               ) : (
-                <Moon size={14} className="text-indigo-600" />
+                <Moon size={13} className="text-indigo-600" />
               )}
             </button>
           </div>

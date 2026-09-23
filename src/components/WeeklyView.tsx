@@ -128,21 +128,21 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* View Mode Toggle: Day View vs Week Grid vs Exam List */}
-            <div className="flex items-center bg-slate-100/80 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
+            <div className="flex items-center bg-slate-100/80 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs w-full sm:w-auto justify-between sm:justify-start">
               {isExamMode && (
                 <button
                   type="button"
                   id="weekly-view-mode-exams-btn"
                   onClick={() => setViewMode('exams')}
                   title="List of Mid Sem Exams"
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     viewMode === 'exams'
                       ? 'bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   <GraduationCap size={14} />
-                  <span>Exams List</span>
+                  <span>Exams</span>
                 </button>
               )}
 
@@ -151,14 +151,14 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 id="weekly-view-mode-day-btn"
                 onClick={() => setViewMode('day')}
                 title="Single Day View"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   viewMode === 'day'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <List size={14} />
-                <span>Day View</span>
+                <span>Day</span>
               </button>
 
               <button
@@ -166,14 +166,14 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 id="weekly-view-mode-overview-btn"
                 onClick={() => setViewMode('overview')}
                 title="Full Week Matrix"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   viewMode === 'overview'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <LayoutGrid size={14} />
-                <span>Week Grid</span>
+                <span>Grid</span>
               </button>
             </div>
 
@@ -279,7 +279,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {MID_SEM_EXAMS_LIST.map((exam, idx) => (
               <div
                 key={exam.id}
@@ -294,7 +294,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                   examDate: exam.date,
                   notes: `Mid Sem Examination · Max Duration: 1h 30m`
                 })}
-                className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/60 shadow-xs hover:border-rose-400 dark:hover:border-rose-700 transition-all cursor-pointer group space-y-3"
+                className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/60 shadow-xs hover:border-rose-400 dark:hover:border-rose-700 transition-all cursor-pointer group space-y-2.5 sm:space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">

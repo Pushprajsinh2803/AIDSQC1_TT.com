@@ -103,32 +103,39 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </h2>
         </div>
 
-        {/* Quick Batch Filter */}
-        <div className="flex items-center self-start sm:self-auto gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
-          <Layers size={14} className="text-slate-400 ml-1.5 mr-0.5" />
-          <span className="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Batch:</span>
-          {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
-            <button
-              key={b}
-              id={`today-batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
-              type="button"
-              onClick={() => onChangeUserBatch(b)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                userBatch === b
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {b === 'ALL' ? 'All Batches' : b}
-            </button>
-          ))}
-        </div>
+        {/* Quick Batch Filter / Exam Notice */}
+        {activeScheduleMode === 'exam' ? (
+          <div className="inline-flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 px-3 py-1.5 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 text-xs font-black self-start sm:self-auto">
+            <span>🎯 All Batches · Mid Sem Exam</span>
+          </div>
+        ) : (
+          <div className="flex items-center self-start sm:self-auto gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
+            <Layers size={13} className="text-slate-400 ml-1.5 mr-0.5" />
+            <span className="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Batch:</span>
+            {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+              <button
+                key={b}
+                id={`today-batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
+                type="button"
+                onClick={() => onChangeUserBatch(b)}
+                className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                  userBatch === b
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="sm:hidden">{b === 'ALL' ? 'All' : b}</span>
+                <span className="hidden sm:inline">{b === 'ALL' ? 'All Batches' : b}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Mid Sem / Division Announcement Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 text-lg shadow-2xs ${
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.03)]">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center shrink-0 text-base sm:text-lg shadow-2xs mt-0.5 sm:mt-0 ${
             activeScheduleMode === 'exam' 
               ? 'bg-rose-50 dark:bg-rose-950/80 border border-rose-200/70 dark:border-rose-900/50 text-rose-600 dark:text-rose-400' 
               : activeScheduleMode === 'cse_aids_6'
@@ -137,24 +144,24 @@ export const TodayView: React.FC<TodayViewProps> = ({
           }`}>
             {activeScheduleMode === 'exam' ? '🎯' : activeScheduleMode === 'cse_aids_6' ? '📚' : '🗓️'}
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-black text-sm text-slate-900 dark:text-white">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-black text-xs sm:text-sm text-slate-900 dark:text-white">
                 {activeScheduleMode === 'exam'
-                  ? 'Mid Sem Exam Mode Active'
+                  ? 'Mid Sem Exam Mode'
                   : activeScheduleMode === 'cse_aids_6'
-                    ? 'Division 1B_CSE-AIDS 6 Mode Active'
+                    ? 'Division 1B_CSE-AIDS 6 Mode'
                     : 'Section QC 1 Regular Mode'}
               </span>
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700">
+              <span className="text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700">
                 24 Sep – 02 Oct
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug break-words">
               {activeScheduleMode === 'exam'
-                ? 'Showing exam timetable (02:45 PM – 04:15 PM) · Reverts to QC 1 after 2 Oct'
+                ? 'Exam timetable (02:45 PM – 04:15 PM) · Reverts to QC 1 after 2 Oct'
                 : activeScheduleMode === 'cse_aids_6'
-                  ? 'Showing non-eligible division timetable · Reverts to QC 1 after 2 Oct'
+                  ? 'Non-eligible division timetable · Reverts to QC 1 after 2 Oct'
                   : 'Standard timetable for Section QC 1'}
             </p>
           </div>
@@ -165,7 +172,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             type="button"
             id="today-change-status-btn"
             onClick={onOpenEligibilityModal}
-            className="self-start sm:self-auto text-xs font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-3.5 py-1.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-900/50 transition-all cursor-pointer shadow-2xs shrink-0"
+            className="self-end sm:self-auto text-xs font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-3 py-1 rounded-xl bg-indigo-50/90 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-900/50 transition-all cursor-pointer shadow-2xs shrink-0"
           >
             Change Status ↺
           </button>
@@ -183,7 +190,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               onClick={() => currentClass.type !== 'Break' && currentClass.type !== 'Self' && onOpenDetails(currentClass)}
-              className="bg-linear-to-br from-indigo-600 to-indigo-700 dark:from-indigo-700 dark:to-indigo-900 rounded-[2rem] p-6 text-white shadow-xl shadow-indigo-200/60 dark:shadow-none relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
+              className="bg-linear-to-br from-indigo-600 to-indigo-700 dark:from-indigo-700 dark:to-indigo-900 rounded-2xl sm:rounded-[2rem] p-4 sm:p-6 text-white shadow-xl shadow-indigo-200/60 dark:shadow-none relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform"
             >
               {/* Subtle decorative background circle */}
               <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full blur-xl pointer-events-none" />
@@ -205,7 +212,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 </div>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-black mb-2 tracking-tight">
+              <h3 className="text-xl sm:text-3xl font-black mb-2 tracking-tight break-words">
                 {resolvedCurrent.subject}
               </h3>
 
@@ -353,15 +360,15 @@ export const TodayView: React.FC<TodayViewProps> = ({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={() => onOpenDetails(nextClass)}
-              className="p-4 sm:p-5 rounded-[1.8rem] bg-linear-to-r from-amber-500/10 via-amber-500/5 to-white/60 dark:bg-none dark:bg-slate-900/90 border border-amber-300/80 dark:border-amber-800/60 shadow-xs cursor-pointer active:scale-[0.99] transition-transform backdrop-blur-xs"
+              className="p-3.5 sm:p-5 rounded-2xl sm:rounded-[1.8rem] bg-linear-to-r from-amber-500/10 via-amber-500/5 to-white/60 dark:bg-none dark:bg-slate-900/90 border border-amber-300/80 dark:border-amber-800/60 shadow-xs cursor-pointer active:scale-[0.99] transition-transform backdrop-blur-xs"
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Clock size={20} />
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <Clock size={19} />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/80 px-2 py-0.5 rounded-md">
                         Up Next at {nextClass.start}
                       </span>
