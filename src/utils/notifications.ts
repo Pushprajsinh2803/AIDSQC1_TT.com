@@ -316,9 +316,10 @@ export function isExemptFromClassAlerts(item?: { subject?: string; type?: string
 export function buildTodayClassAlerts(
   dayKey: DayKey,
   userBatch: BatchPreference,
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  customSchedule?: TimetableItem[]
 ): ScheduledAlert[] {
-  const schedule = getScheduleForDate(dayKey, referenceDate);
+  const schedule = customSchedule || getScheduleForDate(dayKey, referenceDate);
   const alerts: ScheduledAlert[] = [];
   const nowMs = referenceDate.getTime();
 
@@ -494,7 +495,8 @@ export async function scheduleNativeClassReminders(
 export async function syncAlertsWithServiceWorker(
   dayKey: DayKey,
   userBatch: BatchPreference,
-  referenceDate: Date = new Date()
+  referenceDate: Date = new Date(),
+  customSchedule?: TimetableItem[]
 ) {
   if (typeof window === 'undefined') return;
 
@@ -510,7 +512,7 @@ export async function syncAlertsWithServiceWorker(
   const reg = await getServiceWorkerRegistration();
   if (!reg) return;
 
-  const alerts = buildTodayClassAlerts(dayKey, userBatch, referenceDate);
+  const alerts = buildTodayClassAlerts(dayKey, userBatch, referenceDate, customSchedule);
 
   const activeWorker = reg.active || navigator.serviceWorker.controller;
   if (activeWorker) {

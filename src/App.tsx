@@ -11,6 +11,7 @@ import { NotificationSettingsModal } from './components/NotificationSettingsModa
 import { LiveTimerBanner } from './components/LiveTimerBanner';
 import { NotificationPermissionGate } from './components/NotificationPermissionGate';
 import { GenderModal } from './components/GenderModal';
+import { MidSemEligibilityModal } from './components/MidSemEligibilityModal';
 import { 
   TIMETABLE_DATA, 
   DAYS, 
@@ -18,10 +19,12 @@ import {
   timeToMinutes,
   resolveItemForBatch,
   getScheduleForDate,
+  getActiveSchedule,
+  isMidSemPeriod,
   isFirstOrThirdSaturday,
   getSaturdayInfo
 } from './data/timetable';
-import { TimetableItem, BatchPreference, GenderMode } from './types';
+import { TimetableItem, BatchPreference, GenderMode, ExamEligibility, ScheduleMode } from './types';
 import { playNotificationChime, unlockAudio } from './utils/sound';
 import { 
   registerServiceWorker, 
@@ -61,10 +64,31 @@ export default function App() {
 
   const isFemale = genderMode === 'female';
 
-  // Modal to select Male or Female mode (shown at start if not yet chosen)
+  // Mid Sem Exam Eligibility ('eligible' | 'non-eligible') persisted in localStorage
+  const [examEligibility, setExamEligibility] = useState<ExamEligibility | null>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pu-exam-eligibility');
+      if (saved === 'eligible' || saved === 'non-eligible') {
+        return saved;
+      }
+    }
+    return null;
+  });
+
+  // Modal to confirm Mid Sem Exam eligibility: First thing asked on clicking/visiting webapp
+  const [isExamModalOpen, setIsExamModalOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('pu-exam-eligibility') === null;
+    }
+    return false;
+  });
+
+  // Modal to select Male or Female mode (shown at start if not yet chosen and exam status already confirmed)
   const [isGenderModalOpen, setIsGenderModalOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('pu-timetable-gender-mode') === null;
+      const examAnswered = localStorage.getItem('pu-exam-eligibility') !== null;
+      const genderNotSet = localStorage.getItem('pu-timetable-gender-mode') === null;
+      return examAnswered && genderNotSet;
     }
     return false;
   });
@@ -309,9 +333,26 @@ export default function App() {
   const todayDayIdx = effectiveDayIdx;
   const todayKey = DAYS[todayDayIdx];
   const isForceRegularSaturday = simulatedSlot?.label?.includes('Lab') ?? false;
+
+  const isWithinMidSemWindow = useMemo(() => isMidSemPeriod(effectiveNow), [effectiveNow]);
+
+  const activeScheduleMode: ScheduleMode = useMemo(() => {
+    // Automatically revert to regular AIDS QC 1 schedule after 2 October 2026!
+    if (!isWithinMidSemWindow) {
+      return 'regular_qc1';
+    }
+    if (examEligibility === 'eligible') {
+      return 'exam';
+    }
+    if (examEligibility === 'non-eligible') {
+      return 'cse_aids_6';
+    }
+    return 'exam';
+  }, [isWithinMidSemWindow, examEligibility]);
+
   const todaySchedule = useMemo(() => {
-    return getScheduleForDate(todayKey, effectiveNow, isForceRegularSaturday);
-  }, [todayKey, effectiveNow, isForceRegularSaturday]);
+    return getActiveSchedule(todayKey, effectiveNow, activeScheduleMode, isForceRegularSaturday);
+  }, [todayKey, effectiveNow, activeScheduleMode, isForceRegularSaturday]);
 
   // Determine current class happening right now using device clock or active simulation
   const currentClass = useMemo(() => {
@@ -386,12 +427,12 @@ export default function App() {
   // Sync scheduled class alerts with Service Worker so phone triggers background alerts
   useEffect(() => {
     if (notificationsEnabled) {
-      syncAlertsWithServiceWorker(todayKey, userBatch);
+      syncAlertsWithServiceWorker(todayKey, userBatch, effectiveNow, todaySchedule);
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
         subscribeToCloudWebPush(userBatch, false).catch(() => {});
       }
     }
-  }, [todayKey, userBatch, notificationsEnabled]);
+  }, [todayKey, userBatch, notificationsEnabled, activeScheduleMode, todaySchedule, effectiveNow]);
 
   // Clear sent notification keys when day or simulation slot changes
   useEffect(() => {
@@ -518,6 +559,24 @@ export default function App() {
     setIsPermissionGateOpen(false);
   };
 
+  const handleSelectExamEligibility = (status: ExamEligibility) => {
+    setExamEligibility(status);
+    localStorage.setItem('pu-exam-eligibility', status);
+    setIsExamModalOpen(false);
+
+    // If gender hasn't been chosen yet, show gender modal next
+    if (localStorage.getItem('pu-timetable-gender-mode') === null) {
+      setIsGenderModalOpen(true);
+    } else {
+      // If notification permission gate was pending
+      const hasEntered = localStorage.getItem('pu_app_entered') === 'true';
+      if (!hasEntered && getNotificationPermissionStatus() === 'default') {
+        setIsFirstTimeGate(true);
+        setIsPermissionGateOpen(true);
+      }
+    }
+  };
+
   const handleSelectGenderMode = (mode: GenderMode) => {
     setGenderMode(mode);
     localStorage.setItem('pu-timetable-gender-mode', mode);
@@ -560,6 +619,9 @@ export default function App() {
               genderMode={genderMode}
               onChangeGenderMode={handleToggleGenderMode}
               onOpenGenderModal={() => setIsGenderModalOpen(true)}
+              examEligibility={examEligibility}
+              activeScheduleMode={activeScheduleMode}
+              onOpenEligibilityModal={() => setIsExamModalOpen(true)}
             />
 
             {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
@@ -651,6 +713,8 @@ export default function App() {
                   onChangeUserBatch={handleBatchChange}
                   onOpenDetails={(item) => setSelectedSubject(item)}
                   genderMode={genderMode}
+                  activeScheduleMode={activeScheduleMode}
+                  onOpenEligibilityModal={() => setIsExamModalOpen(true)}
                 />
               ) : (
                 <WeeklyView
@@ -660,6 +724,8 @@ export default function App() {
                   onChangeUserBatch={handleBatchChange}
                   onOpenDetails={(item) => setSelectedSubject(item)}
                   todayIdx={todayDayIdx}
+                  activeScheduleMode={activeScheduleMode}
+                  onOpenEligibilityModal={() => setIsExamModalOpen(true)}
                 />
               )}
 
@@ -693,6 +759,54 @@ export default function App() {
                     </div>
 
                     <div className="space-y-3">
+                      <div>
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-500 dark:text-rose-400 block mb-1.5 font-black">
+                          🎯 Simulate Mid Sem Exam Slots (24 Sep – 02 Oct):
+                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExamEligibility('eligible');
+                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 14 * 60 + 35, label: 'Thu 24 Sep 2:35 PM (10m Alert: Math for Int. System 1)' });
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/40 cursor-pointer transition-all"
+                          >
+                            🎯 Thu 24 Sep: 10m Exam Alert
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExamEligibility('eligible');
+                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 14 * 60 + 40, label: 'Thu 24 Sep 2:40 PM (5m Urgent Alert: Math for Int. System 1)' });
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/60 dark:hover:bg-rose-800/60 text-rose-800 dark:text-rose-200 border border-rose-300/80 dark:border-rose-800/60 cursor-pointer transition-all"
+                          >
+                            ⚡ Thu 24 Sep: 5m Urgent Alert
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExamEligibility('eligible');
+                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 15 * 60, label: 'Thu 24 Sep 3:00 PM (Math for Int. System 1 Exam in Progress)' });
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-xs transition-all"
+                          >
+                            🎯 Thu 24 Sep: Exam Live
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExamEligibility('non-eligible');
+                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 9 * 60 + 45, label: 'Thu 24 Sep 9:45 AM (CSE-AIDS 6 PPS Lecture in Progress)' });
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-900/40 cursor-pointer transition-all"
+                          >
+                            📚 Thu 24 Sep: CSE-AIDS 6 PPS
+                          </button>
+                        </div>
+                      </div>
+
                       <div>
                         <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1.5">
                           Simulate Realtime Lab:
@@ -929,6 +1043,7 @@ export default function App() {
               onClose={() => setIsSearchOpen(false)} 
               onSelectResult={handleSelectSearchResult} 
               genderMode={genderMode}
+              activeScheduleMode={activeScheduleMode}
             />
 
             {/* Class Reminders & Notification Settings Modal */}
@@ -964,6 +1079,16 @@ export default function App() {
               onSelectMode={handleSelectGenderMode}
               onClose={() => setIsGenderModalOpen(false)}
               isFirstTime={typeof window !== 'undefined' ? localStorage.getItem('pu-timetable-gender-mode') === null : false}
+            />
+
+            {/* Mid Semester Examination Eligibility Verification Modal */}
+            <MidSemEligibilityModal
+              isOpen={isExamModalOpen}
+              onSelectEligibility={handleSelectExamEligibility}
+              onClose={() => setIsExamModalOpen(false)}
+              currentEligibility={examEligibility}
+              genderMode={genderMode}
+              canDismiss={examEligibility !== null}
             />
       </div>
     </div>

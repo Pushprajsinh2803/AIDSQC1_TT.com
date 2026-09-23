@@ -1,9 +1,12 @@
-export type ClassType = 'Lecture' | 'Lab' | 'Tutorial' | 'Break' | 'Self' | 'Holiday';
+export type ClassType = 'Lecture' | 'Lab' | 'Tutorial' | 'Break' | 'Self' | 'Holiday' | 'Exam';
 
 export type GenderMode = 'male' | 'female';
 
 export type BatchPreference = 'ALL' | 'QC 1.1' | 'QC 1.2';
 export type ClassStatus = 'completed' | 'current' | 'upcoming';
+
+export type ExamEligibility = 'eligible' | 'non-eligible';
+export type ScheduleMode = 'exam' | 'cse_aids_6' | 'regular_qc1';
 
 export interface BatchInfo {
   id: string;
@@ -20,11 +23,16 @@ export interface TimetableItem {
   room?: string;
   teacher?: string;
   initials?: string;
+  code?: string;
+  notes?: string;
+  examDate?: string;
   batches?: BatchInfo[];
 }
 
 export interface SubjectDetail {
   name: string;
+  code?: string;
+  faculty?: string;
   email?: string;
 }
 

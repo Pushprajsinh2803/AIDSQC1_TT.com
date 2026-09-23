@@ -13,8 +13,8 @@ import {
   ChevronUp, 
   GraduationCap 
 } from 'lucide-react';
-import { TIMETABLE_DATA, DAYS, DAY_NAMES } from '../data/timetable';
-import { TimetableItem, DayKey, GenderMode } from '../types';
+import { TIMETABLE_DATA, CSE_AIDS_6_TIMETABLE_DATA, MID_SEM_EXAMS_LIST, DAYS, DAY_NAMES } from '../data/timetable';
+import { TimetableItem, DayKey, GenderMode, ScheduleMode } from '../types';
 
 interface SearchResultItem {
   dayKey: DayKey;
@@ -27,6 +27,7 @@ interface SearchModalProps {
   onClose: () => void;
   onSelectResult: (dayIdx: number, item: TimetableItem) => void;
   genderMode?: GenderMode;
+  activeScheduleMode?: ScheduleMode;
 }
 
 export interface ContactPerson {
@@ -258,14 +259,44 @@ export const ContactProfileCard: React.FC<{
   );
 };
 
-export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectResult, genderMode = 'male' }) => {
+export const SearchModal: React.FC<SearchModalProps> = ({ 
+  isOpen, 
+  onClose, 
+  onSelectResult, 
+  genderMode = 'male',
+  activeScheduleMode = 'regular_qc1'
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const isFemale = genderMode === 'female';
 
   const allScheduleItems: SearchResultItem[] = useMemo(() => {
     const list: SearchResultItem[] = [];
+
+    // If in exam mode, prioritize Mid Sem Exams list
+    if (activeScheduleMode === 'exam') {
+      MID_SEM_EXAMS_LIST.forEach(exam => {
+        const dayIdx = DAYS.findIndex(d => d === exam.day.toLowerCase());
+        list.push({
+          dayKey: exam.day.toLowerCase() as DayKey,
+          dayName: `${exam.day} (${exam.date}) · Mid Sem Exam`,
+          item: {
+            start: exam.start,
+            end: exam.end,
+            subject: exam.subject,
+            type: 'Exam',
+            code: exam.code,
+            room: exam.room,
+            teacher: exam.faculty,
+            examDate: exam.date,
+            notes: exam.fullName
+          },
+        });
+      });
+    }
+
+    const targetData = activeScheduleMode === 'cse_aids_6' ? CSE_AIDS_6_TIMETABLE_DATA : TIMETABLE_DATA;
     DAYS.forEach((dayKey, dayIdx) => {
-      const items = TIMETABLE_DATA[dayKey] || [];
+      const items = targetData[dayKey] || [];
       items.forEach(item => {
         if (item.type !== 'Holiday' && item.type !== 'Break') {
           list.push({
@@ -277,7 +308,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
       });
     });
     return list;
-  }, []);
+  }, [activeScheduleMode]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -285,10 +316,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
 
     return allScheduleItems.filter(({ dayName, item }) => {
       const subjectMatch = item.subject.toLowerCase().includes(q);
+      const codeMatch = item.code?.toLowerCase().includes(q);
       const teacherMatch = item.teacher?.toLowerCase().includes(q);
       const initialsMatch = item.initials?.toLowerCase().includes(q);
       const roomMatch = item.room?.toLowerCase().includes(q);
       const dayMatch = dayName.toLowerCase().includes(q);
+      const notesMatch = item.notes?.toLowerCase().includes(q);
       const batchMatch = item.batches?.some(b => 
         b.id.toLowerCase().includes(q) ||
         b.sub.toLowerCase().includes(q) ||
@@ -296,7 +329,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
         b.teacher.toLowerCase().includes(q)
       );
 
-      return subjectMatch || teacherMatch || initialsMatch || roomMatch || dayMatch || batchMatch;
+      return subjectMatch || codeMatch || teacherMatch || initialsMatch || roomMatch || dayMatch || notesMatch || batchMatch;
     });
   }, [allScheduleItems, searchQuery]);
 

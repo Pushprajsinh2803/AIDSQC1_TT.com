@@ -81,14 +81,31 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
             </button>
           </div>
 
-          {/* Full Course Name */}
-          <div className="p-3.5 mb-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
-              Full Course Name
-            </p>
-            <p id="modal-subject-fullname" className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              {subjectFullName}
-            </p>
+          {/* Full Course Name & Code */}
+          <div className="p-3.5 mb-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 space-y-2">
+            <div>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                Full Course Name
+              </p>
+              <p id="modal-subject-fullname" className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                {subjectFullName}
+              </p>
+            </div>
+            {(resolved.code || detail?.code) && (
+              <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Course Code</span>
+                <span className="font-mono text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md border border-indigo-200/60 dark:border-indigo-900/40">
+                  {resolved.code || detail?.code}
+                </span>
+              </div>
+            )}
+            {resolved.notes && (
+              <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                  {resolved.notes}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Details list */}

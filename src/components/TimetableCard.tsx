@@ -51,6 +51,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
 
   const isBreak = item.type === "Break";
   const isSelfStudy = item.type === "Self";
+  const isExam = item.type === "Exam";
   const isCurrent = status === 'current';
   const isCompleted = status === 'completed' && !isBreak;
 
@@ -61,7 +62,11 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   // Status-driven styling for high visual clarity and delicate textured feel
   let cardStyles = "bg-white/90 backdrop-blur-sm dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_-4px_rgba(99,102,241,0.08)]";
   
-  if (isBreak) {
+  if (isExam) {
+    cardStyles = isCurrent
+      ? "border-rose-500 bg-linear-to-br from-rose-100/90 via-white to-amber-100/60 dark:bg-none dark:bg-rose-950/60 shadow-xl shadow-rose-500/20 ring-2 ring-rose-500"
+      : "border-rose-300/90 dark:border-rose-800 bg-linear-to-br from-rose-50/80 via-white/90 to-amber-50/40 dark:bg-none dark:bg-rose-950/30 shadow-md shadow-rose-500/5 hover:border-rose-400";
+  } else if (isBreak) {
     cardStyles = status === 'completed'
       ? "opacity-60 bg-linear-to-r from-amber-50/70 via-orange-50/25 to-white/70 dark:bg-none dark:bg-amber-950/15 border-dashed border-amber-300/60 dark:border-amber-900/40 shadow-2xs"
       : "bg-linear-to-r from-amber-50/85 via-orange-50/35 to-white/80 dark:bg-none dark:bg-amber-950/25 border-dashed border-amber-300/80 dark:border-amber-900/50 shadow-2xs";
@@ -98,15 +103,24 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
             {/* Class Type Tag */}
             {item.type && !isBreak && (
               <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ${
-                item.type === 'Lab' 
-                  ? 'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800/60' 
-                  : item.type === 'Tutorial'
-                    ? 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60'
-                    : item.type === 'Self'
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60'
-                      : 'bg-indigo-50/80 text-indigo-700 border-indigo-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                item.type === 'Exam'
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                  : item.type === 'Lab' 
+                    ? 'bg-purple-50 text-purple-700 border-purple-200/80 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800/60' 
+                    : item.type === 'Tutorial'
+                      ? 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800/60'
+                      : item.type === 'Self'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-800/60'
+                        : 'bg-indigo-50/80 text-indigo-700 border-indigo-200/70 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
               }`}>
-                {item.type}
+                {item.type === 'Exam' ? '🎯 MID SEM EXAM' : item.type}
+              </span>
+            )}
+
+            {/* Course Code Badge if available */}
+            {resolved.code && (
+              <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] font-extrabold border border-slate-200 dark:border-slate-700">
+                {resolved.code}
               </span>
             )}
 
@@ -119,19 +133,32 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
           </div>
 
           <h3 className={`text-lg font-black tracking-tight leading-snug ${
-            isBreak 
-              ? 'text-amber-800 dark:text-amber-300 italic' 
-              : isSelfStudy
-                ? 'text-emerald-800 dark:text-emerald-300'
-                : 'text-slate-900 dark:text-white'
+            isExam
+              ? 'text-rose-950 dark:text-rose-100'
+              : isBreak 
+                ? 'text-amber-800 dark:text-amber-300 italic' 
+                : isSelfStudy
+                  ? 'text-emerald-800 dark:text-emerald-300'
+                  : 'text-slate-900 dark:text-white'
           }`}>
             {resolved.subject}
           </h3>
+          {resolved.notes && (
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+              {resolved.notes}
+            </p>
+          )}
         </div>
 
         {/* Status Indicator Pill */}
         <div className="flex items-center gap-2 shrink-0">
-          {isCurrent && (
+          {isExam && isCurrent && (
+            <span className="inline-flex items-center gap-1.5 bg-rose-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full animate-pulse shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
+              EXAM IN PROGRESS
+            </span>
+          )}
+          {!isExam && isCurrent && (
             <span className="inline-flex items-center gap-1.5 bg-indigo-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full animate-pulse shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
               LIVE NOW
