@@ -21,8 +21,9 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
   genderMode,
   darkMode,
 }) => {
-  if (!isVisible) return null;
-  const isWindows = typeof window !== 'undefined' && /windows|win32/i.test(navigator.userAgent);
+  const userAgent = typeof window !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
+  const isWindows = /windows|win32/i.test(userAgent);
+  const isMac = /macintosh|mac os x/i.test(userAgent) && !isIOS;
 
   return (
     <aside
@@ -49,10 +50,12 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
             </div>
             <p className="text-[11px] text-slate-300 truncate font-medium">
               {isIOS 
-                ? 'Tap here to add to iPhone Home Screen' 
-                : isWindows 
-                  ? 'Download Windows App (.EXE) or Web App' 
-                  : 'Download Android APK or Install App'}
+                ? 'Download for iPhone / iPad or Add to Home Screen' 
+                : isMac
+                  ? 'Download macOS App (.ZIP) or Add to Dock'
+                  : isWindows 
+                    ? 'Download Windows App (.EXE) or Web App' 
+                    : 'Download for Android, iOS, Mac, or Windows'}
             </p>
           </div>
         </div>
