@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Calendar, Clock, Search, Download } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { Header } from './components/Header';
 import { TodayView } from './components/TodayView';
 import { WeeklyView } from './components/WeeklyView';
@@ -231,10 +232,35 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const standalone = 
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    // Detect if running inside native Android/iOS APK or installed standalone PWA
+    const isNative = Capacitor.isNativePlatform();
+    const standaloneMedia = window.matchMedia('(display-mode: standalone)').matches;
+    const fullscreenMedia = window.matchMedia('(display-mode: fullscreen)').matches;
+    const navigatorStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    const referrerAndroid = document.referrer?.includes('android-app://');
+
+    const standalone = isNative || standaloneMedia || fullscreenMedia || navigatorStandalone || referrerAndroid;
     setIsStandalone(standalone);
+
+    // Send platform tagging to Google Analytics so traffic count is separated between Web and Native App
+    if (typeof (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag === 'function') {
+      try {
+        (window as unknown as { gtag: (...args: unknown[]) => void }).gtag('set', 'user_properties', {
+          app_platform: isNative ? 'android_apk' : (standalone ? 'pwa_standalone' : 'web_browser')
+        });
+        (window as unknown as { gtag: (...args: unknown[]) => void }).gtag('event', 'app_session_open', {
+          platform: isNative ? 'android_apk' : (standalone ? 'pwa_standalone' : 'web_browser')
+        });
+      } catch (e) {
+        // ignore analytics error
+      }
+    }
+
+    // If running inside native Android APK or standalone PWA, completely hide install prompts
+    if (standalone) {
+      setIsBannerVisible(false);
+      return;
+    }
 
     const userAgent = window.navigator.userAgent.toLowerCase();
     const iOS = /iphone|ipad|ipod/.test(userAgent) || 
@@ -253,22 +279,17 @@ export default function App() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // If on mobile or iOS and not standalone, show install prompt banner after a short delay
-    if (!standalone) {
-      const timer = setTimeout(() => {
-        const dismissedAt = localStorage.getItem('pu-install-dismissed-at');
-        const nowTime = Date.now();
-        if (!dismissedAt || nowTime - Number(dismissedAt) > 24 * 60 * 60 * 1000) {
-          setIsBannerVisible(true);
-        }
-      }, 2000);
-      return () => {
-        clearTimeout(timer);
-        window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      };
-    }
+    // If on web browser and not standalone, show install prompt banner after a short delay
+    const timer = setTimeout(() => {
+      const dismissedAt = localStorage.getItem('pu-install-dismissed-at');
+      const nowTime = Date.now();
+      if (!dismissedAt || nowTime - Number(dismissedAt) > 24 * 60 * 60 * 1000) {
+        setIsBannerVisible(true);
+      }
+    }, 2000);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
   }, []);

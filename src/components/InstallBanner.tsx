@@ -1,5 +1,6 @@
 import React from 'react';
 import { Download, X, Sparkles, Smartphone } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { AppLogo } from './AppLogo';
 
 import { GenderMode } from '../types';
@@ -21,6 +22,8 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
   genderMode,
   darkMode,
 }) => {
+  if (!isVisible || (typeof window !== 'undefined' && Capacitor.isNativePlatform())) return null;
+
   const userAgent = typeof window !== 'undefined' ? navigator.userAgent.toLowerCase() : '';
   const isWindows = /windows|win32/i.test(userAgent);
   const isMac = /macintosh|mac os x/i.test(userAgent) && !isIOS;
