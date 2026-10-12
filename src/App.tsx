@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Calendar, Clock, Search, Download } from 'lucide-react';
+import { Calendar, CalendarDays, Clock, Search, Download } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Header } from './components/Header';
 import { TodayView } from './components/TodayView';
 import { WeeklyView } from './components/WeeklyView';
+import { AcademicCalendarView } from './components/AcademicCalendarView';
 import { SubjectModal } from './components/SubjectModal';
 import { SearchModal } from './components/SearchModal';
 import { InstallAppModal } from './components/InstallAppModal';
@@ -37,7 +38,7 @@ import {
 } from './utils/notifications';
 import { subscribeToCloudWebPush } from './utils/webPush';
 
-type ActiveTab = 'today' | 'weekly';
+type ActiveTab = 'today' | 'weekly' | 'calendar';
 
 export default function App() {
   // Theme state persisted in localStorage
@@ -681,6 +682,20 @@ export default function App() {
                       Mon–Sat
                     </span>
                   </button>
+
+                  <button
+                    id="view-tab-calendar-btn"
+                    type="button"
+                    onClick={() => setActiveTab('calendar')}
+                    className={`flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs tracking-wide transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      activeTab === 'calendar'
+                        ? (isFemale ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20' : 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20')
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <CalendarDays size={15} className={activeTab === 'calendar' ? 'text-white' : 'text-slate-400'} />
+                    <span>Calendar</span>
+                  </button>
                 </div>
               </div>
 
@@ -698,7 +713,7 @@ export default function App() {
                   genderMode={genderMode}
                   activeScheduleMode={activeScheduleMode}
                 />
-              ) : (
+              ) : activeTab === 'weekly' ? (
                 <WeeklyView
                   selectedDayIdx={weeklySelectedDayIdx}
                   onSelectDayIdx={(idx) => setWeeklySelectedDayIdx(idx)}
@@ -707,6 +722,11 @@ export default function App() {
                   onOpenDetails={(item) => setSelectedSubject(item)}
                   todayIdx={todayDayIdx}
                   activeScheduleMode={activeScheduleMode}
+                />
+              ) : (
+                <AcademicCalendarView 
+                  genderMode={genderMode}
+                  now={effectiveNow}
                 />
               )}
 
@@ -954,6 +974,24 @@ export default function App() {
               >
                 <Calendar size={20} />
                 <span className="text-[10px] font-black tracking-wider">WEEKLY</span>
+              </button>
+
+              <button 
+                id="nav-calendar-btn"
+                type="button"
+                onClick={() => setActiveTab('calendar')} 
+                className={`flex-1 py-2.5 flex flex-col items-center gap-1 rounded-2xl transition-all cursor-pointer ${
+                  activeTab === 'calendar'
+                    ? (isFemale
+                        ? "text-rose-600 dark:text-rose-400 font-extrabold bg-rose-50/90 dark:bg-rose-950/60 shadow-xs border border-rose-200/60 dark:border-rose-900/40" 
+                        : "text-indigo-600 dark:text-indigo-400 font-extrabold bg-indigo-50/90 dark:bg-indigo-950/60 shadow-xs border border-indigo-100/60 dark:border-transparent")
+                    : (isFemale 
+                        ? "text-rose-300 dark:text-rose-400/50 hover:text-rose-600 dark:hover:text-rose-200" 
+                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200")
+                }`}
+              >
+                <CalendarDays size={20} />
+                <span className="text-[10px] font-black tracking-wider">CALENDAR</span>
               </button>
 
               <button 

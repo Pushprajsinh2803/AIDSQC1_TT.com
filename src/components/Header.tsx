@@ -1,13 +1,13 @@
 import React from 'react';
-import { Moon, Sun, Clock, Calendar, Search, Download, Bell } from 'lucide-react';
+import { Moon, Sun, Clock, Calendar, CalendarDays, Search, Download, Bell } from 'lucide-react';
 import { AppLogo } from './AppLogo';
 import { GenderMode, ExamEligibility, ScheduleMode } from '../types';
 
 interface HeaderProps {
   darkMode: boolean;
   setDarkMode: (val: boolean) => void;
-  activeTab: 'today' | 'weekly';
-  onSelectTab: (tab: 'today' | 'weekly') => void;
+  activeTab: 'today' | 'weekly' | 'calendar';
+  onSelectTab: (tab: 'today' | 'weekly' | 'calendar') => void;
   onOpenSearch: () => void;
   onOpenInstall?: () => void;
   onOpenNotifications: () => void;
@@ -131,6 +131,20 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Calendar size={14} />
             <span>Weekly</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('calendar')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer ${
+              activeTab === 'calendar'
+                ? (isFemale
+                    ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs border border-rose-200/60 dark:border-slate-700/60'
+                    : 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-slate-700/60')
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <CalendarDays size={14} />
+            <span>Calendar</span>
           </button>
         </nav>
 
