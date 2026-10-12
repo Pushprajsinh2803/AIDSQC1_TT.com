@@ -12,9 +12,8 @@ import { NotificationSettingsModal } from './components/NotificationSettingsModa
 import { LiveTimerBanner } from './components/LiveTimerBanner';
 import { NotificationPermissionGate } from './components/NotificationPermissionGate';
 import { GenderModal } from './components/GenderModal';
-import { MidSemEligibilityModal } from './components/MidSemEligibilityModal';
-import { 
-  TIMETABLE_DATA, 
+import {
+  TIMETABLE_DATA,
   DAYS, 
   getCurrentTimeInMinutes, 
   timeToMinutes,
@@ -65,31 +64,13 @@ export default function App() {
 
   const isFemale = genderMode === 'female';
 
-  // Mid Sem Exam Eligibility ('eligible' | 'non-eligible') persisted in localStorage
-  const [examEligibility, setExamEligibility] = useState<ExamEligibility | null>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('pu-exam-eligibility');
-      if (saved === 'eligible' || saved === 'non-eligible') {
-        return saved;
-      }
-    }
-    return null;
-  });
+  // Mid Sem Exam Eligibility state for test simulations
+  const [examEligibility, setExamEligibility] = useState<ExamEligibility | null>(null);
 
-  // Modal to confirm Mid Sem Exam eligibility: First thing asked on clicking/visiting webapp
-  const [isExamModalOpen, setIsExamModalOpen] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('pu-exam-eligibility') === null;
-    }
-    return false;
-  });
-
-  // Modal to select Male or Female mode (shown at start if not yet chosen and exam status already confirmed)
+  // Modal to select Male or Female mode (shown at start if not yet chosen)
   const [isGenderModalOpen, setIsGenderModalOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      const examAnswered = localStorage.getItem('pu-exam-eligibility') !== null;
-      const genderNotSet = localStorage.getItem('pu-timetable-gender-mode') === null;
-      return examAnswered && genderNotSet;
+      return localStorage.getItem('pu-timetable-gender-mode') === null;
     }
     return false;
   });
@@ -580,24 +561,6 @@ export default function App() {
     setIsPermissionGateOpen(false);
   };
 
-  const handleSelectExamEligibility = (status: ExamEligibility) => {
-    setExamEligibility(status);
-    localStorage.setItem('pu-exam-eligibility', status);
-    setIsExamModalOpen(false);
-
-    // If gender hasn't been chosen yet, show gender modal next
-    if (localStorage.getItem('pu-timetable-gender-mode') === null) {
-      setIsGenderModalOpen(true);
-    } else {
-      // If notification permission gate was pending
-      const hasEntered = localStorage.getItem('pu_app_entered') === 'true';
-      if (!hasEntered && getNotificationPermissionStatus() === 'default') {
-        setIsFirstTimeGate(true);
-        setIsPermissionGateOpen(true);
-      }
-    }
-  };
-
   const handleSelectGenderMode = (mode: GenderMode) => {
     setGenderMode(mode);
     localStorage.setItem('pu-timetable-gender-mode', mode);
@@ -642,7 +605,6 @@ export default function App() {
               onOpenGenderModal={() => setIsGenderModalOpen(true)}
               examEligibility={examEligibility}
               activeScheduleMode={activeScheduleMode}
-              onOpenEligibilityModal={() => setIsExamModalOpen(true)}
             />
 
             {/* Main Content Area: Responsive max-w-6xl for PC, full width mobile */}
@@ -735,7 +697,6 @@ export default function App() {
                   onOpenDetails={(item) => setSelectedSubject(item)}
                   genderMode={genderMode}
                   activeScheduleMode={activeScheduleMode}
-                  onOpenEligibilityModal={() => setIsExamModalOpen(true)}
                 />
               ) : (
                 <WeeklyView
@@ -746,7 +707,6 @@ export default function App() {
                   onOpenDetails={(item) => setSelectedSubject(item)}
                   todayIdx={todayDayIdx}
                   activeScheduleMode={activeScheduleMode}
-                  onOpenEligibilityModal={() => setIsExamModalOpen(true)}
                 />
               )}
 
@@ -1100,16 +1060,6 @@ export default function App() {
               onSelectMode={handleSelectGenderMode}
               onClose={() => setIsGenderModalOpen(false)}
               isFirstTime={typeof window !== 'undefined' ? localStorage.getItem('pu-timetable-gender-mode') === null : false}
-            />
-
-            {/* Mid Semester Examination Eligibility Verification Modal */}
-            <MidSemEligibilityModal
-              isOpen={isExamModalOpen}
-              onSelectEligibility={handleSelectExamEligibility}
-              onClose={() => setIsExamModalOpen(false)}
-              currentEligibility={examEligibility}
-              genderMode={genderMode}
-              canDismiss={examEligibility !== null}
             />
       </div>
     </div>

@@ -132,53 +132,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
         )}
       </div>
 
-      {/* Mid Sem / Division Announcement Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_12px_-2px_rgba(15,23,42,0.03)]">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center shrink-0 text-base sm:text-lg shadow-2xs mt-0.5 sm:mt-0 ${
-            activeScheduleMode === 'exam' 
-              ? 'bg-rose-50 dark:bg-rose-950/80 border border-rose-200/70 dark:border-rose-900/50 text-rose-600 dark:text-rose-400' 
-              : activeScheduleMode === 'cse_aids_6'
-                ? 'bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200/70 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400'
-                : 'bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/50 text-slate-600 dark:text-slate-300'
-          }`}>
-            {activeScheduleMode === 'exam' ? '🎯' : activeScheduleMode === 'cse_aids_6' ? '📚' : '🗓️'}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-black text-xs sm:text-sm text-slate-900 dark:text-white">
-                {activeScheduleMode === 'exam'
-                  ? 'Mid Sem Exam Mode'
-                  : activeScheduleMode === 'cse_aids_6'
-                    ? 'Division 1B_CSE-AIDS 6 Mode'
-                    : 'Section QC 1 Regular Mode'}
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700">
-                24 Sep – 02 Oct
-              </span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug break-words">
-              {activeScheduleMode === 'exam'
-                ? 'Exam timetable (02:45 PM – 04:15 PM) · Reverts to QC 1 after 2 Oct'
-                : activeScheduleMode === 'cse_aids_6'
-                  ? 'Non-eligible division timetable · Reverts to QC 1 after 2 Oct'
-                  : 'Standard timetable for Section QC 1'}
-            </p>
-          </div>
-        </div>
-
-        {onOpenEligibilityModal && (
-          <button
-            type="button"
-            id="today-change-status-btn"
-            onClick={onOpenEligibilityModal}
-            className="self-end sm:self-auto text-xs font-black text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 px-3 py-1 rounded-xl bg-indigo-50/90 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-900/50 transition-all cursor-pointer shadow-2xs shrink-0"
-          >
-            Change Status ↺
-          </button>
-        )}
-      </div>
-
       {/* Responsive Grid: Split Dashboard on Desktop, Stack on Mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Heroes & Live Widgets (Sticky on Desktop) */}
