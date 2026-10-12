@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { TodayView } from './components/TodayView';
 import { WeeklyView } from './components/WeeklyView';
 import { AcademicCalendarView } from './components/AcademicCalendarView';
+import { CalendarEvent, ImportantNote } from './data/academicCalendar';
 import { SubjectModal } from './components/SubjectModal';
 import { SearchModal } from './components/SearchModal';
 import { InstallAppModal } from './components/InstallAppModal';
@@ -388,11 +389,20 @@ export default function App() {
   const targetClassMins = timeToMinutes(targetSimulationClass.start);
   const targetResolved = resolveItemForBatch(targetSimulationClass, userBatch);
 
+  const [calendarSearchQuery, setCalendarSearchQuery] = useState<string>('');
+
   // Handle selecting result from global search
   const handleSelectSearchResult = (dayIdx: number, item: TimetableItem) => {
     setWeeklySelectedDayIdx(dayIdx);
     setActiveTab('weekly');
     setSelectedSubject(item);
+  };
+
+  // Handle selecting academic calendar event from global search
+  const handleSelectCalendarEvent = (event: CalendarEvent | ImportantNote) => {
+    setCalendarSearchQuery(event.title);
+    setActiveTab('calendar');
+    setIsSearchOpen(false);
   };
 
   // Keyboard shortcut (Ctrl + K / Cmd + K) for desktop search
@@ -720,6 +730,7 @@ export default function App() {
                 <AcademicCalendarView 
                   genderMode={genderMode}
                   now={effectiveNow}
+                  initialSearchQuery={calendarSearchQuery}
                 />
               )}
 
@@ -1032,11 +1043,12 @@ export default function App() {
               onClose={() => setSelectedSubject(null)} 
             />
 
-            {/* Global Timetable Search Modal */}
+            {/* Global Timetable & Academic Calendar Search Modal */}
             <SearchModal 
               isOpen={isSearchOpen} 
               onClose={() => setIsSearchOpen(false)} 
               onSelectResult={handleSelectSearchResult} 
+              onSelectCalendarEvent={handleSelectCalendarEvent}
               genderMode={genderMode}
               activeScheduleMode={activeScheduleMode}
             />

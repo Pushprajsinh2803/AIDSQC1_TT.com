@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Calendar as CalendarIcon, 
@@ -30,7 +30,8 @@ import {
   ACADEMIC_WEEKS, 
   CalendarEvent, 
   getEventsForDate,
-  getUpcomingMilestone
+  getUpcomingMilestone,
+  matchesCalendarQuery
 } from '../data/academicCalendar';
 import { GenderMode } from '../types';
 import { playNotificationChime } from '../utils/sound';
@@ -38,6 +39,7 @@ import { playNotificationChime } from '../utils/sound';
 interface AcademicCalendarViewProps {
   genderMode?: GenderMode;
   now?: Date;
+  initialSearchQuery?: string;
 }
 
 type CalendarTab = 'grid' | 'weeks' | 'milestones';
@@ -54,7 +56,8 @@ interface Particle {
 
 export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
   genderMode = 'male',
-  now = new Date()
+  now = new Date(),
+  initialSearchQuery
 }) => {
   const isFemale = genderMode === 'female';
 
@@ -82,8 +85,16 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
   });
 
   // Search for events in Milestones tab
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearchQuery || '');
   const [selectedDayEvents, setSelectedDayEvents] = useState<{ dateIso: string; events: CalendarEvent[] } | null>(null);
+
+  // Sync initialSearchQuery when triggered from external search
+  useEffect(() => {
+    if (initialSearchQuery) {
+      setSearchQuery(initialSearchQuery);
+      setActiveTab('milestones');
+    }
+  }, [initialSearchQuery]);
 
   // Interactive Physics Particles
   const [particles, setParticles] = useState<Particle[]>([]);
@@ -218,20 +229,18 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
     return getEventsForDate(selectedDateIso);
   }, [selectedDateIso]);
 
-  // Filtered events for Milestones tab
+  // Filtered notes & events for Milestones tab using matchesCalendarQuery
+  const filteredNotes = useMemo(() => {
+    if (!searchQuery.trim()) return IMPORTANT_ACADEMIC_NOTES;
+    return IMPORTANT_ACADEMIC_NOTES.filter(n => matchesCalendarQuery(n, searchQuery));
+  }, [searchQuery]);
+
   const filteredEvents = useMemo(() => {
     if (!searchQuery.trim()) return CALENDAR_EVENTS;
-    const q = searchQuery.toLowerCase().trim();
-    return CALENDAR_EVENTS.filter(e => {
-      return (
-        e.title.toLowerCase().includes(q) ||
-        (e.description && e.description.toLowerCase().includes(q)) ||
-        (e.badgeText && e.badgeText.toLowerCase().includes(q)) ||
-        e.type.toLowerCase().includes(q) ||
-        e.date.toLowerCase().includes(q)
-      );
-    });
+    return CALENDAR_EVENTS.filter(e => matchesCalendarQuery(e, searchQuery));
   }, [searchQuery]);
+
+  const totalMilestoneMatches = filteredNotes.length + filteredEvents.length;
 
   // Determine current active academic week
   const currentWeekNumber = useMemo(() => {
@@ -791,33 +800,59 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
             )}
           </div>
 
-          {/* Official Administrative Milestones Card */}
-          <div className="p-4 sm:p-6 rounded-3xl bg-linear-to-br from-purple-900/90 via-indigo-950 to-slate-950 text-white border border-purple-500/30 shadow-lg">
-            <div className="flex items-center gap-2 mb-3">
-              <Award size={18} className="text-amber-400 shrink-0" />
-              <h2 className="text-xs sm:text-base font-black">Official Academic Deadlines (From Dean Office)</h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-              {IMPORTANT_ACADEMIC_NOTES.map(note => (
-                <div key={note.id} className="p-3.5 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md space-y-1">
-                  <span className="text-[10px] uppercase font-black text-amber-300">{note.dateText}</span>
-                  <h3 className="font-extrabold text-white text-xs leading-tight">{note.title}</h3>
-                  <p className="text-[11px] text-slate-300 leading-snug">{note.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Filtered Events Grid */}
-          {filteredEvents.length === 0 ? (
-            <div className="p-8 text-center rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs space-y-2">
-              <p className="font-bold text-slate-700 dark:text-slate-300">No events found matching "{searchQuery}"</p>
+          {/* Active Search Result Summary Indicator */}
+          {searchQuery.trim() && (
+            <div className="flex items-center justify-between text-xs px-1 text-slate-500 dark:text-slate-400 font-bold">
+              <span>
+                Found {totalMilestoneMatches} result{totalMilestoneMatches === 1 ? '' : 's'} for "{searchQuery}"
+              </span>
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="text-xs text-indigo-600 dark:text-indigo-400 font-extrabold hover:underline cursor-pointer"
+                className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer text-xs font-extrabold"
               >
-                Clear search to view all {CALENDAR_EVENTS.length} events
+                Reset Search
+              </button>
+            </div>
+          )}
+
+          {/* Official Administrative Milestones Card */}
+          {(!searchQuery.trim() || filteredNotes.length > 0) && (
+            <div className="p-4 sm:p-6 rounded-3xl bg-linear-to-br from-purple-900/90 via-indigo-950 to-slate-950 text-white border border-purple-500/30 shadow-lg">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Award size={18} className="text-amber-400 shrink-0" />
+                  <h2 className="text-xs sm:text-base font-black">Official Academic Deadlines (From Dean Office)</h2>
+                </div>
+                {searchQuery.trim() && (
+                  <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
+                    {filteredNotes.length} matching
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                {filteredNotes.map(note => (
+                  <div key={note.id} className="p-3.5 rounded-2xl bg-white/10 border border-white/10 backdrop-blur-md space-y-1">
+                    <span className="text-[10px] uppercase font-black text-amber-300">{note.dateText}</span>
+                    <h3 className="font-extrabold text-white text-xs leading-tight">{note.title}</h3>
+                    <p className="text-[11px] text-slate-300 leading-snug">{note.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Filtered Events Grid */}
+          {totalMilestoneMatches === 0 ? (
+            <div className="p-8 text-center rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs space-y-2">
+              <p className="font-bold text-slate-700 dark:text-slate-300">No milestones or events matching "{searchQuery}"</p>
+              <p className="text-[11px] text-slate-400">Try searching for "holiday", "exam", "test", "submission", "vacation", or a month like "November".</p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-xs text-indigo-600 dark:text-indigo-400 font-extrabold hover:underline cursor-pointer pt-1"
+              >
+                Clear search to view all {CALENDAR_EVENTS.length + IMPORTANT_ACADEMIC_NOTES.length} milestones
               </button>
             </div>
           ) : (

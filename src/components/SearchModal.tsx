@@ -11,9 +11,18 @@ import {
   Mail, 
   ChevronDown, 
   ChevronUp, 
-  GraduationCap 
+  GraduationCap,
+  CalendarDays,
+  Sparkles
 } from 'lucide-react';
 import { TIMETABLE_DATA, CSE_AIDS_6_TIMETABLE_DATA, MID_SEM_EXAMS_LIST, DAYS, DAY_NAMES } from '../data/timetable';
+import { 
+  CALENDAR_EVENTS, 
+  IMPORTANT_ACADEMIC_NOTES, 
+  CalendarEvent, 
+  ImportantNote,
+  matchesCalendarQuery 
+} from '../data/academicCalendar';
 import { TimetableItem, DayKey, GenderMode, ScheduleMode } from '../types';
 
 interface SearchResultItem {
@@ -26,6 +35,7 @@ interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectResult: (dayIdx: number, item: TimetableItem) => void;
+  onSelectCalendarEvent?: (event: CalendarEvent | ImportantNote) => void;
   genderMode?: GenderMode;
   activeScheduleMode?: ScheduleMode;
 }
@@ -262,7 +272,8 @@ export const ContactProfileCard: React.FC<{
 export const SearchModal: React.FC<SearchModalProps> = ({ 
   isOpen, 
   onClose, 
-  onSelectResult, 
+  onSelectResult,
+  onSelectCalendarEvent,
   genderMode = 'male',
   activeScheduleMode = 'regular_qc1'
 }) => {
@@ -357,6 +368,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [searchQuery]);
 
+  // Match academic calendar database (all events, tests, holidays, vacations & dean deadlines)
+  const matchingCalendarItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return { events: [], notes: [], total: 0 };
+
+    const matchedEvents = CALENDAR_EVENTS.filter(e => matchesCalendarQuery(e, q));
+    const matchedNotes = IMPORTANT_ACADEMIC_NOTES.filter(n => matchesCalendarQuery(n, q));
+
+    return {
+      events: matchedEvents,
+      notes: matchedNotes,
+      total: matchedEvents.length + matchedNotes.length
+    };
+  }, [searchQuery]);
+
   if (!isOpen) return null;
 
   return (
@@ -425,6 +451,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     'Robin (CR)', 
                     'Komal (CR)',
                     'Vaibhav Joshi (MFT)', 
+                    '🎉 Holidays',
+                    '🌴 Diwali Vacation',
+                    '⚡ Weekly Tests',
+                    '📋 Submissions',
+                    '🎯 Dean Deadlines',
                     'WD Lab', 
                     'MIS 1', 
                     'EEE', 
@@ -438,6 +469,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   ].map(tag => {
                     const isCR = tag.includes('CR');
                     const isMFT = tag.includes('MFT');
+                    const isCal = tag.startsWith('🎉') || tag.startsWith('🌴') || tag.startsWith('⚡') || tag.startsWith('📋') || tag.startsWith('🎯');
 
                     let chipStyle = isFemale
                       ? 'bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300'
@@ -453,6 +485,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       chipStyle = isFemale
                         ? 'bg-rose-50/60 dark:bg-slate-800/90 text-rose-700 dark:text-rose-300 hover:bg-rose-100/70 border border-rose-200/50 dark:border-slate-700 shadow-2xs font-extrabold'
                         : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/70 dark:border-indigo-800/60 shadow-2xs font-extrabold';
+                    } else if (isCal) {
+                      chipStyle = 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100 border border-amber-200/60 dark:border-amber-800/40 shadow-2xs font-bold';
                     }
 
                     return (
@@ -464,6 +498,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           if (tag === 'Robin (CR)') setSearchQuery('Robin');
                           else if (tag === 'Komal (CR)') setSearchQuery('Komal');
                           else if (tag === 'Vaibhav Joshi (MFT)') setSearchQuery('Vaibhav Joshi');
+                          else if (tag === '🎉 Holidays') setSearchQuery('Holiday');
+                          else if (tag === '🌴 Diwali Vacation') setSearchQuery('Diwali Vacation');
+                          else if (tag === '⚡ Weekly Tests') setSearchQuery('Weekly Test');
+                          else if (tag === '📋 Submissions') setSearchQuery('Submission');
+                          else if (tag === '🎯 Dean Deadlines') setSearchQuery('Dean');
                           else setSearchQuery(tag);
                         }}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center gap-1.5 ${chipStyle}`}
@@ -481,8 +520,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {/* Results List */}
           {searchQuery.trim() && (
-            <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 mt-2 pr-1 max-h-[60vh] space-y-2">
-              {/* Show matching contacts at top if query matches Robin, Komal, or Vaibhav Joshi */}
+            <div className="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80 mt-2 pr-1 max-h-[60vh] space-y-3">
+              {/* 1. Show matching contacts at top */}
               {matchingContacts.length > 0 && (
                 <div className="pb-2 space-y-2">
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
@@ -498,64 +537,195 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </div>
               )}
 
-              {/* Timetable Items */}
-              {filteredItems.length > 0 ? (
-                filteredItems.map(({ dayKey, dayName, item }, idx) => {
-                  const dayIdx = DAYS.indexOf(dayKey);
-                  return (
-                    <button
-                      key={`${dayKey}-${item.subject}-${idx}`}
-                      id={`search-result-item-${idx}`}
-                      type="button"
-                      onClick={() => {
-                        onSelectResult(dayIdx, item);
-                        onClose();
-                      }}
-                      className="w-full py-3.5 px-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl transition-all group cursor-pointer active:scale-[0.99]"
-                    >
-                      <div className="space-y-1 min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
-                            isFemale
-                              ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
-                              : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
-                          }`}>
-                            {dayName}
-                          </span>
-                          <span className="text-xs text-slate-400 font-medium">
-                            {item.start} - {item.end}
-                          </span>
-                        </div>
-                        <p className={`font-bold text-slate-900 dark:text-white text-sm transition-colors truncate ${
-                          isFemale ? 'group-hover:text-rose-600 dark:group-hover:text-rose-400' : 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
-                        }`}>
-                          {item.subject}
-                        </p>
-                        <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 truncate">
-                          {item.room && (
-                            <span className="flex items-center gap-1">
-                              <MapPin size={12} className={isFemale ? "text-rose-400 shrink-0" : "text-indigo-400 shrink-0"} /> {item.room}
+              {/* 2. Show matching academic calendar events & deadlines */}
+              {matchingCalendarItems.total > 0 && (
+                <div className="pt-2 pb-2 space-y-2">
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                      <CalendarDays size={13} className={isFemale ? "text-rose-500" : "text-indigo-500"} />
+                      <span>Academic Calendar ({matchingCalendarItems.total})</span>
+                    </p>
+                    <span className="text-[10px] text-slate-400 font-semibold">Tap to view in calendar</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {matchingCalendarItems.events.map((ev) => {
+                      let icon = '📅';
+                      let badgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+                      if (ev.type === 'holiday') {
+                        icon = '🎉';
+                        badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+                      } else if (ev.type === 'exam') {
+                        icon = '📝';
+                        badgeColor = 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
+                      } else if (ev.type === 'weekly_test') {
+                        icon = '⚡';
+                        badgeColor = 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300';
+                      } else if (ev.type === 'submission') {
+                        icon = '📋';
+                        badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+                      } else if (ev.type === 'vacation') {
+                        icon = '🌴';
+                        badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+                      } else if (ev.type === 'milestone') {
+                        icon = '🎯';
+                        badgeColor = 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300';
+                      }
+
+                      return (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectCalendarEvent?.(ev);
+                            onClose();
+                          }}
+                          className="w-full p-3 rounded-2xl bg-slate-50 hover:bg-slate-100/90 dark:bg-slate-800/50 dark:hover:bg-slate-800 transition-all text-left flex items-start justify-between gap-2.5 cursor-pointer group active:scale-[0.99] border border-slate-200/60 dark:border-slate-800"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-base">{icon}</span>
+                              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${badgeColor}`}>
+                                {ev.badgeText || ev.type}
+                              </span>
+                              <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+                                {ev.date}
+                              </span>
+                              {ev.weekNumber && (
+                                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-1.5 py-0.2 rounded-md">
+                                  Week {ev.weekNumber}
+                                </span>
+                              )}
+                            </div>
+                            <h4 className={`text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate ${
+                              isFemale ? 'group-hover:text-rose-600' : 'group-hover:text-indigo-600'
+                            }`}>
+                              {ev.title}
+                            </h4>
+                            {ev.description && (
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                                {ev.description}
+                              </p>
+                            )}
+                          </div>
+                          <ArrowRight size={15} className={`shrink-0 mt-1.5 transition-colors ${
+                            isFemale ? 'text-slate-300 group-hover:text-rose-500' : 'text-slate-300 group-hover:text-indigo-500'
+                          }`} />
+                        </button>
+                      );
+                    })}
+
+                    {matchingCalendarItems.notes.map((note) => (
+                      <button
+                        key={note.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectCalendarEvent?.({
+                            id: note.id,
+                            title: note.title,
+                            date: note.dateIso || '2026-11-28',
+                            type: 'milestone',
+                            badgeText: 'Dean Deadline',
+                            description: note.description
+                          });
+                          onClose();
+                        }}
+                        className="w-full p-3 rounded-2xl bg-purple-50/80 hover:bg-purple-100/70 dark:bg-purple-950/30 dark:hover:bg-purple-950/50 border border-purple-200/60 dark:border-purple-800/40 transition-all text-left flex items-start justify-between gap-2.5 cursor-pointer group active:scale-[0.99]"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-base">🎯</span>
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-200 text-purple-900 dark:bg-purple-900 dark:text-purple-200">
+                              Dean Deadline
                             </span>
-                          )}
-                          {item.teacher && (
-                            <span className="flex items-center gap-1 truncate">
-                              <User size={12} className="shrink-0" /> {item.teacher}
+                            <span className="text-[11px] font-extrabold text-purple-700 dark:text-purple-300">
+                              {note.dateText}
                             </span>
-                          )}
+                          </div>
+                          <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate group-hover:text-purple-600">
+                            {note.title}
+                          </h4>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                            {note.description}
+                          </p>
                         </div>
-                      </div>
-                      <ArrowRight size={16} className={`transition-colors shrink-0 ml-2 ${
-                        isFemale ? 'text-slate-300 group-hover:text-rose-500' : 'text-slate-300 group-hover:text-indigo-500'
-                      }`} />
-                    </button>
-                  );
-                })
-              ) : matchingContacts.length === 0 ? (
-                <div className="py-12 text-center text-slate-400">
-                  <p className="text-sm font-bold text-slate-600 dark:text-slate-300">No classes or contacts matching "{searchQuery}"</p>
-                  <p className="text-xs mt-1">Try searching by subject name, code, teacher, or classroom.</p>
+                        <ArrowRight size={15} className="text-purple-300 group-hover:text-purple-600 shrink-0 mt-1.5 transition-colors" />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ) : null}
+              )}
+
+              {/* 3. Timetable Items */}
+              {filteredItems.length > 0 && (
+                <div className="pt-2 space-y-1.5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
+                    Timetable & Classes ({filteredItems.length})
+                  </p>
+                  {filteredItems.map(({ dayKey, dayName, item }, idx) => {
+                    const dayIdx = DAYS.indexOf(dayKey);
+                    return (
+                      <button
+                        key={`${dayKey}-${item.subject}-${idx}`}
+                        id={`search-result-item-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          onSelectResult(dayIdx, item);
+                          onClose();
+                        }}
+                        className="w-full py-3.5 px-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl transition-all group cursor-pointer active:scale-[0.99]"
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                              isFemale
+                                ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400'
+                                : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+                            }`}>
+                              {dayName}
+                            </span>
+                            <span className="text-xs text-slate-400 font-medium">
+                              {item.start} - {item.end}
+                            </span>
+                          </div>
+                          <p className={`font-bold text-slate-900 dark:text-white text-sm transition-colors truncate ${
+                            isFemale ? 'group-hover:text-rose-600 dark:group-hover:text-rose-400' : 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400'
+                          }`}>
+                            {item.subject}
+                          </p>
+                          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {item.room && (
+                              <span className="flex items-center gap-1">
+                                <MapPin size={12} className={isFemale ? "text-rose-400 shrink-0" : "text-indigo-400 shrink-0"} /> {item.room}
+                              </span>
+                            )}
+                            {item.teacher && (
+                              <span className="flex items-center gap-1 truncate">
+                                <User size={12} className="shrink-0" /> {item.teacher}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <ArrowRight size={16} className={`transition-colors shrink-0 ml-2 ${
+                          isFemale ? 'text-slate-300 group-hover:text-rose-500' : 'text-slate-300 group-hover:text-indigo-500'
+                        }`} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Empty State */}
+              {matchingContacts.length === 0 && matchingCalendarItems.total === 0 && filteredItems.length === 0 && (
+                <div className="py-12 text-center text-slate-400 space-y-1">
+                  <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                    No classes, contacts, or calendar events matching "{searchQuery}"
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Try searching by subject name (MIS, PPS, EEE), faculty, CRs, holiday, exam, or test.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </motion.div>

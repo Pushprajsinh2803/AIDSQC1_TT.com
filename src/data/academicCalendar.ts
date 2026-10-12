@@ -826,3 +826,99 @@ export function getUpcomingMilestone(currentDate: Date = new Date()): { event: C
     daysLeft
   };
 }
+
+export const MONTH_NAMES_MAP: Record<string, string[]> = {
+  '07': ['july', 'jul'],
+  '08': ['august', 'aug'],
+  '09': ['september', 'sep', 'sept'],
+  '10': ['october', 'oct'],
+  '11': ['november', 'nov'],
+  '12': ['december', 'dec'],
+  '01': ['january', 'jan']
+};
+
+export function matchesCalendarQuery(
+  item: {
+    title: string;
+    description?: string;
+    badgeText?: string;
+    type?: string;
+    date?: string;
+    dateText?: string;
+    category?: string;
+    weekNumber?: number;
+  },
+  rawQuery: string
+): boolean {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return true;
+
+  // 1. Title match
+  if (item.title && item.title.toLowerCase().includes(q)) return true;
+
+  // 2. Description match
+  if (item.description && item.description.toLowerCase().includes(q)) return true;
+
+  // 3. Badge text match
+  if (item.badgeText && item.badgeText.toLowerCase().includes(q)) return true;
+
+  // 4. Date text (e.g. "28th Nov, 2026")
+  if (item.dateText && item.dateText.toLowerCase().includes(q)) return true;
+
+  // 5. Week number match (e.g. "week 6" or "w6")
+  if (item.weekNumber) {
+    const weekStr = `week ${item.weekNumber}`;
+    const shortWeekStr = `w${item.weekNumber}`;
+    if (weekStr.includes(q) || shortWeekStr.includes(q) || q === String(item.weekNumber)) {
+      return true;
+    }
+  }
+
+  // 6. Type & category match (with human friendly aliases)
+  const typeStr = (item.type || item.category || '').toLowerCase();
+  const humanType = typeStr.replace(/_/g, ' ');
+  if (typeStr.includes(q) || humanType.includes(q)) return true;
+
+  // 7. Keyword Aliases:
+  // "holiday" matches vacation / holiday
+  if ((q === 'holiday' || q === 'holidays') && (typeStr === 'vacation' || typeStr === 'holiday')) return true;
+  // "vacation" / "break"
+  if ((q === 'vacation' || q === 'vacations' || q === 'break') && (typeStr === 'vacation' || typeStr === 'holiday')) return true;
+  // "test" / "quiz" / "assessment"
+  if ((q === 'test' || q === 'tests' || q === 'quiz' || q === 'assessment') && (typeStr === 'weekly_test' || item.title.toLowerCase().includes('test'))) return true;
+  // "weekly" / "weekly test"
+  if (q.startsWith('week') && typeStr === 'weekly_test') return true;
+  // "exam" / "exams" / "mid sem" / "ese"
+  if ((q === 'exam' || q === 'exams' || q === 'mid sem' || q === 'midsem' || q === 'ese') && (typeStr === 'exam' || item.title.toLowerCase().includes('exam') || item.title.toLowerCase().includes('mid sem'))) return true;
+  // "submission" / "submissions" / "term work" / "tw"
+  if ((q === 'submission' || q === 'submissions' || q === 'term work' || q === 'tw' || q === 'file') && (typeStr === 'submission' || item.title.toLowerCase().includes('submission') || item.title.toLowerCase().includes('t/w'))) return true;
+  // "dean" / "principal" / "hod" / "deadline"
+  if ((q === 'dean' || q === 'principal' || q === 'hod' || q === 'deadline' || q === 'locking') && (item.title.toLowerCase().includes(q) || (item.badgeText && item.badgeText.toLowerCase().includes(q)))) return true;
+
+  // 8. Date matching (e.g. "2026-10-02" matching "10", "oct", "october", "friday", "fri")
+  if (item.date) {
+    if (item.date.includes(q)) return true;
+    const parts = item.date.split('-');
+    if (parts.length === 3) {
+      const monthPart = parts[1];
+      const monthAliases = MONTH_NAMES_MAP[monthPart] || [];
+      if (monthAliases.some(m => q.includes(m) || m.includes(q))) return true;
+
+      // Day match (e.g. "15" or "02")
+      const dayPart = parts[2];
+      const numDay = String(parseInt(dayPart, 10));
+      if (q === dayPart || q === numDay) return true;
+
+      // Day of week match
+      try {
+        const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const dayName = d.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+        const dayShort = d.toLocaleDateString('en-US', { weekday: 'short' }).toLowerCase();
+        if (dayName.includes(q) || dayShort.includes(q)) return true;
+      } catch {}
+    }
+  }
+
+  return false;
+}
+
