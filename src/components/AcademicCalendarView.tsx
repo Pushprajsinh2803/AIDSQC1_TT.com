@@ -29,7 +29,6 @@ import {
   CALENDAR_EVENTS, 
   ACADEMIC_WEEKS, 
   CalendarEvent, 
-  CalendarEventType,
   getEventsForDate,
   getUpcomingMilestone
 } from '../data/academicCalendar';
@@ -82,8 +81,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
     return `${y}-${m}-${d}`;
   });
 
-  // Filter for events
-  const [selectedEventType, setSelectedEventType] = useState<CalendarEventType | 'all'>('all');
+  // Search for events in Milestones tab
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedDayEvents, setSelectedDayEvents] = useState<{ dateIso: string; events: CalendarEvent[] } | null>(null);
 
@@ -222,27 +220,18 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
 
   // Filtered events for Milestones tab
   const filteredEvents = useMemo(() => {
+    if (!searchQuery.trim()) return CALENDAR_EVENTS;
+    const q = searchQuery.toLowerCase().trim();
     return CALENDAR_EVENTS.filter(e => {
-      const matchesType = selectedEventType === 'all' || e.type === selectedEventType;
-      const matchesSearch = searchQuery.trim() === '' || 
-        e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (e.description && e.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (e.badgeText && e.badgeText.toLowerCase().includes(searchQuery.toLowerCase()));
-      return matchesType && matchesSearch;
+      return (
+        e.title.toLowerCase().includes(q) ||
+        (e.description && e.description.toLowerCase().includes(q)) ||
+        (e.badgeText && e.badgeText.toLowerCase().includes(q)) ||
+        e.type.toLowerCase().includes(q) ||
+        e.date.toLowerCase().includes(q)
+      );
     });
-  }, [selectedEventType, searchQuery]);
-
-  // Event category counts
-  const eventCounts = useMemo(() => {
-    return {
-      all: CALENDAR_EVENTS.length,
-      exam: CALENDAR_EVENTS.filter(e => e.type === 'exam').length,
-      holiday: CALENDAR_EVENTS.filter(e => e.type === 'holiday' || e.type === 'vacation').length,
-      weekly_test: CALENDAR_EVENTS.filter(e => e.type === 'weekly_test').length,
-      submission: CALENDAR_EVENTS.filter(e => e.type === 'submission').length,
-      milestone: CALENDAR_EVENTS.filter(e => e.type === 'milestone').length
-    };
-  }, []);
+  }, [searchQuery]);
 
   // Determine current active academic week
   const currentWeekNumber = useMemo(() => {
@@ -776,44 +765,30 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
         </div>
       )}
 
-      {/* TAB 3: KEY MILESTONES & EXAMS WITH MOBILE SEARCH & CATEGORIES */}
+      {/* TAB 3: KEY MILESTONES & EXAMS WITH SEARCH */}
       {activeTab === 'milestones' && (
         <div className="space-y-4">
-          {/* Search & Category Filter Pills */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs">
+          {/* Instant Search Bar */}
+          <div className="flex items-center gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs">
             <div className="relative flex-1">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search exams, tests, holidays..."
+                placeholder="Search milestones, exams, holidays, submissions..."
                 className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-800 dark:text-white placeholder-slate-400 border border-transparent focus:border-indigo-500 focus:outline-hidden"
               />
             </div>
-
-            {/* Filter Pills with Counts */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-              {(['all', 'exam', 'holiday', 'weekly_test', 'submission', 'milestone'] as (CalendarEventType | 'all')[]).map(type => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => setSelectedEventType(type)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold capitalize transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
-                    selectedEventType === type
-                      ? 'bg-indigo-600 text-white shadow-xs'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <span>{type === 'all' ? 'All' : type.replace('_', ' ')}</span>
-                  <span className={`text-[9px] px-1.5 py-0.2 rounded-full ${
-                    selectedEventType === type ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'
-                  }`}>
-                    {eventCounts[type]}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-xs px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold transition-colors cursor-pointer shrink-0"
+              >
+                Clear
+              </button>
+            )}
           </div>
 
           {/* Official Administrative Milestones Card */}
@@ -834,67 +809,80 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
           </div>
 
           {/* Filtered Events Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filteredEvents.map(ev => {
-              let icon = '📅';
-              let badgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
-              if (ev.type === 'holiday') {
-                icon = '🎉';
-                badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
-              } else if (ev.type === 'exam') {
-                icon = '📝';
-                badgeColor = 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
-              } else if (ev.type === 'weekly_test') {
-                icon = '⚡';
-                badgeColor = 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300';
-              } else if (ev.type === 'submission') {
-                icon = '📋';
-                badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-              } else if (ev.type === 'milestone') {
-                icon = '🎯';
-                badgeColor = 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300';
-              }
+          {filteredEvents.length === 0 ? (
+            <div className="p-8 text-center rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs space-y-2">
+              <p className="font-bold text-slate-700 dark:text-slate-300">No events found matching "{searchQuery}"</p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-xs text-indigo-600 dark:text-indigo-400 font-extrabold hover:underline cursor-pointer"
+              >
+                Clear search to view all {CALENDAR_EVENTS.length} events
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {filteredEvents.map(ev => {
+                let icon = '📅';
+                let badgeColor = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+                if (ev.type === 'holiday') {
+                  icon = '🎉';
+                  badgeColor = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+                } else if (ev.type === 'exam') {
+                  icon = '📝';
+                  badgeColor = 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
+                } else if (ev.type === 'weekly_test') {
+                  icon = '⚡';
+                  badgeColor = 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300';
+                } else if (ev.type === 'submission') {
+                  icon = '📋';
+                  badgeColor = 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+                } else if (ev.type === 'milestone') {
+                  icon = '🎯';
+                  badgeColor = 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300';
+                }
 
-              return (
-                <motion.div
-                  key={ev.id}
-                  whileHover={{ y: -2 }}
-                  onClick={(e) => {
-                    triggerPhysicsBurst(e);
-                    setSelectedDayEvents({ dateIso: ev.date, events: [ev] });
-                  }}
-                  className="p-4 rounded-3xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-400 transition-all cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-xl">{icon}</span>
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${badgeColor}`}>
-                        {ev.badgeText || ev.type}
-                      </span>
+                return (
+                  <motion.div
+                    key={ev.id}
+                    whileHover={{ y: -2 }}
+                    onClick={(e) => {
+                      triggerPhysicsBurst(e);
+                      setSelectedDayEvents({ dateIso: ev.date, events: [ev] });
+                    }}
+                    className="p-4 rounded-3xl bg-white/85 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-xs hover:border-indigo-400 transition-all cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-xl">{icon}</span>
+                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${badgeColor}`}>
+                          {ev.badgeText || ev.type}
+                        </span>
+                      </div>
+                      <h3 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white leading-tight">
+                        {ev.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                        {ev.description}
+                      </p>
                     </div>
-                    <h3 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white leading-tight">
-                      {ev.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                      {ev.description}
-                    </p>
-                  </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Clock size={12} />
-                      {ev.date}
-                    </span>
-                    {ev.weekNumber && (
-                      <span className="text-indigo-600 dark:text-indigo-400">
-                        Week {ev.weekNumber}
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <Clock size={12} />
+                        {ev.date}
                       </span>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
+                      {ev.weekNumber && (
+                        <span className="text-indigo-600 dark:text-indigo-400">
+                          Week {ev.weekNumber}
+                        </span>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
