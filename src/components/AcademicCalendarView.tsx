@@ -41,7 +41,7 @@ interface AcademicCalendarViewProps {
   now?: Date;
 }
 
-type CalendarTab = 'grid' | 'weeks' | 'milestones' | 'circular';
+type CalendarTab = 'grid' | 'weeks' | 'milestones';
 
 interface Particle {
   id: number;
@@ -86,7 +86,6 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
   const [selectedEventType, setSelectedEventType] = useState<CalendarEventType | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedDayEvents, setSelectedDayEvents] = useState<{ dateIso: string; events: CalendarEvent[] } | null>(null);
-  const [isCircularModalOpen, setIsCircularModalOpen] = useState<boolean>(false);
 
   // Interactive Physics Particles
   const [particles, setParticles] = useState<Particle[]>([]);
@@ -341,20 +340,8 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Action & Milestone Card */}
+          {/* Quick Milestone Card */}
           <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0 pt-1 md:pt-0">
-            <button
-              type="button"
-              onClick={(e) => {
-                triggerPhysicsBurst(e);
-                setIsCircularModalOpen(true);
-              }}
-              className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-xs font-bold text-white border border-white/20 backdrop-blur-md flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:border-white/40 group"
-            >
-              <FileText size={15} className="text-amber-300 group-hover:scale-110 transition-transform" />
-              <span>Official Signed Circular</span>
-              <ExternalLink size={13} className="opacity-70" />
-            </button>
 
             {upcomingMilestone && (
               <div className="p-3 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 backdrop-blur-md flex items-center gap-3 shadow-md">
@@ -434,21 +421,6 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
             <span>Milestones</span>
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              triggerPhysicsBurst(e);
-              setActiveTab('circular');
-            }}
-            className={`flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs font-black tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-              activeTab === 'circular'
-                ? (isFemale ? 'bg-rose-500 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-xs')
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <FileText size={14} />
-            <span>Document</span>
-          </button>
         </div>
 
         {/* Jump to Today Button */}
@@ -926,49 +898,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
         </div>
       )}
 
-      {/* TAB 4: ORIGINAL DOCUMENT PREVIEW (HIGH RESOLUTION & MOBILE FRIENDLY) */}
-      {activeTab === 'circular' && (
-        <div className="bg-white/85 dark:bg-slate-900/90 rounded-3xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                Official Parul University Scanned Circular
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Official signed academic timetable document from Dean - Faculty of Engineering & Technology.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={ACADEMIC_YEAR_INFO.circularImagePath}
-                download="Parul_Academic_Calendar_2026-27.jpeg"
-                className="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
-              >
-                <Download size={14} />
-                <span>Download</span>
-              </a>
-              <a
-                href={ACADEMIC_YEAR_INFO.circularImagePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5 cursor-pointer transition-all"
-              >
-                <ExternalLink size={14} />
-                <span>Full Resolution</span>
-              </a>
-            </div>
-          </div>
 
-          <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-inner max-h-[78vh] flex justify-center bg-slate-950 p-2 sm:p-4">
-            <img 
-              src={ACADEMIC_YEAR_INFO.circularImagePath} 
-              alt="Parul University Academic Calendar 2026-27"
-              className="w-full max-w-xl object-contain rounded-xl hover:scale-102 transition-transform duration-300 cursor-zoom-in"
-              onClick={() => setIsCircularModalOpen(true)}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Day Events Popover / Modal (Responsive Mobile Bottom-Sheet & Tablet Dialog) */}
       <AnimatePresence>
@@ -1033,56 +963,6 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Official Circular High-Res Modal */}
-      <AnimatePresence>
-        {isCircularModalOpen && (
-          <div 
-            className="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-6 animate-in fade-in duration-200"
-            onClick={() => setIsCircularModalOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-slate-900 rounded-3xl p-3 sm:p-5 max-w-4xl w-full shadow-2xl border border-slate-800 relative flex flex-col max-h-[95vh]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
-                <div className="flex items-center gap-2 text-white">
-                  <FileText size={18} className="text-amber-400" />
-                  <span className="font-black text-xs sm:text-base">Parul University Academic Circular 2026-27</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={ACADEMIC_YEAR_INFO.circularImagePath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
-                    title="Open full size in new tab"
-                  >
-                    <ExternalLink size={16} />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setIsCircularModalOpen(false)}
-                    className="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex-1 overflow-auto rounded-2xl bg-black flex items-center justify-center p-1 sm:p-3">
-                <img 
-                  src={ACADEMIC_YEAR_INFO.circularImagePath} 
-                  alt="Official Academic Calendar Circular"
-                  className="max-h-full max-w-full object-contain rounded-lg"
-                />
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };
