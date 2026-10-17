@@ -24,7 +24,6 @@ export const CalendarUploadModal: React.FC<CalendarUploadModalProps> = ({
 }) => {
   const isFemale = genderMode === 'female';
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -36,13 +35,6 @@ export const CalendarUploadModal: React.FC<CalendarUploadModalProps> = ({
       const file = e.target.files[0];
       setSelectedFile(file);
       setErrorMessage(null);
-      if (file.type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = () => setPreviewUrl(reader.result as string);
-        reader.readAsDataURL(file);
-      } else {
-        setPreviewUrl(null);
-      }
     }
   };
 
@@ -160,11 +152,9 @@ export const CalendarUploadModal: React.FC<CalendarUploadModalProps> = ({
           ) : (
             <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                {previewUrl ? (
-                  <img src={previewUrl} alt="Preview" className="w-12 h-12 rounded-xl object-cover" />
-                ) : (
-                  <FileText size={24} className="text-rose-500 ml-2" />
-                )}
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <FileText size={22} />
+                </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-black text-xs text-slate-900 dark:text-white truncate">
                     {selectedFile.name}
@@ -177,7 +167,6 @@ export const CalendarUploadModal: React.FC<CalendarUploadModalProps> = ({
                   type="button"
                   onClick={() => {
                     setSelectedFile(null);
-                    setPreviewUrl(null);
                   }}
                   className="text-xs text-slate-400 hover:text-rose-500 cursor-pointer"
                 >
