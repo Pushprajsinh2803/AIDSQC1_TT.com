@@ -55,7 +55,7 @@ export const TimetableCard: React.FC<TimetableCardProps> = ({
   const isCurrent = status === 'current';
   const isCompleted = status === 'completed' && !isBreak;
 
-  // Resolve item based on selected batch (QC 1.1 or QC 1.2 or ALL)
+  // Resolve item based on selected batch (e.g. Batch 1, Batch 2, or ALL)
   const resolved = resolveItemForBatch(item, userBatch);
   const otherBatch = item.batches?.find(b => b.id !== userBatch);
 

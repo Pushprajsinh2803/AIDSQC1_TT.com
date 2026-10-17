@@ -315,7 +315,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
             </h1>
             
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">
-              Faculty of Engineering & Technology — 1B_CSE-AIDS QC 1 (Semester I & Lateral Entry III)
+              Parul University · Academic Calendar (Academic Year 2026-27)
             </p>
 
             {/* Semester Progress Bar */}
@@ -681,7 +681,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
               </div>
             ) : (
               <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-                No special academic exams or holidays scheduled on this day. Standard classes and lab sessions run according to your Section QC 1 timetable.
+                No special academic exams or holidays scheduled on this day. Standard classes and lab sessions run according to your timetable.
               </p>
             )}
           </div>
@@ -692,7 +692,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
       {activeTab === 'weeks' && (
         <div className="space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/60 dark:border-indigo-900/40 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
-            <span className="leading-snug">Official 24-Week Structure for CSE-AIDS QC 1 (July 2026 to January 2027)</span>
+            <span className="leading-snug">Official 24-Week Academic Structure (July 2026 to January 2027)</span>
             <span className="self-start sm:self-auto font-black px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] shadow-2xs">
               Current Week: {currentWeekNumber} Active
             </span>

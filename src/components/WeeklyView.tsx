@@ -61,6 +61,22 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
     return getSaturdayInfo(saturdayDate);
   }, [saturdayDate]);
 
+  const availableBatches = useMemo(() => {
+    const batchSet = new Set<string>();
+    DAYS.forEach(day => {
+      const items = uploadedSchedule?.classes?.[day] || TIMETABLE_DATA[day] || [];
+      items.forEach(item => {
+        item.batches?.forEach(b => {
+          if (b.id) batchSet.add(b.id);
+        });
+      });
+    });
+    if (batchSet.size > 0) {
+      return ['ALL', ...Array.from(batchSet)];
+    }
+    return ['ALL', 'Batch 1', 'Batch 2'];
+  }, [uploadedSchedule]);
+
   const currentDayKey = DAYS[selectedDayIdx];
 
   // Resolve target date for the selected day of the week
@@ -103,17 +119,15 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
-                  {isExamMode 
-                    ? 'Mid Sem Exam Schedule' 
-                    : isCseAids6Mode 
-                      ? 'Division 1B_CSE-AIDS 6 Schedule' 
-                      : 'Weekly Schedule'}
+                  {effectiveExamMode 
+                    ? (uploadedSchedule?.title || 'Semester Exam Schedule') 
+                    : (uploadedSchedule?.title || 'Weekly Class Schedule')}
                 </h2>
                 {onOpenEligibilityModal && (
                   <button
                     type="button"
                     onClick={onOpenEligibilityModal}
-                    className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full"
+                    className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full"
                     title="Change timetable status"
                   >
                     Switch ↺
@@ -121,11 +135,9 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isExamMode 
-                  ? 'Eligible Students · 24 Sep – 02 Oct 2026 (02:45 PM – 04:15 PM)' 
-                  : isCseAids6Mode 
-                    ? 'Non-Eligible Students · Section 1B_CSE-AIDS 6 (Mon – Sat)' 
-                    : 'CSE-AIDS · Section QC 1 (Mon – Sat)'}
+                {effectiveExamMode 
+                  ? (uploadedSchedule?.notes || 'University Examination Datesheet & Halls') 
+                  : (uploadedSchedule?.section || 'Parul University · Universal Timetable')}
               </p>
             </div>
           </div>
@@ -185,7 +197,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
             {!effectiveExamMode && (
               <div className="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
                 <Layers size={13} className="text-slate-400 ml-1 mr-0.5" />
-                {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+                {availableBatches.map(b => (
                   <button
                     key={b}
                     id={`batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
@@ -193,7 +205,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                     onClick={() => onChangeUserBatch(b)}
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                       userBatch === b
-                        ? 'bg-indigo-600 text-white shadow-xs'
+                        ? 'bg-emerald-600 text-white shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -267,7 +279,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
           : MID_SEM_EXAMS_LIST;
         const examTitle = (uploadedSchedule?.type === 'exam' && uploadedSchedule.title)
           ? uploadedSchedule.title
-          : 'Mid Semester Examinations (AIDS QC)';
+          : 'Semester Examinations';
         const examSubtitle = (uploadedSchedule?.type === 'exam' && uploadedSchedule.notes)
           ? uploadedSchedule.notes
           : 'All examination papers are held from 02:45 PM to 04:15 PM (1 Hour 30 Minutes). Report 30 minutes prior.';

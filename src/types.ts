@@ -2,11 +2,18 @@ export type ClassType = 'Lecture' | 'Lab' | 'Tutorial' | 'Break' | 'Self' | 'Hol
 
 export type GenderMode = 'male' | 'female';
 
-export type BatchPreference = 'ALL' | 'QC 1.1' | 'QC 1.2';
+export type BatchPreference = 'ALL' | 'Batch 1' | 'Batch 2' | string;
 export type ClassStatus = 'completed' | 'current' | 'upcoming';
 
 export type ExamEligibility = 'eligible' | 'non-eligible';
-export type ScheduleMode = 'exam' | 'cse_aids_6' | 'regular_qc1';
+export type ScheduleMode = 'exam' | 'regular' | 'cse_aids_6' | 'regular_qc1' | string;
+
+export interface ExtractedTeacher {
+  name: string;
+  subjects: string[];
+  rooms: string[];
+  itemCount: number;
+}
 
 export interface BatchInfo {
   id: string;

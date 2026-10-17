@@ -47,6 +47,20 @@ export const TodayView: React.FC<TodayViewProps> = ({
     return resolveItemForBatch(nextClass, userBatch);
   }, [nextClass, userBatch]);
 
+  // Compute available batches dynamically from schedule items
+  const availableBatches = React.useMemo(() => {
+    const batchSet = new Set<string>();
+    scheduleItems.forEach(item => {
+      item.batches?.forEach(b => {
+        if (b.id) batchSet.add(b.id);
+      });
+    });
+    if (batchSet.size > 0) {
+      return ['ALL', ...Array.from(batchSet)];
+    }
+    return ['ALL', 'Batch 1', 'Batch 2'];
+  }, [scheduleItems]);
+
   // Compute countdown to next class
   const nextClassCountdown = React.useMemo(() => {
     if (!nextClass) return null;
@@ -112,7 +126,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div className="flex items-center self-start sm:self-auto gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
             <Layers size={13} className="text-slate-400 ml-1.5 mr-0.5" />
             <span className="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Batch:</span>
-            {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+            {availableBatches.map(b => (
               <button
                 key={b}
                 id={`today-batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
@@ -120,7 +134,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 onClick={() => onChangeUserBatch(b)}
                 className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   userBatch === b
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -194,7 +208,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       <Layers size={11} /> Realtime Lab Batches:
                     </span>
                     <div className="flex gap-1 bg-black/30 p-0.5 rounded-xl">
-                      {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+                      {availableBatches.map(b => (
                         <button
                           key={b}
                           type="button"

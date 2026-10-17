@@ -79,31 +79,23 @@ export const Header: React.FC<HeaderProps> = ({
                   id="header-timetable-mode-badge"
                   onClick={onOpenEligibilityModal}
                   className={`text-[9px] sm:text-[10px] font-black uppercase px-1.5 sm:px-2 py-0.5 rounded-full border cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-1 shrink-0 ${
-                    activeScheduleMode === 'exam'
+                    scheduleType === 'exam' || activeScheduleMode === 'exam'
                       ? 'bg-rose-500 text-white border-rose-500 shadow-2xs'
-                      : activeScheduleMode === 'cse_aids_6'
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      : 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
                   }`}
-                  title="Tap to switch between Exam, Division, or Regular schedule"
+                  title="Timetable Mode"
                 >
-                  <span className="sm:hidden">
-                    {activeScheduleMode === 'exam' ? '🎯 Exams' : activeScheduleMode === 'cse_aids_6' ? '📚 Div 6' : 'QC 1'}
+                  <span>
+                    {scheduleType === 'exam' || activeScheduleMode === 'exam' ? '🎯 Exam Mode' : '📅 Class Mode'}
                   </span>
-                  <span className="hidden sm:inline">
-                    {activeScheduleMode === 'exam' ? '🎯 Mid Sem' : activeScheduleMode === 'cse_aids_6' ? '📚 CSE-AIDS 6' : 'QC 1'}
-                  </span>
-                  <span className="text-[7px] sm:text-[8px] opacity-75">▼</span>
                 </button>
               )}
             </div>
 
             <p id="app-subtitle" className="hidden xs:block text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
               {scheduleTitle || (activeScheduleMode === 'exam' 
-                ? 'Mid Sem Exams (24 Sep – 02 Oct)' 
-                : activeScheduleMode === 'cse_aids_6' 
-                  ? 'Division 1B_CSE-AIDS 6' 
-                  : 'CSE-AIDS · Section QC 1')}
+                ? 'Semester Examination Schedule' 
+                : 'Parul University · Universal Timetable')}
             </p>
           </div>
         </div>

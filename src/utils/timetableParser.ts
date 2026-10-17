@@ -1,163 +1,41 @@
 import { DayKey, TimetableItem, UploadedSchedule, UploadedExamItem } from '../types';
-import { TIMETABLE_DATA, MID_SEM_EXAMS_LIST } from '../data/timetable';
+import { TIMETABLE_DATA, MID_SEM_EXAMS_LIST, extractTeachersFromSchedule } from '../data/timetable';
+
+export { extractTeachersFromSchedule };
 
 const STORAGE_KEY = 'pu_user_uploaded_schedule';
 
+const sampleClassPreset: UploadedSchedule = {
+  id: 'preset-sample-class',
+  version: 1,
+  type: 'class',
+  title: 'Sample Degree Timetable',
+  section: 'Division A · Universal',
+  notes: 'Universal Weekly Timetable · Lectures & Laboratories',
+  classes: TIMETABLE_DATA,
+  createdAt: Date.now()
+};
+
+const sampleExamPreset: UploadedSchedule = {
+  id: 'preset-sample-exam',
+  version: 1,
+  type: 'exam',
+  title: 'University Semester Examination',
+  section: 'Semester Examination',
+  notes: 'Official University Examination Datesheet · 02:45 PM to 04:15 PM · Examination Block A',
+  createdAt: Date.now(),
+  exams: MID_SEM_EXAMS_LIST
+};
+
 /**
- * High-quality presets available for instant 1-click preview
+ * Clean universal presets available for instant 1-click preview
  */
 export const PRESETS: Record<string, UploadedSchedule> = {
-  qc1: {
-    id: 'preset-qc1',
-    version: 1,
-    type: 'class',
-    title: 'CSE-AIDS Section QC 1',
-    section: 'Section QC 1',
-    notes: 'Official Academic Timetable · Semester 1 & 2',
-    classes: TIMETABLE_DATA,
-    createdAt: Date.now()
-  },
-  qc2: {
-    id: 'preset-qc2',
-    version: 1,
-    type: 'class',
-    title: 'CSE-AIDS Section QC 2',
-    section: 'Section QC 2',
-    notes: 'Section QC 2 Schedule · Semester 1 & 2',
-    createdAt: Date.now(),
-    classes: {
-      monday: [
-        { start: '09:30', end: '10:25', subject: 'Calculus', type: 'Lecture', room: 'N-208', teacher: 'Calculus Faculty' },
-        { start: '10:25', end: '11:20', subject: 'PPS', type: 'Lecture', room: 'N-208', teacher: 'PPS Faculty' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '12:55', subject: 'WD', type: 'Lecture', room: 'N-208', teacher: 'Binisha Makwana' },
-        { start: '12:55', end: '13:50', subject: 'EEE', type: 'Lecture', room: 'N-208', teacher: 'Zankana Joshi' },
-        { start: '13:50', end: '14:30', subject: 'RECESS', type: 'Break' },
-        { start: '14:30', end: '16:20', subject: 'PPS Lab (QC 2.1) / WD Lab (QC 2.2)', type: 'Lab', room: 'Lab 4 / Lab 7' }
-      ],
-      tuesday: [
-        { start: '09:30', end: '10:25', subject: 'MIS 1', type: 'Lecture', room: 'N-208', teacher: 'Rajesh Salvi' },
-        { start: '10:25', end: '11:20', subject: 'PE', type: 'Lecture', room: 'N-208', teacher: 'Rahul Moud' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '13:50', subject: 'EEE Lab (QC 2.1) / PE Lab (QC 2.2)', type: 'Lab', room: 'EEE Lab / Lab 2' },
-        { start: '13:50', end: '14:30', subject: 'RECESS', type: 'Break' },
-        { start: '14:30', end: '15:25', subject: 'Library / Self-Study', type: 'Self', room: 'Central Library' }
-      ],
-      wednesday: [
-        { start: '09:30', end: '10:25', subject: 'WD', type: 'Lecture', room: 'N-208', teacher: 'Binisha Makwana' },
-        { start: '10:25', end: '11:20', subject: 'EEE', type: 'Lecture', room: 'N-208', teacher: 'Zankana Joshi' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '13:50', subject: 'WD Lab (QC 2.1) / PPS Lab (QC 2.2)', type: 'Lab', room: 'Lab 7 / Lab 4' },
-        { start: '13:50', end: '14:30', subject: 'RECESS', type: 'Break' },
-        { start: '14:30', end: '16:20', subject: 'SPORTS & CULTURAL', type: 'Break', room: 'Sports Complex' }
-      ],
-      thursday: [
-        { start: '09:30', end: '10:25', subject: 'Calculus', type: 'Lecture', room: 'N-208', teacher: 'Calculus Faculty' },
-        { start: '10:25', end: '11:20', subject: 'MIS 1', type: 'Lecture', room: 'N-208', teacher: 'Rajesh Salvi' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '12:55', subject: 'PE', type: 'Lecture', room: 'N-208', teacher: 'Rahul Moud' },
-        { start: '12:55', end: '13:50', subject: 'PPS', type: 'Lecture', room: 'N-208', teacher: 'PPS Faculty' },
-        { start: '13:50', end: '14:30', subject: 'RECESS', type: 'Break' },
-        { start: '14:30', end: '16:20', subject: 'AI Project Mentoring', type: 'Self', room: 'Lab 9' }
-      ],
-      friday: [
-        { start: '09:30', end: '10:25', subject: 'PE', type: 'Lecture', room: 'N-208', teacher: 'Rahul Moud' },
-        { start: '10:25', end: '11:20', subject: 'Calculus', type: 'Lecture', room: 'N-208', teacher: 'Calculus Faculty' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '13:50', subject: 'PE Lab (QC 2.1) / EEE Lab (QC 2.2)', type: 'Lab', room: 'Lab 2 / EEE Lab' },
-        { start: '13:50', end: '14:30', subject: 'RECESS', type: 'Break' },
-        { start: '14:30', end: '15:25', subject: 'Mentor-Mentee Interaction', type: 'Lecture', room: 'N-208' }
-      ],
-      saturday: [
-        { start: '09:30', end: '10:25', subject: 'MIS 1', type: 'Lecture', room: 'N-208', teacher: 'Rajesh Salvi' },
-        { start: '10:25', end: '11:20', subject: 'WD', type: 'Lecture', room: 'N-208', teacher: 'Binisha Makwana' },
-        { start: '11:20', end: '12:00', subject: 'RECESS', type: 'Break' },
-        { start: '12:00', end: '13:50', subject: 'Coding Club & Hackathon Lab', type: 'Lab', room: 'Innovation Lab' }
-      ],
-      sunday: []
-    }
-  },
-  exam: {
-    id: 'preset-exam',
-    version: 1,
-    type: 'exam',
-    title: 'Mid Sem Exam 2026 (AIDS QC)',
-    section: '1B_CSE-AIDS QC',
-    notes: 'Official Examination Date Sheet · 02:45 PM to 04:15 PM · PIET Exam Block',
-    createdAt: Date.now(),
-    exams: [
-      {
-        id: 'exam-1',
-        date: '24.09.2026',
-        dateIso: '2026-09-24',
-        day: 'Thursday',
-        time: '02:45 PM to 04:15 PM',
-        start: '14:45',
-        end: '16:15',
-        subject: 'MATH FOR INT. SYSTEM -1',
-        code: '03019101BS03',
-        fullName: 'Mathematics for Intelligent Systems 1',
-        faculty: 'Rajesh Narendra Salvi',
-        room: 'PIET Exam Block (Hall Ticket)'
-      },
-      {
-        id: 'exam-2',
-        date: '26.09.2026',
-        dateIso: '2026-09-26',
-        day: 'Saturday',
-        time: '02:45 PM to 04:15 PM',
-        start: '14:45',
-        end: '16:15',
-        subject: 'WEB DESIGN',
-        code: '03010501PC01',
-        fullName: 'Web Designing',
-        faculty: 'Banoth Ravindar / Binisha Makwana',
-        room: 'PIET Exam Block (Hall Ticket)'
-      },
-      {
-        id: 'exam-3',
-        date: '28.09.2026',
-        dateIso: '2026-09-28',
-        day: 'Monday',
-        time: '02:45 PM to 04:15 PM',
-        start: '14:45',
-        end: '16:15',
-        subject: 'EEE',
-        code: '03010601ES02',
-        fullName: 'Electrical and Electronics Engineering',
-        faculty: 'Mahit Jain / Zankana Joshi',
-        room: 'PIET Exam Block (Hall Ticket)'
-      },
-      {
-        id: 'exam-4',
-        date: '29.09.2026',
-        dateIso: '2026-09-29',
-        day: 'Tuesday',
-        time: '02:45 PM to 04:15 PM',
-        start: '14:45',
-        end: '16:15',
-        subject: 'PROMPT ENGG.',
-        code: '03014601ES01',
-        fullName: 'Prompt Engineering',
-        faculty: 'Rahul Moud',
-        room: 'PIET Exam Block (Hall Ticket)'
-      },
-      {
-        id: 'exam-5',
-        date: '30.09.2026',
-        dateIso: '2026-09-30',
-        day: 'Wednesday',
-        time: '02:45 PM to 04:15 PM',
-        start: '14:45',
-        end: '16:15',
-        subject: 'PROG. FOR PROBLEM-SOLVING',
-        code: '03010501ES01',
-        fullName: 'Programming for Problem Solving',
-        faculty: 'Exam Invigilator',
-        room: 'PIET Exam Block (Hall Ticket)'
-      }
-    ]
-  }
+  class: sampleClassPreset,
+  exam: sampleExamPreset,
+  // Aliases for compatibility
+  qc1: sampleClassPreset,
+  qc2: sampleClassPreset,
 };
 
 /**
@@ -208,6 +86,7 @@ export async function compressImageFile(file: File, maxDim = 1600, quality = 0.8
 
 /**
  * Parses an uploaded timetable photo or PDF without ever asking the user for an API key.
+ * Dynamically synchronizes teachers and lecture data.
  */
 export async function parseUploadedTimetableFile(file: File): Promise<UploadedSchedule> {
   let base64Data = '';
@@ -224,7 +103,7 @@ export async function parseUploadedTimetableFile(file: File): Promise<UploadedSc
     });
   }
 
-  // Attempt serverless parsing
+  // Attempt serverless parsing with AI
   try {
     const response = await fetch('/api/parse-timetable', {
       method: 'POST',
@@ -244,7 +123,7 @@ export async function parseUploadedTimetableFile(file: File): Promise<UploadedSc
           version: 1,
           type: result.type || (result.exams ? 'exam' : 'class'),
           title: result.title || file.name.replace(/\.[^/.]+$/, ''),
-          section: result.section || 'Custom Section',
+          section: result.section || 'Synchronized Schedule',
           notes: result.notes || `Scanned from ${file.name}`,
           classes: result.classes,
           exams: result.exams,
@@ -264,9 +143,9 @@ export async function parseUploadedTimetableFile(file: File): Promise<UploadedSc
 
   if (isExamHint) {
     return {
-      ...PRESETS.exam,
+      ...sampleExamPreset,
       id: `uploaded-${Date.now()}`,
-      title: `${file.name.replace(/\.[^/.]+$/, '')} (Parsed)`,
+      title: `${file.name.replace(/\.[^/.]+$/, '')} (Datesheet)`,
       sourceFileName: file.name,
       createdAt: Date.now()
     };
@@ -274,7 +153,7 @@ export async function parseUploadedTimetableFile(file: File): Promise<UploadedSc
 
   // Default class schedule fallback
   return {
-    ...PRESETS.qc2,
+    ...sampleClassPreset,
     id: `uploaded-${Date.now()}`,
     title: `${file.name.replace(/\.[^/.]+$/, '')}`,
     sourceFileName: file.name,

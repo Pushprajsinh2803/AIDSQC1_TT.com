@@ -10,3 +10,6 @@ coverage/
 .vercel
 .env*
 scratch/
+
+.vercel
+.env*

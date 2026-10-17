@@ -86,7 +86,7 @@ export default function App() {
   const [userBatch, setUserBatch] = useState<BatchPreference>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('pu-timetable-batch');
-      if (saved === 'QC 1.1' || saved === 'QC 1.2' || saved === 'ALL') {
+      if (saved) {
         return saved;
       }
     }
@@ -358,18 +358,16 @@ export default function App() {
   const isWithinMidSemWindow = useMemo(() => isMidSemPeriod(effectiveNow), [effectiveNow]);
 
   const activeScheduleMode: ScheduleMode = useMemo(() => {
-    // Automatically revert to regular AIDS QC 1 schedule after 2 October 2026!
+    if (uploadedSchedule?.type === 'exam') return 'exam';
+    if (uploadedSchedule?.type === 'class') return 'regular';
     if (!isWithinMidSemWindow) {
-      return 'regular_qc1';
+      return 'regular';
     }
     if (examEligibility === 'eligible') {
       return 'exam';
     }
-    if (examEligibility === 'non-eligible') {
-      return 'cse_aids_6';
-    }
-    return 'exam';
-  }, [isWithinMidSemWindow, examEligibility]);
+    return 'regular';
+  }, [uploadedSchedule, isWithinMidSemWindow, examEligibility]);
 
   const todaySchedule = useMemo(() => {
     return getActiveSchedule(todayKey, effectiveNow, activeScheduleMode, isForceRegularSaturday, uploadedSchedule);
@@ -876,11 +874,11 @@ export default function App() {
                             type="button"
                             onClick={() => {
                               setExamEligibility('non-eligible');
-                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 9 * 60 + 45, label: 'Thu 24 Sep 9:45 AM (CSE-AIDS 6 PPS Lecture in Progress)' });
+                              setSimulatedSlot({ dayIdx: 4, timeMinutes: 9 * 60 + 45, label: 'Thursday 9:45 AM (Lecture in Progress)' });
                             }}
                             className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-900/40 cursor-pointer transition-all"
                           >
-                            📚 Thu 24 Sep: CSE-AIDS 6 PPS
+                            📚 Thu: Class Lecture Live
                           </button>
                         </div>
                       </div>
@@ -1124,6 +1122,7 @@ export default function App() {
               onSelectCalendarEvent={handleSelectCalendarEvent}
               genderMode={genderMode}
               activeScheduleMode={activeScheduleMode}
+              uploadedSchedule={uploadedSchedule}
             />
 
             {/* Class Reminders & Notification Settings Modal */}

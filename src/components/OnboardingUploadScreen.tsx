@@ -78,7 +78,7 @@ export const OnboardingUploadScreen: React.FC<OnboardingUploadScreenProps> = ({
     }
   };
 
-  const handleSelectPreset = (key: 'qc1' | 'qc2' | 'exam') => {
+  const handleSelectPreset = (key: 'class' | 'exam') => {
     const preset = PRESETS[key];
     if (preset) {
       playNotificationChime('standard');
@@ -266,44 +266,31 @@ export const OnboardingUploadScreen: React.FC<OnboardingUploadScreenProps> = ({
               — Or try an instant demo schedule —
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => handleSelectPreset('qc1')}
-                className="p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all cursor-pointer group"
+                onClick={() => handleSelectPreset('class')}
+                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase text-indigo-600 dark:text-indigo-400">Class TT</span>
-                  <span className="text-xs group-hover:translate-x-0.5 transition-transform">→</span>
+                  <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400">Class Timetable</span>
+                  <span className="text-xs group-hover:translate-x-0.5 transition-transform text-emerald-600">→</span>
                 </div>
-                <p className="text-xs font-black text-slate-900 dark:text-white">Section QC 1</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">CSE-AIDS Regular Schedule</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectPreset('qc2')}
-                className="p-3 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/50 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase text-purple-600 dark:text-purple-400">Class TT</span>
-                  <span className="text-xs group-hover:translate-x-0.5 transition-transform">→</span>
-                </div>
-                <p className="text-xs font-black text-slate-900 dark:text-white">Section QC 2</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">Section QC 2 Lectures & Labs</p>
+                <p className="text-xs font-black text-slate-900 dark:text-white">Sample Class Timetable</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Weekly Lectures & Labs with Batches</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSelectPreset('exam')}
-                className="p-3 rounded-2xl bg-rose-50/50 hover:bg-rose-50 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-left transition-all cursor-pointer group"
+                className="p-3.5 rounded-2xl bg-rose-50/50 hover:bg-rose-50 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-left transition-all cursor-pointer group"
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400">Exam TT</span>
-                  <span className="text-xs group-hover:translate-x-0.5 transition-transform">→</span>
+                  <span className="text-[10px] font-black uppercase text-rose-600 dark:text-rose-400">Exam Datesheet</span>
+                  <span className="text-xs group-hover:translate-x-0.5 transition-transform text-rose-600">→</span>
                 </div>
-                <p className="text-xs font-black text-slate-900 dark:text-white">Mid Sem Exams</p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">5 Exam Papers (24 Sep – 30 Sep)</p>
+                <p className="text-xs font-black text-slate-900 dark:text-white">Sample Exam Datesheet</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">Semester Examination Schedule & Halls</p>
               </button>
             </div>
           </div>

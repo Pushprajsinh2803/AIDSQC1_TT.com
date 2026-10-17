@@ -103,7 +103,7 @@ export const NotificationPermissionGate: React.FC<NotificationPermissionGateProp
               {isFirstTime ? 'Allow Notifications to Enter' : 'Turn on Class Notifications'}
             </h2>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
-              Parul University · Section QC 1 (CSE-AIDS)
+              Parul University · Universal Timetable & Exam Companion
             </p>
           </div>
         </div>

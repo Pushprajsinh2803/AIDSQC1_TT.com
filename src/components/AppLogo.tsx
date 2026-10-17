@@ -87,10 +87,10 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   const isFemale = activeGender === 'female';
 
   // Mode Prefix:
-  // bl = Boy Light
-  // bd = Boy Dark (Original Cosmic Twilight)
-  // gl = Girl Light (Sakura Rose Blossom)
-  // gd = Girl Dark (Midnight Velvet Orchid)
+  // bl = Boy Light (Aurora Emerald & Cyan)
+  // bd = Boy Dark (Obsidian Cyber Emerald & Aqua)
+  // gl = Girl Light (Sunset Coral Blossom)
+  // gd = Girl Dark (Velvet Wine Orchid)
   const modeKey = isFemale 
     ? (isDark ? 'gd' : 'gl') 
     : (isDark ? 'bd' : 'bl');
@@ -102,40 +102,40 @@ export const AppLogo: React.FC<AppLogoProps> = ({
       width={size}
       height={size}
       fill="none"
-      aria-label="PU Timetable App Logo"
+      aria-label="PU Universal Timetable Logo"
       className={`select-none transition-transform duration-200 ${className}`}
     >
       <defs>
         {/* ================================================================ */}
-        {/* 1. BOY LIGHT MODE (bl): Electric Sky & Azure Canvas             */}
+        {/* 1. BOY LIGHT MODE (bl): Aurora Emerald & Electric Cyan           */}
         {/* ================================================================ */}
         <linearGradient id="app-logo-bl-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0284c7" />
-          <stop offset="35%" stopColor="#0369a1" />
-          <stop offset="70%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#4338ca" />
+          <stop offset="0%" stopColor="#047857" />
+          <stop offset="35%" stopColor="#059669" />
+          <stop offset="70%" stopColor="#0891b2" />
+          <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
 
         <radialGradient id="app-logo-bl-flare-1" cx="82%" cy="18%" r="65%">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.6" />
-          <stop offset="50%" stopColor="#60a5fa" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
+          <stop offset="0%" stopColor="#34d399" stopOpacity="0.65" />
+          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#047857" stopOpacity="0" />
         </radialGradient>
 
         <radialGradient id="app-logo-bl-flare-2" cx="18%" cy="82%" r="58%">
-          <stop offset="0%" stopColor="#818cf8" stopOpacity="0.45" />
-          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.5" />
+          <stop offset="50%" stopColor="#34d399" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#047857" stopOpacity="0" />
         </radialGradient>
 
         <pattern id="app-logo-bl-grid" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="12" stroke="#bae6fd" strokeWidth="0.85" strokeOpacity="0.22" />
-          <line x1="0" y1="0" x2="12" y2="0" stroke="#bae6fd" strokeWidth="0.85" strokeOpacity="0.22" />
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#a7f3d0" strokeWidth="0.85" strokeOpacity="0.25" />
+          <line x1="0" y1="0" x2="12" y2="0" stroke="#a7f3d0" strokeWidth="0.85" strokeOpacity="0.25" />
         </pattern>
 
         <linearGradient id="app-logo-bl-rim" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="30%" stopColor="#bae6fd" stopOpacity="0.65" />
+          <stop offset="30%" stopColor="#ccfbf1" stopOpacity="0.65" />
           <stop offset="70%" stopColor="#38bdf8" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.25" />
         </linearGradient>
@@ -144,88 +144,88 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="35%" stopColor="#e0f2fe" />
           <stop offset="70%" stopColor="#67e8f9" />
-          <stop offset="100%" stopColor="#93c5fd" />
+          <stop offset="100%" stopColor="#34d399" />
         </linearGradient>
 
         <filter id="app-logo-bl-squircle-shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="7" stdDeviation="6" floodColor="#0c4a6e" floodOpacity="0.45" />
+          <feDropShadow dx="0" dy="7" stdDeviation="6" floodColor="#064e3b" floodOpacity="0.4" />
         </filter>
 
         <filter id="app-logo-bl-glyph-shadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="4" stdDeviation="3.5" floodColor="#082f49" floodOpacity="0.4" />
+          <feDropShadow dx="0" dy="4" stdDeviation="3.5" floodColor="#022c22" floodOpacity="0.4" />
         </filter>
 
 
         {/* ================================================================ */}
-        {/* 2. BOY DARK MODE (bd): The Original Cosmic Twilight Masterpiece */}
+        {/* 2. BOY DARK MODE (bd): Obsidian Cyber Emerald & Aqua Glow       */}
         {/* ================================================================ */}
         <linearGradient id="app-logo-bd-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0e0c28" />
-          <stop offset="30%" stopColor="#19194d" />
-          <stop offset="68%" stopColor="#2c2a7e" />
-          <stop offset="100%" stopColor="#4c1d95" />
+          <stop offset="0%" stopColor="#022c22" />
+          <stop offset="30%" stopColor="#064e3b" />
+          <stop offset="68%" stopColor="#0f766e" />
+          <stop offset="100%" stopColor="#083344" />
         </linearGradient>
 
         <radialGradient id="app-logo-bd-flare-1" cx="82%" cy="18%" r="65%">
-          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
-          <stop offset="45%" stopColor="#6366f1" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#0e0c28" stopOpacity="0" />
+          <stop offset="0%" stopColor="#10b981" stopOpacity="0.5" />
+          <stop offset="45%" stopColor="#06b6d4" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#022c22" stopOpacity="0" />
         </radialGradient>
 
         <radialGradient id="app-logo-bd-flare-2" cx="18%" cy="82%" r="58%">
-          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.35" />
-          <stop offset="50%" stopColor="#818cf8" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#0e0c28" stopOpacity="0" />
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.4" />
+          <stop offset="50%" stopColor="#2dd4bf" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#022c22" stopOpacity="0" />
         </radialGradient>
 
         <pattern id="app-logo-bd-grid" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="12" stroke="#818cf8" strokeWidth="0.85" strokeOpacity="0.2" />
-          <line x1="0" y1="0" x2="12" y2="0" stroke="#818cf8" strokeWidth="0.85" strokeOpacity="0.2" />
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#2dd4bf" strokeWidth="0.85" strokeOpacity="0.22" />
+          <line x1="0" y1="0" x2="12" y2="0" stroke="#2dd4bf" strokeWidth="0.85" strokeOpacity="0.22" />
         </pattern>
 
         <linearGradient id="app-logo-bd-rim" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="25%" stopColor="#a5b4fc" stopOpacity="0.55" />
-          <stop offset="70%" stopColor="#38bdf8" stopOpacity="0.38" />
+          <stop offset="25%" stopColor="#99f6e4" stopOpacity="0.6" />
+          <stop offset="70%" stopColor="#38bdf8" stopOpacity="0.4" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.15" />
         </linearGradient>
 
         <linearGradient id="app-logo-bd-tt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="32%" stopColor="#60a5fa" />
-          <stop offset="68%" stopColor="#818cf8" />
-          <stop offset="100%" stopColor="#c084fc" />
+          <stop offset="0%" stopColor="#67e8f9" />
+          <stop offset="35%" stopColor="#2dd4bf" />
+          <stop offset="70%" stopColor="#34d399" />
+          <stop offset="100%" stopColor="#ffffff" />
         </linearGradient>
 
         <filter id="app-logo-bd-squircle-shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#030511" floodOpacity="0.55" />
+          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#011b15" floodOpacity="0.6" />
         </filter>
 
         <filter id="app-logo-bd-glyph-shadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="4.5" stdDeviation="4" floodColor="#020617" floodOpacity="0.5" />
+          <feDropShadow dx="0" dy="4.5" stdDeviation="4" floodColor="#011b15" floodOpacity="0.55" />
         </filter>
 
 
         {/* ================================================================ */}
-        {/* 3. GIRL LIGHT MODE (gl): Sakura Rose & Coral Blossom            */}
+        {/* 3. GIRL LIGHT MODE (gl): Sunset Coral & Golden Blossom          */}
         {/* ================================================================ */}
         <linearGradient id="app-logo-gl-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fda4af" />
-          <stop offset="32%" stopColor="#fb7185" />
-          <stop offset="68%" stopColor="#f43f5e" />
-          <stop offset="100%" stopColor="#ec4899" />
+          <stop offset="0%" stopColor="#f43f5e" />
+          <stop offset="35%" stopColor="#fb7185" />
+          <stop offset="70%" stopColor="#ea580c" />
+          <stop offset="100%" stopColor="#d97706" />
         </linearGradient>
 
         <radialGradient id="app-logo-gl-flare-1" cx="82%" cy="18%" r="65%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-          <stop offset="45%" stopColor="#fed7aa" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#fda4af" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fde047" stopOpacity="0.6" />
+          <stop offset="45%" stopColor="#fda4af" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
         </radialGradient>
 
         <radialGradient id="app-logo-gl-flare-2" cx="18%" cy="82%" r="58%">
-          <stop offset="0%" stopColor="#f472b6" stopOpacity="0.4" />
-          <stop offset="50%" stopColor="#fbcfe8" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#fda4af" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fb923c" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="#fed7aa" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
         </radialGradient>
 
         <pattern id="app-logo-gl-grid" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
@@ -235,16 +235,16 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 
         <linearGradient id="app-logo-gl-rim" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="30%" stopColor="#ffe4e6" stopOpacity="0.75" />
-          <stop offset="70%" stopColor="#fbcfe8" stopOpacity="0.55" />
+          <stop offset="30%" stopColor="#fef08a" stopOpacity="0.75" />
+          <stop offset="70%" stopColor="#fed7aa" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.25" />
         </linearGradient>
 
         <linearGradient id="app-logo-gl-tt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="35%" stopColor="#fff1f2" />
-          <stop offset="70%" stopColor="#fbcfe8" />
-          <stop offset="100%" stopColor="#f472b6" />
+          <stop offset="35%" stopColor="#fff7ed" />
+          <stop offset="70%" stopColor="#fde047" />
+          <stop offset="100%" stopColor="#fb923c" />
         </linearGradient>
 
         <filter id="app-logo-gl-squircle-shadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -257,52 +257,52 @@ export const AppLogo: React.FC<AppLogoProps> = ({
 
 
         {/* ================================================================ */}
-        {/* 4. GIRL DARK MODE (gd): Velvet Midnight Plum & Neon Fuchsia     */}
+        {/* 4. GIRL DARK MODE (gd): Velvet Midnight Wine & Sunset Orchid     */}
         {/* ================================================================ */}
         <linearGradient id="app-logo-gd-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1a0418" />
-          <stop offset="32%" stopColor="#310829" />
-          <stop offset="68%" stopColor="#4a044e" />
-          <stop offset="100%" stopColor="#581c87" />
+          <stop offset="0%" stopColor="#2e0513" />
+          <stop offset="32%" stopColor="#4c0519" />
+          <stop offset="68%" stopColor="#831843" />
+          <stop offset="100%" stopColor="#7c2d12" />
         </linearGradient>
 
         <radialGradient id="app-logo-gd-flare-1" cx="82%" cy="18%" r="65%">
-          <stop offset="0%" stopColor="#ff2d78" stopOpacity="0.48" />
-          <stop offset="45%" stopColor="#ec4899" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#1a0418" stopOpacity="0" />
+          <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.5" />
+          <stop offset="45%" stopColor="#fb923c" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#2e0513" stopOpacity="0" />
         </radialGradient>
 
         <radialGradient id="app-logo-gd-flare-2" cx="18%" cy="82%" r="58%">
-          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.4" />
-          <stop offset="50%" stopColor="#a855f7" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#1a0418" stopOpacity="0" />
+          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.4" />
+          <stop offset="50%" stopColor="#f472b6" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#2e0513" stopOpacity="0" />
         </radialGradient>
 
         <pattern id="app-logo-gd-grid" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="0" y2="12" stroke="#e879f9" strokeWidth="0.85" strokeOpacity="0.22" />
-          <line x1="0" y1="0" x2="12" y2="0" stroke="#e879f9" strokeWidth="0.85" strokeOpacity="0.22" />
+          <line x1="0" y1="0" x2="0" y2="12" stroke="#fda4af" strokeWidth="0.85" strokeOpacity="0.22" />
+          <line x1="0" y1="0" x2="12" y2="0" stroke="#fda4af" strokeWidth="0.85" strokeOpacity="0.22" />
         </pattern>
 
         <linearGradient id="app-logo-gd-rim" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="25%" stopColor="#f472b6" stopOpacity="0.7" />
-          <stop offset="70%" stopColor="#c084fc" stopOpacity="0.45" />
+          <stop offset="25%" stopColor="#fbcfe8" stopOpacity="0.7" />
+          <stop offset="70%" stopColor="#fed7aa" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0.18" />
         </linearGradient>
 
         <linearGradient id="app-logo-gd-tt-grad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="30%" stopColor="#fbcfe8" />
-          <stop offset="68%" stopColor="#f43f5e" />
-          <stop offset="100%" stopColor="#c084fc" />
+          <stop offset="30%" stopColor="#fecdd3" />
+          <stop offset="68%" stopColor="#fb923c" />
+          <stop offset="100%" stopColor="#fde047" />
         </linearGradient>
 
         <filter id="app-logo-gd-squircle-shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#020005" floodOpacity="0.75" />
+          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#1a0208" floodOpacity="0.75" />
         </filter>
 
         <filter id="app-logo-gd-glyph-shadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="4.5" stdDeviation="4" floodColor="#1a0215" floodOpacity="0.6" />
+          <feDropShadow dx="0" dy="4.5" stdDeviation="4" floodColor="#1a0208" floodOpacity="0.6" />
         </filter>
 
 
@@ -393,8 +393,6 @@ export const AppLogo: React.FC<AppLogoProps> = ({
           rx="3.5" 
           fill={`url(#app-logo-${modeKey}-tt-grad)`} 
         />
-
-        {/* Center Parallel Diagonal Gap of 13px */}
 
         {/* Bottom-Left T (Crossbar + Stem pointing DOWN) */}
         <rect 

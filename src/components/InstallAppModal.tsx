@@ -153,7 +153,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
               </span>
             </div>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
-              Parul University · Section QC 1 (CSE-AIDS)
+              Parul University · Universal Timetable & Exam Sync
             </p>
           </div>
         </div>
