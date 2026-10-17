@@ -50,7 +50,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   // Compute available batches dynamically from schedule items
   const availableBatches = React.useMemo(() => {
     const batchSet = new Set<string>();
-    scheduleItems.forEach(item => {
+    schedule.forEach(item => {
       item.batches?.forEach(b => {
         if (b.id) batchSet.add(b.id);
       });
@@ -59,7 +59,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       return ['ALL', ...Array.from(batchSet)];
     }
     return ['ALL', 'Batch 1', 'Batch 2'];
-  }, [scheduleItems]);
+  }, [schedule]);
 
   // Compute countdown to next class
   const nextClassCountdown = React.useMemo(() => {
