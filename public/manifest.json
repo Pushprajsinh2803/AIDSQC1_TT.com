@@ -1,0 +1,25 @@
+{
+  "short_name": "PU TT",
+  "name": "PU Timetable - Parul University 1B_CSE-AIDS QC 1",
+  "description": "Mobile-first timetable and class schedule application for Parul University 1B_CSE-AIDS QC 1.",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#060810",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ]
+}

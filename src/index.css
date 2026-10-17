@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  /* Safe area utility classes for iOS & Android gesture bars */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+html.dark body,
+body.dark,
+.dark body {
+  background-color: #020617;
+  color: #f8fafc;
+}
+
+/* Prevent accidental text selection on interactive elements on mobile */
+button, nav, header {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Ensure inputs never trigger auto-zoom on iOS */
+input, select, textarea {
+  font-size: 16px !important;
+}
+
+/* Fine textured light-mode canvas with soft ambient hues & micro-dot texture */
+.light-textured-bg {
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.50) 0px, transparent 45%),
+    radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.45) 0px, transparent 45%),
+    radial-gradient(at 50% 35%, rgba(245, 238, 255, 0.40) 0px, transparent 50%),
+    radial-gradient(at 0% 85%, rgba(254, 243, 199, 0.30) 0px, transparent 40%),
+    radial-gradient(at 100% 100%, rgba(224, 231, 255, 0.40) 0px, transparent 50%),
+    radial-gradient(rgba(148, 163, 184, 0.16) 0.85px, transparent 0.85px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+  background-attachment: fixed;
+}
+
+html.dark .light-textured-bg,
+body.dark .light-textured-bg,
+.dark .light-textured-bg,
+.dark.light-textured-bg {
+  background-color: #020617 !important;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(30, 27, 75, 0.35) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.45) 0px, transparent 50%) !important;
+  background-size: 100% 100%, 100% 100% !important;
+}
+
+/* ==========================================================================
+   Female Mode (Girl Mode) - Sakura Rose, Blush & Pastel Aesthetics
+   ========================================================================== */
+
+.theme-female, [data-theme="female"] {
+  /* Override Tailwind v4 indigo scale to vibrant rose-pink spectrum */
+  --color-indigo-50: #fff1f5;
+  --color-indigo-100: #ffe4ee;
+  --color-indigo-200: #fecddf;
+  --color-indigo-300: #fda4c7;
+  --color-indigo-400: #fb71a7;
+  --color-indigo-500: #f43f85;
+  --color-indigo-600: #e11d6e;
+  --color-indigo-700: #be125a;
+  --color-indigo-800: #9f124c;
+  --color-indigo-900: #841443;
+  --color-indigo-950: #4d0525;
+}
+
+/* Base body backgrounds for Female Mode */
+html.theme-female body,
+body.theme-female {
+  background-color: #fff5f7;
+}
+
+html.dark.theme-female body,
+html.dark body.theme-female,
+.dark.theme-female body {
+  background-color: #0d040e;
+}
+
+/* Light mode textured background for Female Mode */
+.theme-female .light-textured-bg,
+.theme-female.light-textured-bg,
+[data-theme="female"] .light-textured-bg,
+[data-theme="female"].light-textured-bg {
+  background-color: #fff5f7 !important;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(254, 205, 211, 0.55) 0px, transparent 45%),
+    radial-gradient(at 100% 0%, rgba(251, 207, 232, 0.50) 0px, transparent 45%),
+    radial-gradient(at 50% 35%, rgba(245, 208, 254, 0.40) 0px, transparent 50%),
+    radial-gradient(at 0% 85%, rgba(255, 228, 230, 0.45) 0px, transparent 40%),
+    radial-gradient(at 100% 100%, rgba(254, 215, 226, 0.50) 0px, transparent 50%),
+    radial-gradient(rgba(244, 63, 94, 0.14) 0.85px, transparent 0.85px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px !important;
+  background-attachment: fixed !important;
+}
+
+/* Dark mode background for Female Mode (Midnight Velvet & Berry Glow) */
+.dark.theme-female .light-textured-bg,
+.dark .theme-female .light-textured-bg,
+.theme-female.dark .light-textured-bg,
+.theme-female .dark.light-textured-bg,
+.dark[data-theme="female"] .light-textured-bg,
+.dark [data-theme="female"] .light-textured-bg {
+  background-color: #0d040e !important;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(131, 24, 67, 0.35) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(88, 28, 135, 0.35) 0px, transparent 50%) !important;
+  background-size: 100% 100%, 100% 100% !important;
+}
+
+/* Custom delicate selection colors for Female Mode */
+.theme-female ::selection,
+[data-theme="female"] ::selection {
+  background-color: #fbcfe8;
+  color: #831843;
+}
+
+.dark.theme-female ::selection,
+.dark [data-theme="female"] ::selection {
+  background-color: #831843;
+  color: #fce7f3;
+}
