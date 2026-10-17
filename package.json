@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "cap:sync": "npm run build && npx cap sync",
     "cap:open:android": "npx cap open android",
-    "cap:open:ios": "npx cap open ios"
+    "cap:open:ios": "npx cap open ios",
+    "deploy": "npx vercel --prod --token vcp_6uMGBuMYpLuJuenqDO6MpErJQE4L1T3BgjOzMvS9ca12mfWYan05W2dV --scope p8-fdb0 --yes"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
