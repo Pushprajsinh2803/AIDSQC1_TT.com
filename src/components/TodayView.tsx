@@ -3,7 +3,8 @@ import { Clock, MapPin, User, CheckCircle2, AlertCircle, Sparkles, Layers, Coffe
 import { motion } from 'motion/react';
 import { TimetableCard } from './TimetableCard';
 import { TimetableItem, BatchPreference, ClassStatus, GenderMode, ScheduleMode } from '../types';
-import { timeToMinutes, resolveItemForBatch } from '../data/timetable';
+import { timeToMinutes, resolveItemForBatch, DAY_NAMES } from '../data/timetable';
+import { getCourseByScheduleMode } from '../data/programs';
 
 interface TodayViewProps {
   schedule: TimetableItem[];
@@ -29,12 +30,16 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onChangeUserBatch,
   onOpenDetails,
   genderMode = 'male',
-  activeScheduleMode = 'regular_qc1',
+  activeScheduleMode = 'regular_qc1' as ScheduleMode,
   onOpenEligibilityModal,
 }) => {
   const holidayItem = schedule.find(item => item.type === 'Holiday');
   const isHoliday = !!holidayItem;
   const isSunday = schedule.length === 0;
+  const batchOptions = React.useMemo(
+    () => getCourseByScheduleMode(activeScheduleMode).batches,
+    [activeScheduleMode]
+  );
 
   // Resolve current and next class according to user's selected batch in realtime
   const resolvedCurrent = React.useMemo(() => {
@@ -112,7 +117,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div className="flex items-center self-start sm:self-auto gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
             <Layers size={13} className="text-slate-400 ml-1.5 mr-0.5" />
             <span className="text-[11px] font-bold text-slate-400 mr-1 hidden sm:inline">Batch:</span>
-            {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+            {batchOptions.map(b => (
               <button
                 key={b}
                 id={`today-batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
@@ -194,7 +199,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       <Layers size={11} /> Realtime Lab Batches:
                     </span>
                     <div className="flex gap-1 bg-black/30 p-0.5 rounded-xl">
-                      {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+                      {batchOptions.map(b => (
                         <button
                           key={b}
                           type="button"
@@ -269,8 +274,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
               <h3 className="text-xl font-black text-slate-900 dark:text-white">
                 {now.getDay() === 6 
                   ? `${Math.ceil(now.getDate() / 7) === 1 ? '1st' : '3rd'} Saturday College Holiday` 
-                  : now.getDay() === 3 
-                    ? "Wednesday College Holiday"
+                  : holidayItem?.subject === 'HOLIDAY'
+                    ? `${DAY_NAMES[now.getDay()]} College Holiday`
                     : (holidayItem?.subject || "College Holiday")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">

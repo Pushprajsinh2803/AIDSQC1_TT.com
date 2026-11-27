@@ -2,17 +2,20 @@ export type ClassType = 'Lecture' | 'Lab' | 'Tutorial' | 'Break' | 'Self' | 'Hol
 
 export type GenderMode = 'male' | 'female';
 
-export type BatchPreference = 'ALL' | 'QC 1.1' | 'QC 1.2';
+export type BatchPreference = 'ALL' | 'QC 1.1' | 'QC 1.2' | 'AERO 1:1' | 'AERO 1:2' | (string & {});
 export type ClassStatus = 'completed' | 'current' | 'upcoming';
 
 export type ExamEligibility = 'eligible' | 'non-eligible';
-export type ScheduleMode = 'exam' | 'cse_aids_6' | 'regular_qc1';
+export type ScheduleMode = 'exam' | 'cse_aids_6' | 'regular_qc1' | 'aero_1' | (string & {});
+export type ProgramId = 'btech' | (string & {});
+export type DivisionId = 'qc1' | 'aero_1' | (string & {});
 
 export interface BatchInfo {
   id: string;
   sub: string;
   room: string;
   teacher: string;
+  email?: string;
 }
 
 export interface TimetableItem {
@@ -24,6 +27,7 @@ export interface TimetableItem {
   teacher?: string;
   initials?: string;
   code?: string;
+  email?: string;
   notes?: string;
   examDate?: string;
   batches?: BatchInfo[];

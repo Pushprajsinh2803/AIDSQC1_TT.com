@@ -1,5 +1,5 @@
-// Service Worker for PU Timetable Background & Lock Screen Notifications
-const SW_VERSION = 'v1.2.0';
+// Service Worker for PU Timetable
+const SW_VERSION = 'v1.3.0';
 const activeTimers = new Map();
 
 self.addEventListener('install', () => {
@@ -7,6 +7,7 @@ self.addEventListener('install', () => {
 });
 
 self.addEventListener('activate', (event) => {
+  clearAllTimers();
   event.waitUntil(self.clients.claim());
 });
 
@@ -44,29 +45,9 @@ function clearAllTimers() {
   activeTimers.clear();
 }
 
-// Schedule professional background alerts inside the service worker
-function scheduleAlerts(alerts = []) {
+// Pre-class 10m/5m reminder scheduling is disabled; clear any legacy timers
+function scheduleAlerts() {
   clearAllTimers();
-  const now = Date.now();
-
-  for (const alert of alerts) {
-    const delay = alert.timestamp - now;
-    // Only schedule if in future and within 24 hours
-    if (delay > 0 && delay < 24 * 60 * 60 * 1000) {
-      const timerId = setTimeout(() => {
-        displayNotification(alert.title, {
-          body: alert.body,
-          tag: alert.tag || `class-alert-${alert.timestamp}`,
-          timestamp: alert.classStartMs || alert.timestamp,
-          vibrate: alert.urgent ? [200, 100, 200, 100, 200] : [150, 75, 150],
-          data: { url: alert.url || '/' }
-        });
-        activeTimers.delete(alert.id);
-      }, delay);
-
-      activeTimers.set(alert.id, timerId);
-    }
-  }
 }
 
 // Listen for messages from web application

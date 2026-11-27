@@ -134,6 +134,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).end();
   }
 
+  return res.status(200).json({
+    success: true,
+    disabled: true,
+    message: '10-minute and 5-minute class reminders are disabled.',
+  });
+
   try {
     // Current time in IST (UTC + 5:30)
     const nowUtc = new Date();

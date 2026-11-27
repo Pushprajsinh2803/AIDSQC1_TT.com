@@ -24,7 +24,7 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
     SUBJECT_DETAILS[subject.subject.split('/')[0].trim()];
 
   const subjectFullName = detail?.name || activeSubjectName;
-  const facultyEmail = detail?.email;
+  const facultyEmail = resolved.email || detail?.email;
 
   return (
     <AnimatePresence>
@@ -200,9 +200,9 @@ export const SubjectModal: React.FC<SubjectModalProps> = ({ subject, userBatch =
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1">
                           <User size={11} /> {b.teacher}
                         </p>
-                        {batchDetail?.email && (
+                        {(b.email || batchDetail?.email) && (
                           <a
-                            href={`mailto:${batchDetail.email}`}
+                            href={`mailto:${b.email || batchDetail?.email}`}
                             className="inline-flex items-center gap-1 mt-2 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
                           >
                             <Mail size={10} /> Email Faculty →

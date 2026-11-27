@@ -12,8 +12,9 @@
 
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, LocalNotificationSchema } from '@capacitor/local-notifications';
-import { TimetableItem, BatchPreference, DayKey } from '../types';
+import { TimetableItem, BatchPreference, DayKey, ScheduleMode } from '../types';
 import { DAYS, resolveItemForBatch, getScheduleForDate } from '../data/timetable';
+import { resolveCourseSchedule } from '../data/programs';
 
 export interface ScheduledAlert {
   id: string;
@@ -379,7 +380,8 @@ export function buildTodayClassAlerts(
  */
 export async function scheduleNativeClassReminders(
   userBatch: BatchPreference,
-  daysAhead: number = 14
+  daysAhead: number = 14,
+  scheduleMode: ScheduleMode = 'regular_qc1'
 ): Promise<number> {
   if (!isNativePlatform()) return 0;
 
@@ -406,7 +408,7 @@ export async function scheduleNativeClassReminders(
       if (dayIdx === 0) continue;
 
       const dayKey = DAYS[dayIdx];
-      const schedule = getScheduleForDate(dayKey, targetDate);
+      const schedule = resolveCourseSchedule(dayKey, targetDate, scheduleMode);
 
       // Skip holidays (e.g. Wednesday or 1st/3rd Saturday)
       if (schedule.length === 1 && schedule[0].type === 'Holiday') continue;
@@ -496,13 +498,14 @@ export async function syncAlertsWithServiceWorker(
   dayKey: DayKey,
   userBatch: BatchPreference,
   referenceDate: Date = new Date(),
-  customSchedule?: TimetableItem[]
+  customSchedule?: TimetableItem[],
+  scheduleMode: ScheduleMode = 'regular_qc1'
 ) {
   if (typeof window === 'undefined') return;
 
   // 1. Native Mobile App Route (AlarmManager)
   if (isNativePlatform()) {
-    await scheduleNativeClassReminders(userBatch, 14);
+    await scheduleNativeClassReminders(userBatch, 14, scheduleMode);
     return;
   }
 

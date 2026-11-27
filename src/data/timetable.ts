@@ -155,6 +155,91 @@ export const CSE_AIDS_6_TIMETABLE_DATA: Record<DayKey, TimetableItem[]> = {
 };
 
 /**
+ * Division 1B AERO 1 Timetable
+ * B.Tech in Aeronautical and Aerospace Engineering (PIET · Effective from 20-07-2026)
+ * Classroom: N-411 · Labs: D-221, D-222, D-429, D-327 · MFT: Mrs. Vishnupriya M
+ */
+export const AERO_1_TIMETABLE_DATA: Record<DayKey, TimetableItem[]> = {
+  monday: [
+    {
+      start: "09:30", end: "11:20", subject: "EGD Lab / EME Lab", type: "Lab",
+      batches: [
+        { id: "AERO 1:1", sub: "EGD Lab", room: "D-222", teacher: "Nirav Gandhi (NHG)", email: "nirav.gandhi@paruluniversity.ac.in" },
+        { id: "AERO 1:2", sub: "EME Lab", room: "D-221", teacher: "Dr. Jalpa Zalawadia (JCZ)", email: "jalpa.zalawadia@paruluniversity.ac.in" }
+      ]
+    },
+    { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
+    { start: "12:20", end: "13:15", subject: "PHY", type: "Lecture", room: "N-411", teacher: "Dr. Ashwini Mahadik", initials: "AM", code: "03019201BS02", email: "ashwini.mahadik41324@paruluniversity.ac.in" },
+    { start: "13:15", end: "14:10", subject: "LA & C", type: "Lecture", room: "N-411", teacher: "Dr. TULSI SAGAR SHETH", initials: "TSS", code: "03019101BS02", email: "tulsi.sheth12725@paruluniversity.ac.in" },
+    { start: "14:10", end: "14:30", subject: "RECESS", type: "Break" },
+    {
+      start: "14:30", end: "16:20", subject: "IAE Lab / PHY Lab", type: "Lab",
+      batches: [
+        { id: "AERO 1:1", sub: "IAE Lab", room: "D-429", teacher: "AKHIL C K (ACK)", email: "akhil.ck31815@paruluniversity.ac.in" },
+        { id: "AERO 1:2", sub: "PHY Lab", room: "D-327", teacher: "L1" }
+      ]
+    },
+  ],
+  tuesday: [
+    { start: "09:30", end: "10:25", subject: "IAE", type: "Lecture", room: "N-411", teacher: "AKHIL C K", initials: "ACK", code: "03010101PC01", email: "akhil.ck31815@paruluniversity.ac.in" },
+    { start: "10:25", end: "11:20", subject: "LA & C", type: "Lecture", room: "N-411", teacher: "Dr. TULSI SAGAR SHETH", initials: "TSS", code: "03019101BS02", email: "tulsi.sheth12725@paruluniversity.ac.in" },
+    { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
+    { start: "12:20", end: "13:15", subject: "EME", type: "Lecture", room: "N-411", teacher: "Dr. Omprakash Bharti", initials: "OB", code: "03010901ES01", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+    { start: "13:15", end: "14:10", subject: "EGD", type: "Lecture", room: "N-411", teacher: "Swati Prajapati", initials: "SVP", code: "03010901ES02", email: "swati.prajapati@paruluniversity.ac.in" },
+    { start: "14:10", end: "14:30", subject: "RECESS", type: "Break" },
+    {
+      start: "14:30", end: "16:20", subject: "EGD Lab / IAE Lab", type: "Lab",
+      batches: [
+        { id: "AERO 1:1", sub: "EGD Lab", room: "D-222", teacher: "Mukesh Makwana (MNM)", email: "mukesh.makwana43444@paruluniversity.ac.in" },
+        { id: "AERO 1:2", sub: "IAE Lab", room: "D-429", teacher: "Dr. Ankit Patel (AP)", email: "ankit.patel40419@paruluniversity.ac.in" }
+      ]
+    },
+  ],
+  wednesday: [
+    {
+      start: "09:30", end: "11:20", subject: "EME Lab / EGD Lab", type: "Lab",
+      batches: [
+        { id: "AERO 1:1", sub: "EME Lab", room: "D-221", teacher: "Dr. Omprakash Bharti (OB)", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+        { id: "AERO 1:2", sub: "EGD Lab", room: "D-222", teacher: "Mukund Pamdya (MP)", email: "mukundkumar.pandya36075@paruluniversity.ac.in" }
+      ]
+    },
+    { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
+    { start: "12:20", end: "13:15", subject: "EGD", type: "Lecture", room: "N-411", teacher: "Swati Prajapati", initials: "SVP", code: "03010901ES02", email: "swati.prajapati@paruluniversity.ac.in" },
+    { start: "13:15", end: "14:10", subject: "PHY", type: "Lecture", room: "N-411", teacher: "Dr. Ashwini Mahadik", initials: "AM", code: "03019201BS02", email: "ashwini.mahadik41324@paruluniversity.ac.in" },
+    { start: "14:10", end: "14:30", subject: "RECESS", type: "Break" },
+    { start: "14:30", end: "15:25", subject: "LA & C", type: "Lecture", room: "N-411", teacher: "Dr. TULSI SAGAR SHETH", initials: "TSS", code: "03019101BS02", email: "tulsi.sheth12725@paruluniversity.ac.in" },
+    { start: "15:25", end: "16:20", subject: "IAE", type: "Lecture", room: "N-411", teacher: "AKHIL C K", initials: "ACK", code: "03010101PC01", email: "akhil.ck31815@paruluniversity.ac.in" },
+  ],
+  thursday: [
+    { start: "09:30", end: "16:20", subject: "HOLIDAY", type: "Holiday" }
+  ],
+  friday: [
+    { start: "09:30", end: "10:25", subject: "PHY", type: "Lecture", room: "N-411", teacher: "Dr. Ashwini Mahadik", initials: "AM", code: "03019201BS02", email: "ashwini.mahadik41324@paruluniversity.ac.in" },
+    { start: "10:25", end: "11:20", subject: "EME", type: "Lecture", room: "N-411", teacher: "Dr. Omprakash Bharti", initials: "OB", code: "03010901ES01", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+    { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
+    { start: "12:20", end: "14:10", subject: "LIBRARY/SELF STUDY", type: "Self" },
+    { start: "14:10", end: "14:30", subject: "RECESS", type: "Break" },
+    {
+      start: "14:30", end: "16:20", subject: "PHY Lab / EGD Lab", type: "Lab",
+      batches: [
+        { id: "AERO 1:1", sub: "PHY Lab", room: "D-327", teacher: "L3" },
+        { id: "AERO 1:2", sub: "EGD Lab", room: "D-222", teacher: "Manan Shah (MS)", email: "manan.shah270118@paruluniversity.ac.in" }
+      ]
+    },
+  ],
+  saturday: [
+    { start: "09:30", end: "11:20", subject: "PCS TUTO", type: "Tutorial", room: "N-411", teacher: "Chandrasekar Durai", initials: "CD", code: "03010001HM01", email: "chandrasekar.durai48021@paruluniversity.ac.in" },
+    { start: "11:20", end: "12:20", subject: "RECESS", type: "Break" },
+    { start: "12:20", end: "13:15", subject: "EME", type: "Lecture", room: "N-411", teacher: "Dr. Omprakash Bharti", initials: "OB", code: "03010901ES01", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+    { start: "13:15", end: "14:10", subject: "IAE", type: "Lecture", room: "N-411", teacher: "AKHIL C K", initials: "ACK", code: "03010101PC01", email: "akhil.ck31815@paruluniversity.ac.in" },
+    { start: "14:10", end: "14:30", subject: "RECESS", type: "Break" },
+    { start: "14:30", end: "15:25", subject: "LIBRARY/SELF STUDY", type: "Self" },
+    { start: "15:25", end: "16:20", subject: "LA & C", type: "Lecture", room: "N-411", teacher: "Dr. TULSI SAGAR SHETH", initials: "TSS", code: "03019101BS02", email: "tulsi.sheth12725@paruluniversity.ac.in" },
+  ],
+  sunday: []
+};
+
+/**
  * Mid Sem Exam Detailed Information
  * Reference: pyp.jpeg for Section AIDS QC (PIET)
  */
@@ -472,7 +557,18 @@ export const SUBJECT_DETAILS: Record<string, SubjectDetail> = {
   "PPS Lab": { name: "Programming for Problem Solving Laboratory", code: "03010501ES01", faculty: "Dr. NILESH KUMAR JAIN", email: "nilesh.jain38400@paruluniversity.ac.in" },
   
   "PCS": { name: "Principles of Communication Skills", code: "03010001HM01", faculty: "Mr Bhavesh Mishra / Mrs. Sonal Tiwari", email: "bhavesh.mishra43360@paruluniversity.ac.in" },
-  "PCS TUTO": { name: "Principles of Communication Skills (Tutorial)", code: "03010001HM01", faculty: "Mrs. Sonal Tiwari", email: "sonal.tiwari47018@paruluniversity.ac.in" }
+  "PCS TUTO": { name: "Principles of Communication Skills (Tutorial)", code: "03010001HM01", faculty: "Mrs. Sonal Tiwari", email: "sonal.tiwari47018@paruluniversity.ac.in" },
+
+  // Division 1B AERO 1 Subjects
+  "LA & C": { name: "Linear Algebra and Calculus", code: "03019101BS02", faculty: "Dr. TULSI SAGAR SHETH", email: "tulsi.sheth12725@paruluniversity.ac.in" },
+  "PHY": { name: "Physics of Wave and Motion", code: "03019201BS02", faculty: "Dr. Ashwini Mahadik", email: "ashwini.mahadik41324@paruluniversity.ac.in" },
+  "PHY Lab": { name: "Physics of Wave and Motion Laboratory", code: "03019201BS02", faculty: "L1 / L3" },
+  "EME": { name: "Elements of Mechanical Engineering", code: "03010901ES01", faculty: "Dr. Omprakash Bharti", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+  "EME Lab": { name: "Elements of Mechanical Engineering Laboratory", code: "03010901ES01", faculty: "Dr. Jalpa Zalawadia / Dr. Omprakash Bharti", email: "omprakash.bharti34146@paruluniversity.ac.in" },
+  "IAE": { name: "Introduction to Aerospace Engineering", code: "03010101PC01", faculty: "AKHIL C K", email: "akhil.ck31815@paruluniversity.ac.in" },
+  "IAE Lab": { name: "Introduction to Aerospace Engineering Laboratory", code: "03010101PC01", faculty: "AKHIL C K / Dr. Ankit Patel", email: "akhil.ck31815@paruluniversity.ac.in" },
+  "EGD": { name: "Engineering Graphics and Design", code: "03010901ES02", faculty: "Swati Prajapati", email: "swati.prajapati@paruluniversity.ac.in" },
+  "EGD Lab": { name: "Engineering Graphics and Design Laboratory", code: "03010901ES02", faculty: "Nirav Gandhi / Mukesh Makwana / Mukund Pamdya / Manan Shah", email: "swati.prajapati@paruluniversity.ac.in" }
 };
 
 export const getCurrentTimeInMinutes = (): number => {
@@ -534,12 +630,24 @@ export function getSaturdayInfo(date: Date): SaturdayInfo {
 }
 
 /**
- * Returns the effective timetable schedule for regular Section QC 1.
+ * Returns the batch filter options for the given schedule mode.
+ */
+export function getBatchesForScheduleMode(mode: ScheduleMode): BatchPreference[] {
+  if (mode === 'aero_1') {
+    return ['ALL', 'AERO 1:1', 'AERO 1:2'];
+  }
+  return ['ALL', 'QC 1.1', 'QC 1.2'];
+}
+
+/**
+ * Returns the effective timetable schedule for a regular division (QC 1 or 1B AERO 1),
+ * applying 1st and 3rd Saturday official holidays unless bypassed.
  */
 export function getScheduleForDate(
   dayKey: DayKey,
   date: Date = new Date(),
-  forceRegularSaturday: boolean = false
+  forceRegularSaturday: boolean = false,
+  sourceData: Record<DayKey, TimetableItem[]> = TIMETABLE_DATA
 ): TimetableItem[] {
   if (dayKey === 'saturday' && !forceRegularSaturday) {
     if (isFirstOrThirdSaturday(date)) {
@@ -554,11 +662,11 @@ export function getScheduleForDate(
       ];
     }
   }
-  return TIMETABLE_DATA[dayKey] || [];
+  return sourceData[dayKey] || [];
 }
 
 /**
- * Returns the active schedule depending on user eligibility and whether
+ * Returns the active schedule depending on division/mode and whether
  * the current date is within the Mid Sem Exam window (up to 2 October 2026).
  */
 export function getActiveSchedule(
@@ -567,6 +675,11 @@ export function getActiveSchedule(
   mode: ScheduleMode = 'regular_qc1',
   forceRegularSaturday: boolean = false
 ): TimetableItem[] {
+  // Division 1B AERO 1 timetable (independent of QC 1 Mid Sem window)
+  if (mode === 'aero_1') {
+    return getScheduleForDate(dayKey, date, forceRegularSaturday, AERO_1_TIMETABLE_DATA);
+  }
+
   // If date is beyond 2 October 2026 and mode is not forced, always revert to regular QC 1
   if (!isMidSemPeriod(date) && mode !== 'regular_qc1') {
     return getScheduleForDate(dayKey, date, forceRegularSaturday);
@@ -655,6 +768,7 @@ export interface ResolvedItem {
   teacher?: string;
   initials?: string;
   code?: string;
+  email?: string;
   notes?: string;
   examDate?: string;
   batchId?: string;
@@ -666,7 +780,7 @@ export interface ResolvedItem {
  * Resolves a timetable item for the currently selected batch.
  * For lab sessions with multiple batches, this extracts
  * the specific subject, room, and teacher so cards reflect the batch accurately.
- * Also intelligently maps QC 1.1 <-> Batch 1/6.1 and QC 1.2 <-> Batch 2/6.2.
+ * Also intelligently maps QC 1.1 <-> Batch 1/6.1/AERO 1:1 and QC 1.2 <-> Batch 2/6.2/AERO 1:2.
  */
 export function resolveItemForBatch(
   item: TimetableItem, 
@@ -679,6 +793,7 @@ export function resolveItemForBatch(
       teacher: item.teacher,
       initials: item.initials,
       code: item.code,
+      email: item.email,
       notes: item.notes,
       examDate: item.examDate,
       hasBatches: false,
@@ -691,6 +806,7 @@ export function resolveItemForBatch(
       room: item.batches.map(b => `${b.id}: ${b.room}`).join(' | '),
       teacher: item.batches.map(b => `${b.id}: ${b.teacher}`).join(' | '),
       code: item.code,
+      email: item.email,
       notes: item.notes,
       hasBatches: true,
       batches: item.batches,
@@ -699,8 +815,10 @@ export function resolveItemForBatch(
 
   const batchMatch = item.batches.find(b => 
     b.id === userBatch ||
-    (userBatch === 'QC 1.1' && (b.id === 'Batch 1' || b.id === '6.1' || b.id === 'CSE-AIDS 6:1')) ||
-    (userBatch === 'QC 1.2' && (b.id === 'Batch 2' || b.id === '6.2' || b.id === 'CSE-AIDS 6:2'))
+    (userBatch === 'QC 1.1' && (b.id === 'Batch 1' || b.id === '6.1' || b.id === 'CSE-AIDS 6:1' || b.id === 'AERO 1:1')) ||
+    (userBatch === 'QC 1.2' && (b.id === 'Batch 2' || b.id === '6.2' || b.id === 'CSE-AIDS 6:2' || b.id === 'AERO 1:2')) ||
+    (userBatch === 'AERO 1:1' && (b.id === 'QC 1.1' || b.id === 'Batch 1')) ||
+    (userBatch === 'AERO 1:2' && (b.id === 'QC 1.2' || b.id === 'Batch 2'))
   );
 
   if (batchMatch) {
@@ -710,6 +828,7 @@ export function resolveItemForBatch(
       teacher: batchMatch.teacher,
       batchId: batchMatch.id,
       code: item.code,
+      email: batchMatch.email || item.email,
       notes: item.notes,
       hasBatches: true,
       batches: item.batches,
@@ -722,6 +841,7 @@ export function resolveItemForBatch(
     teacher: item.teacher,
     initials: item.initials,
     code: item.code,
+    email: item.email,
     notes: item.notes,
     hasBatches: true,
     batches: item.batches,

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Moon, Sun, Clock, Calendar, CalendarDays, Search, Download, Bell } from 'lucide-react';
+import { Moon, Sun, Clock, Calendar, CalendarDays, Search, Download, Settings } from 'lucide-react';
 import { AppLogo } from './AppLogo';
-import { GenderMode, ExamEligibility, ScheduleMode } from '../types';
+import { GenderMode, ExamEligibility, ScheduleMode, DivisionId } from '../types';
+import { getCourseById } from '../data/programs';
 
 interface HeaderProps {
   darkMode: boolean;
@@ -10,15 +11,14 @@ interface HeaderProps {
   onSelectTab: (tab: 'today' | 'weekly' | 'calendar') => void;
   onOpenSearch: () => void;
   onOpenInstall?: () => void;
-  onOpenNotifications: () => void;
-  notificationsEnabled: boolean;
+  onOpenSettings?: () => void;
   isStandalone?: boolean;
   genderMode: GenderMode;
   onChangeGenderMode: (mode: GenderMode) => void;
   onOpenGenderModal?: () => void;
   examEligibility?: ExamEligibility | null;
   activeScheduleMode?: ScheduleMode;
-  onOpenEligibilityModal?: () => void;
+  selectedDivision?: DivisionId;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -28,17 +28,16 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   onOpenSearch,
   onOpenInstall,
-  onOpenNotifications,
-  notificationsEnabled,
+  onOpenSettings,
   isStandalone = false,
   genderMode,
   onChangeGenderMode,
   onOpenGenderModal,
-  examEligibility,
   activeScheduleMode = 'regular_qc1',
-  onOpenEligibilityModal,
+  selectedDivision = 'qc1',
 }) => {
   const isFemale = genderMode === 'female';
+  const activeCourse = getCourseById(selectedDivision);
 
   return (
     <header 
@@ -67,37 +66,26 @@ export const Header: React.FC<HeaderProps> = ({
               <h1 id="app-title" className="text-sm sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight truncate">
                 PU Timetable
               </h1>
-              {onOpenEligibilityModal && (
-                <button
-                  type="button"
-                  id="header-timetable-mode-badge"
-                  onClick={onOpenEligibilityModal}
-                  className={`text-[9px] sm:text-[10px] font-black uppercase px-1.5 sm:px-2 py-0.5 rounded-full border cursor-pointer transition-all hover:scale-105 active:scale-95 flex items-center gap-1 shrink-0 ${
-                    activeScheduleMode === 'exam'
-                      ? 'bg-rose-500 text-white border-rose-500 shadow-2xs'
-                      : activeScheduleMode === 'cse_aids_6'
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                        : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-                  }`}
-                  title="Tap to switch between Exam, Division, or Regular schedule"
-                >
-                  <span className="sm:hidden">
-                    {activeScheduleMode === 'exam' ? '🎯 Exams' : activeScheduleMode === 'cse_aids_6' ? '📚 Div 6' : 'QC 1'}
-                  </span>
-                  <span className="hidden sm:inline">
-                    {activeScheduleMode === 'exam' ? '🎯 Mid Sem' : activeScheduleMode === 'cse_aids_6' ? '📚 CSE-AIDS 6' : 'QC 1'}
-                  </span>
-                  <span className="text-[7px] sm:text-[8px] opacity-75">▼</span>
-                </button>
-              )}
+              <span
+                id="header-active-course-badge"
+                className={`text-[9px] sm:text-[10px] font-black uppercase px-2 py-0.5 rounded-full border shrink-0 ${
+                  activeCourse.accentTheme === 'sky'
+                    ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800/60'
+                    : isFemale
+                      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300 border-rose-200 dark:border-rose-800/60'
+                      : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60'
+                }`}
+              >
+                {activeCourse.shortBadge}
+              </span>
             </div>
 
             <p id="app-subtitle" className="hidden xs:block text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-              {activeScheduleMode === 'exam' 
-                ? 'Mid Sem Exams (24 Sep – 02 Oct)' 
-                : activeScheduleMode === 'cse_aids_6' 
-                  ? 'Division 1B_CSE-AIDS 6' 
-                  : 'CSE-AIDS · Section QC 1'}
+              {activeScheduleMode === 'exam'
+                ? 'Mid Sem Exams (24 Sep – 02 Oct)'
+                : activeScheduleMode === 'cse_aids_6'
+                  ? 'Division 1B_CSE-AIDS 6'
+                  : `${activeCourse.name} · ${activeCourse.divisionLabel}`}
             </p>
           </div>
         </div>
@@ -196,23 +184,19 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Notification Reminders Trigger */}
-          <button
-            id="header-notification-btn"
-            type="button"
-            onClick={onOpenNotifications}
-            className={`p-1.5 sm:p-2 rounded-xl transition-all hover:scale-105 active:scale-95 cursor-pointer border shadow-2xs flex items-center justify-center ${
-              notificationsEnabled
-                ? (isFemale
-                    ? 'bg-rose-50 hover:bg-rose-100/90 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/60'
-                    : 'bg-indigo-50 hover:bg-indigo-100/90 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-800/80')
-                : 'bg-slate-100/60 dark:bg-slate-800/50 text-slate-400 border-dashed border-slate-200 dark:border-slate-700'
-            }`}
-            title={notificationsEnabled ? "Class reminders active (10m & 5m alerts)" : "Class reminders off"}
-            aria-label="Class reminders"
-          >
-            <Bell size={15} />
-          </button>
+          {/* Settings Trigger */}
+          {onOpenSettings && (
+            <button
+              id="header-settings-btn"
+              type="button"
+              onClick={onOpenSettings}
+              className="p-1.5 sm:p-2 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 text-slate-600 dark:text-slate-300 transition-all hover:scale-105 active:scale-95 cursor-pointer border border-slate-200/70 dark:border-slate-700/60 shadow-2xs flex items-center justify-center"
+              title="Settings (Program, Course & Preferences)"
+              aria-label="Open Settings"
+            >
+              <Settings size={15} />
+            </button>
+          )}
 
           {/* Compact Unified System Pill: [ Gender Mode ⚡/🌸 | Theme Mode ☀️/🌙 ] */}
           <div 

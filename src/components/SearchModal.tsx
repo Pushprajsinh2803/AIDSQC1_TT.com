@@ -6,7 +6,6 @@ import {
   MapPin, 
   User, 
   ArrowRight, 
-  Phone, 
   ShieldCheck, 
   Mail, 
   ChevronDown, 
@@ -15,7 +14,8 @@ import {
   CalendarDays,
   Sparkles
 } from 'lucide-react';
-import { TIMETABLE_DATA, CSE_AIDS_6_TIMETABLE_DATA, MID_SEM_EXAMS_LIST, DAYS, DAY_NAMES } from '../data/timetable';
+import { CSE_AIDS_6_TIMETABLE_DATA, MID_SEM_EXAMS_LIST, DAYS, DAY_NAMES } from '../data/timetable';
+import { getCourseByScheduleMode } from '../data/programs';
 import { 
   CALENDAR_EVENTS, 
   IMPORTANT_ACADEMIC_NOTES, 
@@ -46,8 +46,6 @@ export interface ContactPerson {
   role: string;
   roleShort: string;
   department: string;
-  phone: string;
-  formattedPhone: string;
   email: string;
   avatar: string;
   searchKeywords: string[];
@@ -60,11 +58,9 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     role: 'Class Representative (CR)',
     roleShort: 'Class CR',
     department: 'Section QC 1 (CSE-AIDS)',
-    phone: '8985314115',
-    formattedPhone: '+91 89853 14115',
     email: 'sriraghava511@gmail.com',
     avatar: 'R',
-    searchKeywords: ['robin', 'cr', 'class cr', 'representative', '8985314115', '89853', 'sriraghava', 'sriraghava511@gmail.com'],
+    searchKeywords: ['robin', 'cr', 'class cr', 'representative', 'sriraghava', 'sriraghava511@gmail.com'],
   },
   {
     id: 'komal',
@@ -72,11 +68,9 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     role: 'Class Representative (CR)',
     roleShort: 'Class CR',
     department: 'Section QC 1 (CSE-AIDS)',
-    phone: '7470670577',
-    formattedPhone: '+91 74706 70577',
     email: 'komalshinde8719@gmail.com',
     avatar: 'K',
-    searchKeywords: ['komal', 'shinde', 'komal shinde', 'cr', 'class cr', 'representative', '7470670577', '74706', 'komalshinde8719@gmail.com'],
+    searchKeywords: ['komal', 'shinde', 'komal shinde', 'cr', 'class cr', 'representative', 'komalshinde8719@gmail.com'],
   },
   {
     id: 'vaibhav',
@@ -84,20 +78,11 @@ export const CONTACT_PEOPLE: ContactPerson[] = [
     role: 'Main Faculty Tutor (MFT)',
     roleShort: 'Class MFT',
     department: 'Section QC 1 (CSE-AIDS)',
-    phone: '8983712397',
-    formattedPhone: '+91 89837 12397',
     email: 'vaibhav.joshi46894@paruluniversity.ac.in',
     avatar: 'V',
-    searchKeywords: ['vaibhav', 'joshi', 'vaibhav joshi', 'mft', 'tutor', 'mentor', '8983712397', '89837', 'vaibhav.joshi46894@paruluniversity.ac.in'],
+    searchKeywords: ['vaibhav', 'joshi', 'vaibhav joshi', 'mft', 'tutor', 'mentor', 'vaibhav.joshi46894@paruluniversity.ac.in'],
   },
 ];
-
-// Authentic WhatsApp icon matching the official brand design with speech bubble & telephone handset
-const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
-  <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232" />
-  </svg>
-);
 
 export const ContactProfileCard: React.FC<{
   person: ContactPerson;
@@ -192,19 +177,8 @@ export const ContactProfileCard: React.FC<{
           >
             <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-slate-200/50 dark:border-slate-800/70">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                {/* Contact Information */}
+                {/* Contact Information (Email only) */}
                 <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-bold text-slate-400">Mobile:</span>
-                    <a 
-                      href={`tel:${person.phone}`}
-                      className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${
-                        isFemale ? 'text-rose-600 dark:text-rose-300' : 'text-slate-700 dark:text-slate-200'
-                      }`}
-                    >
-                      📞 {person.formattedPhone}
-                    </a>
-                  </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[11px] font-bold text-slate-400">Email:</span>
                     <a 
@@ -220,32 +194,8 @@ export const ContactProfileCard: React.FC<{
                   </div>
                 </div>
 
-                {/* Direct Action Buttons: Call, WhatsApp, Email */}
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pt-1 sm:pt-0 flex-wrap">
-                  <a
-                    id={`contact-call-btn-${person.id}`}
-                    href={`tel:${person.phone}`}
-                    className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer ${
-                      isFemale
-                        ? 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
-                        : 'bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900'
-                    }`}
-                    title={`Direct Call to ${person.name}`}
-                  >
-                    <Phone size={13} />
-                    <span>Call</span>
-                  </a>
-                  <a
-                    id={`contact-whatsapp-btn-${person.id}`}
-                    href={`https://wa.me/91${person.phone}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition-transform active:scale-95 cursor-pointer bg-[#25D366] hover:bg-[#20bd5a] shadow-[#25D366]/20"
-                    title={`Direct WhatsApp chat with ${person.name}`}
-                  >
-                    <WhatsAppIcon className="w-3.5 h-3.5" />
-                    <span>WhatsApp</span>
-                  </a>
+                {/* Direct Action Button: Email only */}
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pt-1 sm:pt-0">
                   <a
                     id={`contact-email-btn-${person.id}`}
                     href={`mailto:${person.email}`}
@@ -279,6 +229,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const isFemale = genderMode === 'female';
+  const courseConfig = useMemo(() => getCourseByScheduleMode(activeScheduleMode), [activeScheduleMode]);
 
   const allScheduleItems: SearchResultItem[] = useMemo(() => {
     const list: SearchResultItem[] = [];
@@ -305,7 +256,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       });
     }
 
-    const targetData = activeScheduleMode === 'cse_aids_6' ? CSE_AIDS_6_TIMETABLE_DATA : TIMETABLE_DATA;
+    const targetData =
+      activeScheduleMode === 'cse_aids_6'
+        ? CSE_AIDS_6_TIMETABLE_DATA
+        : courseConfig.timetableData;
     DAYS.forEach((dayKey, dayIdx) => {
       const items = targetData[dayKey] || [];
       items.forEach(item => {
@@ -319,7 +273,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       });
     });
     return list;
-  }, [activeScheduleMode]);
+  }, [activeScheduleMode, courseConfig]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -344,8 +298,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [allScheduleItems, searchQuery]);
 
-  // Find contacts matching the search query (Robin CR, Komal CR, or Vaibhav Joshi MFT)
+  // Find contacts matching the search query (only visible when enabled for the active course)
   const matchingContacts = useMemo(() => {
+    if (!courseConfig.showKeyContacts) return [];
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
 
@@ -362,11 +317,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         person.name.toLowerCase().includes(q) ||
         person.role.toLowerCase().includes(q) ||
         person.roleShort.toLowerCase().includes(q) ||
-        person.phone.includes(q) ||
         person.email.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery]);
+  }, [searchQuery, courseConfig]);
 
   // Match academic calendar database (all events, tests, holidays, vacations & dean deadlines)
   const matchingCalendarItems = useMemo(() => {
@@ -410,7 +364,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search subject, faculty, Robin CR, Komal CR, Vaibhav Sir..."
+                placeholder={courseConfig.searchPlaceholder}
                 className={`w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-base focus:outline-hidden font-medium ${
                   isFemale ? 'focus:ring-2 focus:ring-rose-400' : 'focus:ring-2 focus:ring-indigo-500'
                 }`}
@@ -447,26 +401,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500">Tap to search</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {[
-                    'Robin (CR)', 
-                    'Komal (CR)',
-                    'Vaibhav Joshi (MFT)', 
-                    '🎉 Holidays',
-                    '🌴 Diwali Vacation',
-                    '⚡ Weekly Tests',
-                    '📋 Submissions',
-                    '🎯 Dean Deadlines',
-                    'WD Lab', 
-                    'MIS 1', 
-                    'EEE', 
-                    'PPS', 
-                    'PE', 
-                    'N-207', 
-                    'LAB-213', 
-                    'Zankana Joshi', 
-                    'QC 1.1', 
-                    'QC 1.2'
-                  ].map(tag => {
+                  {courseConfig.quickSearchTags.map(tag => {
                     const isCR = tag.includes('CR');
                     const isMFT = tag.includes('MFT');
                     const isCal = tag.startsWith('🎉') || tag.startsWith('🌴') || tag.startsWith('⚡') || tag.startsWith('📋') || tag.startsWith('🎯');
@@ -525,7 +460,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {matchingContacts.length > 0 && (
                 <div className="pb-2 space-y-2">
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
-                    Key Contacts · Tap card to view phone & email
+                    Key Contacts · Tap card to view email
                   </p>
                   {matchingContacts.map(person => (
                     <ContactProfileCard 

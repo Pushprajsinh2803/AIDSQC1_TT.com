@@ -2,16 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { Calendar, Layers, Sparkles, LayoutGrid, List, Clock, MapPin, User, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { TimetableCard } from './TimetableCard';
 import { 
-  TIMETABLE_DATA, 
-  CSE_AIDS_6_TIMETABLE_DATA,
   MID_SEM_EXAMS_LIST,
   DAYS, 
   DAY_NAMES, 
   resolveItemForBatch,
-  getScheduleForDate,
-  getActiveSchedule,
-  getSaturdayInfo
+  getSaturdayInfo,
 } from '../data/timetable';
+import { getCourseByScheduleMode, resolveCourseSchedule } from '../data/programs';
 import { TimetableItem, BatchPreference, ScheduleMode } from '../types';
 
 interface WeeklyViewProps {
@@ -32,16 +29,19 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
   onChangeUserBatch,
   onOpenDetails,
   todayIdx,
-  activeScheduleMode = 'regular_qc1',
+  activeScheduleMode = 'regular_qc1' as ScheduleMode,
   onOpenEligibilityModal,
 }) => {
   const isExamMode = activeScheduleMode === 'exam';
   const isCseAids6Mode = activeScheduleMode === 'cse_aids_6';
+  const courseConfig = useMemo(() => getCourseByScheduleMode(activeScheduleMode), [activeScheduleMode]);
+  const batchOptions = courseConfig.batches;
 
   // In Exam Mode, default to 'exams' list view or 'day' view
   const [viewMode, setViewMode] = useState<'day' | 'overview' | 'exams'>(() => {
     return isExamMode ? 'exams' : 'day';
   });
+  const effectiveViewMode = !isExamMode && viewMode === 'exams' ? 'day' : viewMode;
   const [forceRegularSaturday, setForceRegularSaturday] = useState(false);
 
   // Calculate the date of this week's Saturday
@@ -69,7 +69,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
   }, [selectedDayIdx]);
 
   const schedule = useMemo(() => {
-    return getActiveSchedule(currentDayKey, selectedDayDate, activeScheduleMode, forceRegularSaturday);
+    return resolveCourseSchedule(currentDayKey, selectedDayDate, activeScheduleMode, forceRegularSaturday);
   }, [currentDayKey, selectedDayDate, activeScheduleMode, forceRegularSaturday]);
 
   const isSelectedDayToday = selectedDayIdx === todayIdx;
@@ -103,7 +103,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                     ? 'Mid Sem Exam Schedule' 
                     : isCseAids6Mode 
                       ? 'Division 1B_CSE-AIDS 6 Schedule' 
-                      : 'Weekly Schedule'}
+                      : `${courseConfig.name} (${courseConfig.divisionLabel})`}
                 </h2>
                 {onOpenEligibilityModal && (
                   <button
@@ -121,7 +121,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                   ? 'Eligible Students · 24 Sep – 02 Oct 2026 (02:45 PM – 04:15 PM)' 
                   : isCseAids6Mode 
                     ? 'Non-Eligible Students · Section 1B_CSE-AIDS 6 (Mon – Sat)' 
-                    : 'CSE-AIDS · Section QC 1 (Mon – Sat)'}
+                    : `${courseConfig.roomsLabel} · Mon – Sat`}
               </p>
             </div>
           </div>
@@ -152,7 +152,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 onClick={() => setViewMode('day')}
                 title="Single Day View"
                 className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'day'
+                  effectiveViewMode === 'day'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
@@ -167,7 +167,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 onClick={() => setViewMode('overview')}
                 title="Full Week Matrix"
                 className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === 'overview'
+                  effectiveViewMode === 'overview'
                     ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
@@ -177,14 +177,14 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
               </button>
             </div>
 
-            {/* Batch Selector (Hidden in Exam Mode, Active for Regular & CSE-AIDS 6) */}
+            {/* Batch Selector (Hidden in Exam Mode, Active for Regular, AERO 1 & CSE-AIDS 6) */}
             {!isExamMode && (
               <div className="flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/60 backdrop-blur-xs">
                 <Layers size={13} className="text-slate-400 ml-1 mr-0.5" />
-                {(['ALL', 'QC 1.1', 'QC 1.2'] as BatchPreference[]).map(b => (
+                {batchOptions.map(b => (
                   <button
                     key={b}
-                    id={`batch-filter-${b.toLowerCase().replace(/[\s.]+/g, '-')}`}
+                    id={`batch-filter-${b.toLowerCase().replace(/[\s.:]+/g, '-')}`}
                     type="button"
                     onClick={() => onChangeUserBatch(b)}
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
@@ -202,13 +202,13 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
         </div>
 
         {/* Horizontal Days Selector (Active in Day View) */}
-        {viewMode === 'day' && (
+        {effectiveViewMode === 'day' && (
           <div className="grid grid-cols-6 gap-1 sm:gap-2.5 pt-1">
             {collegeDays.map(idx => {
               const name = DAY_NAMES[idx];
               const isSelected = selectedDayIdx === idx;
               const isToday = todayIdx === idx;
-              const isWed = idx === 3;
+              const isCourseOffDay = !isExamMode && !isCseAids6Mode && courseConfig.offDayIndex === idx;
 
               return (
                 <button
@@ -235,7 +235,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                       Today
                     </span>
                   )}
-                  {isWed && !isExamMode && !isCseAids6Mode && (
+                  {isCourseOffDay && (
                     <span className={`block text-[8px] font-bold ${
                       isSelected ? 'text-indigo-200' : 'text-slate-400'
                     }`}>
@@ -257,7 +257,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
       </div>
 
       {/* VIEW MODE 1: EXAMS LIST (Available in Exam Mode) */}
-      {viewMode === 'exams' && isExamMode && (
+      {effectiveViewMode === 'exams' && isExamMode && (
         <div className="space-y-4">
           <div className="p-4 sm:p-5 rounded-3xl bg-linear-to-r from-rose-50/90 via-orange-50/50 to-white/90 dark:bg-none dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 shadow-xs flex items-center justify-between gap-3">
             <div>
@@ -346,7 +346,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
       )}
 
       {/* VIEW MODE 2: SINGLE DAY VIEW */}
-      {viewMode === 'day' && (
+      {effectiveViewMode === 'day' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/40 px-4 py-2 rounded-2xl border border-slate-200/60 dark:border-slate-800 text-xs">
             <span className="font-bold text-slate-600 dark:text-slate-300">
@@ -382,7 +382,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
       )}
 
       {/* VIEW MODE 3: FULL WEEK MATRIX / OVERVIEW */}
-      {viewMode === 'overview' && (
+      {effectiveViewMode === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-start">
           {collegeDays.map(dayIdx => {
             const dayKey = DAYS[dayIdx];
@@ -395,7 +395,7 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
             const currDay = d.getDay();
             d.setDate(d.getDate() + (dayIdx - currDay));
 
-            const daySchedule = getActiveSchedule(dayKey, d, activeScheduleMode, forceRegularSaturday);
+            const daySchedule = resolveCourseSchedule(dayKey, d, activeScheduleMode, forceRegularSaturday);
 
             return (
               <div
