@@ -16,7 +16,6 @@ import {
   getNotificationPermissionStatus,
   showPhoneSystemNotification 
 } from '../utils/notifications';
-import { subscribeToCloudWebPush, sendTestCloudPush } from '../utils/webPush';
 import { GenderMode } from '../types';
 
 interface NotificationSettingsModalProps {
@@ -50,8 +49,6 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [isIOS, setIsIOS] = useState<boolean>(false);
   const [isStandalone, setIsStandalone] = useState<boolean>(false);
-  const [isSendingCloudTest, setIsSendingCloudTest] = useState<boolean>(false);
-  const [cloudStatusMsg, setCloudStatusMsg] = useState<string>('');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -76,27 +73,6 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
     if (res === 'granted') {
       playNotificationChime('standard');
-      // Connect to Google Cloud Web Push and send exactly ONE confirmation notification if not already sent
-      const alreadySent = localStorage.getItem('pu_cloud_push_activated_sent') === 'true';
-      await subscribeToCloudWebPush('All', !alreadySent);
-    }
-  };
-
-  const handleSendCloudPushTest = async (threshold: 10 | 5 = 10) => {
-    setIsSendingCloudTest(true);
-    setCloudStatusMsg(`Sending ${threshold}m cloud push via Google Push Server...`);
-    try {
-      const result = await sendTestCloudPush(threshold);
-      if (result.success) {
-        setCloudStatusMsg(`✅ ${threshold}m Cloud push sent! Lock your phone screen right now to see it!`);
-      } else {
-        setCloudStatusMsg(`⚠️ ${result.message || 'Push failed'}`);
-      }
-    } catch (e: any) {
-      setCloudStatusMsg('⚠️ Could not connect to push server');
-    } finally {
-      setIsSendingCloudTest(false);
-      setTimeout(() => setCloudStatusMsg(''), 6000);
     }
   };
 
@@ -369,42 +345,6 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                       {isFemale ? '🌸 5m Class Alert' : '⚡ 5m Urgent Alert'}
                     </button>
                   </div>
-                </div>
-
-                {/* Cloud Web Push Section (Works When Closed) */}
-                <div className="pt-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1.5 flex items-center gap-1">
-                    <Sparkles size={11} />
-                    <span>Google Cloud Push (Works When App is Closed):</span>
-                  </span>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleSendCloudPushTest(10)}
-                      disabled={isSendingCloudTest}
-                      className="py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
-                    >
-                      <Smartphone size={13} />
-                      <span>⏳ Test 10m Push</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSendCloudPushTest(5)}
-                      disabled={isSendingCloudTest}
-                      className="py-2.5 px-3 rounded-xl text-xs font-black cursor-pointer transition-all bg-linear-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-xs flex items-center justify-center gap-1.5 active:scale-98 disabled:opacity-60"
-                    >
-                      <Smartphone size={13} />
-                      <span>⚡ Test 5m Push</span>
-                    </button>
-                  </div>
-                  {cloudStatusMsg && (
-                    <p className="text-[10px] text-center font-bold text-indigo-600 dark:text-indigo-400 mt-2 animate-in fade-in">
-                      {cloudStatusMsg}
-                    </p>
-                  )}
-                  <p className="text-[9px] text-slate-400 dark:text-slate-500 text-center mt-1.5">
-                    Powered by Google FCM · Wakes your phone screen even when Chrome is completely closed!
-                  </p>
                 </div>
               </div>
             </div>

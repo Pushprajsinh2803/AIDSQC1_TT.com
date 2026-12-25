@@ -69,32 +69,6 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Listen for remote push notifications (Web Push from Cloud Server)
-self.addEventListener('push', (event) => {
-  let title = 'PU Timetable Alert';
-  let options = {
-    body: 'Upcoming lecture starting soon.',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
-    vibrate: [200, 100, 200, 100, 200],
-    renotify: true,
-    requireInteraction: true,
-    data: { url: '/' }
-  };
-
-  if (event.data) {
-    try {
-      const data = event.data.json();
-      title = data.title || title;
-      options = { ...options, ...data };
-    } catch {
-      options.body = event.data.text() || options.body;
-    }
-  }
-
-  event.waitUntil(displayNotification(title, options));
-});
-
 // Open and focus app when user taps the notification
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
