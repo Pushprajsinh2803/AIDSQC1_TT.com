@@ -18,11 +18,15 @@ android {
     }
     signingConfigs {
         release {
-            if (file('pu-release-key.jks').exists()) {
-                storeFile file('pu-release-key.jks')
-                storePassword 'putimetable2026'
-                keyAlias 'putimetable'
-                keyPassword 'putimetable2026'
+            def keystoreFile = file('pu-release-key.jks')
+            def storePass = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: project.findProperty('ANDROID_KEYSTORE_PASSWORD')
+            def keyPass = System.getenv('ANDROID_KEY_PASSWORD') ?: project.findProperty('ANDROID_KEY_PASSWORD')
+            def aliasName = System.getenv('ANDROID_KEY_ALIAS') ?: project.findProperty('ANDROID_KEY_ALIAS') ?: 'putimetable'
+            if (keystoreFile.exists() && storePass && keyPass) {
+                storeFile keystoreFile
+                storePassword storePass
+                keyAlias aliasName
+                keyPassword keyPass
                 v1SigningEnabled true
                 v2SigningEnabled true
             }
@@ -30,7 +34,9 @@ android {
     }
     buildTypes {
         release {
-            if (file('pu-release-key.jks').exists()) {
+            def storePass = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: project.findProperty('ANDROID_KEYSTORE_PASSWORD')
+            def keyPass = System.getenv('ANDROID_KEY_PASSWORD') ?: project.findProperty('ANDROID_KEY_PASSWORD')
+            if (file('pu-release-key.jks').exists() && storePass && keyPass) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled false

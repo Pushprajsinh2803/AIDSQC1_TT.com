@@ -11,7 +11,7 @@ export interface StoredSubscription {
   createdAt: number;
 }
 
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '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';
+const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
 const REPO = 'Pushprajsinh2803/AIDSQC1_TT.com';
 const FILE_PATH = 'data/push-subscriptions.json';
 const TMP_FILE = path.join('/tmp', 'push-subscriptions.json');

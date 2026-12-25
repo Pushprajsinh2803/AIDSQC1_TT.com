@@ -6,7 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
-
-.vercel
-.env*
+.vercel/
 scratch/
+
+# Signing keys, certificates, and credentials
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+google-services.json
